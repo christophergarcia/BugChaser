@@ -1,0 +1,2048 @@
+{
+  "source": "CDPH Cal-SuWers via CHHS Open Data (CC BY). Adapted to PMMoV ratios by site and sample day. Influenza B is an illustrative series.",
+  "resourceID": "2742b824-3736-4292-90a9-7fad98e94c06",
+  "startDate": "2026-07-21",
+  "endDate": "2026-11-17",
+  "records": [
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-07-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.6278511654768115e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-07-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.43213096993991e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-07-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.931652994160922e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-07-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.287187112133228e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-07-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 6.779606032604598e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.845893868284182e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.607432738681819e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.025978977451211e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.854578521630586e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-11",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.669853267527826e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.20726222720846e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-18",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.943038331469717e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00012250827200925812,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00011692207047631743,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-24",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00015033514254157926,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-25",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00018355650129868854,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-08-31",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00031964904555428433,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-01",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0002558338947864972,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-02",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0002770619713915563,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-08",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0002700856393247859,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0011907587122559212,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00017801999796362376,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-15",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00018975508393284502,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00030187152546644916,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0001440298674523867,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00013027100115603263,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-23",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0002141516387783627,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00016474019161068397,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00018633368649622446,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-09-30",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00020562976327349913,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00015125555910212214,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-07",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00018583338233973417,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00011723845931883738,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00014489568561360864,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00012099959272440604,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0001499849244804444,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-26",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.7148728249223136e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.117303188169576e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-10-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00012520537074123383,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00012592543008900026,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.00014100717434305487,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.730561636443832e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0001056992641327955,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.7000427133958604e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "covid19",
+      "sampleDate": "2026-11-17",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.720654727255474e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-07-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-07-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-07-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-07-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-07-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-11",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 6.078078495860077e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-18",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.8956849130054785e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-24",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-25",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.920691227325995e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-08-31",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.820496598199472e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-01",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.796781048183536e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-02",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-08",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.781298179034339e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.392464260175137e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.180469289657873e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-15",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.5781780445075207e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.956476091891689e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.1723774568852484e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.9135564622770195e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-23",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.761271591101955e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 8.37981244585921e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.161667032269969e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-09-30",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.788862183281103e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.354582155301828e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-07",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.108666646647688e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.3354321230581605e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.5795142458217793e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.972254844583706e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.2060915495914613e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-26",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.433023824932987e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.9533832723679634e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-10-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.2607355190912234e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.761904273388304e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.6518008713071743e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.6110187151971504e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.99136275189285e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.9916744531058313e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaA",
+      "sampleDate": "2026-11-17",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.354740446126589e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-07-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-07-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-07-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-07-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-07-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-11",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-18",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-24",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-25",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-08-31",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-01",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-02",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-08",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-15",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.5239952468986092e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-21",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-22",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-23",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-29",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-09-30",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.867369716455773e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-05",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.9358734297126567e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-07",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.7798692933357202e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-12",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-14",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 7.815136972575928e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-19",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-20",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 3.869849880615481e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-26",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 6.865057280235842e-07,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-27",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.720730084375445e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-10-28",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 0.0,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-03",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 2.7859513350498753e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-04",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 9.300023609543076e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-09",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 4.567296019117979e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-10",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 5.162690238982903e-06,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-16",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.823347603377307e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "rsv",
+      "sampleDate": "2026-11-17",
+      "sewershed": "Kern (East Bakersfield)",
+      "county": "Kern",
+      "normalizedConcentration": 1.8328819363242478e-05,
+      "isExample": false
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-21",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.3027e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-22",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 3.809e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-23",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 3.6523e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-24",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.3983e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-25",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.0518e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-26",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.2461e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-27",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.9264e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-28",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.3763e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-29",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.5521e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-30",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.4384e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-07-31",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.2014e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-01",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.307e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-02",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.8102e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-03",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.7223e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-04",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.7022e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-05",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.6822e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-06",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.2897e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-07",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.5507e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-08",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.9056e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-09",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.3129e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-10",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.4442e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-11",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.3486e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-12",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.4328e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-13",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.7542e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-14",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.5146e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-15",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.1335e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-16",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.1881e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-17",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.968e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-18",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.5704e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-19",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.0139e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-20",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.8185e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-21",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.6682e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-22",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.197e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-23",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.6302e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-24",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.7703e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-25",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 8.5654e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-26",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.3173e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-27",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 8.1322e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-28",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 8.3151e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-29",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.12789e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-30",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.13977e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-08-31",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.21406e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-01",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.12682e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-02",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.2239e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-03",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.2277e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-04",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.37499e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-05",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.17803e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-06",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.16093e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-07",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.25099e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-08",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.17894e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-09",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.29618e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-10",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.18535e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-11",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.21507e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-12",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.38392e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-13",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.29633e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-14",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.29143e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-15",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.37709e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-16",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.11426e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-17",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.26521e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-18",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.15179e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-19",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.3072e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-20",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.31925e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-21",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.18168e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-22",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.10978e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-23",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.36108e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-24",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.3439e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-25",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.11632e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-26",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.36048e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-27",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.27576e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-28",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.19527e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-29",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.03404e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-09-30",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.07227e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-01",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.10055e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-02",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 9.2508e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-03",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 1.01012e-05,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-04",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 8.3476e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-05",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.911e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-06",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.8017e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-07",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.3674e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-08",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.6744e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-09",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.7625e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-10",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.0547e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-11",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.4311e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-12",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.7415e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-13",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.1159e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-14",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.8327e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-15",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.87e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-16",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.9407e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-17",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.2059e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-18",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.4322e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-19",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.8439e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-20",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.2208e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-21",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.6498e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-22",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.2368e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-23",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.0563e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-24",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.7317e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-25",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.9952e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-26",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.4642e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-27",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.4948e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-28",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.7645e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-29",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.8561e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-30",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.6937e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-10-31",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.4159e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-01",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 7.1671e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-02",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.121e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-03",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 6.0929e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-04",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.6305e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-05",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.8743e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-06",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.1902e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-07",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.6084e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-08",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.3518e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-09",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.6716e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-10",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.5612e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-11",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 3.8141e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-12",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.173e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-13",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.0782e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-14",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.5128e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-15",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.7757e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-16",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 5.4688e-06,
+      "isExample": true
+    },
+    {
+      "pathogen": "influenzaB",
+      "sampleDate": "2026-11-17",
+      "sewershed": "Kern County Aggregate",
+      "county": "Kern",
+      "normalizedConcentration": 4.561e-06,
+      "isExample": true
+    }
+  ]
+}
