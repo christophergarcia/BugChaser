@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct KernVirusWatchApp: App {
+struct BugChaserApp: App {
     @State private var store = LocalStore.open()
     @State private var service = SurveillanceDataService()
 
@@ -31,7 +31,7 @@ enum LocalStore {
     static func open(inMemory: Bool = false) -> Result<ModelContainer, Error> {
         Result {
             let config = ModelConfiguration(isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
-            let container = try ModelContainer(for: SurveillanceRecord.self, configurations: config)
+            let container = try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self, configurations: config)
             try SurveillanceDataService.seedIfEmpty(container.mainContext)
             return container
         }
@@ -40,10 +40,10 @@ enum LocalStore {
 
 #if DEBUG
 @MainActor
-private struct WatchPreview<Content: View>: View {
+private struct BugChaserPreview<Content: View>: View {
     let content: Content
     @State private var store = LocalStore.open(inMemory: true)
-    @State private var service = SurveillanceDataService(defaults: UserDefaults(suiteName: "WatchPreviews")!)
+    @State private var service = SurveillanceDataService(defaults: UserDefaults(suiteName: "BugChaserPreviews")!)
 
     init(@ViewBuilder content: () -> Content) { self.content = content() }
 
@@ -55,10 +55,10 @@ private struct WatchPreview<Content: View>: View {
     }
 }
 
-#Preview("Dashboard · Light") { WatchPreview { DashboardView() }.preferredColorScheme(.light) }
-#Preview("Dashboard · Dark") { WatchPreview { DashboardView() }.preferredColorScheme(.dark) }
-#Preview("Detail · Light") { WatchPreview { NavigationStack { PathogenDetailView(pathogen: .covid19) } }.preferredColorScheme(.light) }
-#Preview("Detail · Dark") { WatchPreview { NavigationStack { PathogenDetailView(pathogen: .covid19) } }.preferredColorScheme(.dark) }
-#Preview("Data & sync · Light") { WatchPreview { DataInfoSheet() }.preferredColorScheme(.light) }
-#Preview("Data & sync · Dark") { WatchPreview { DataInfoSheet() }.preferredColorScheme(.dark) }
+#Preview("Dashboard · Light") { BugChaserPreview { DashboardView() }.preferredColorScheme(.light) }
+#Preview("Dashboard · Dark") { BugChaserPreview { DashboardView() }.preferredColorScheme(.dark) }
+#Preview("Detail · Light") { BugChaserPreview { NavigationStack { PathogenDetailView(pathogen: .covid19) } }.preferredColorScheme(.light) }
+#Preview("Detail · Dark") { BugChaserPreview { NavigationStack { PathogenDetailView(pathogen: .covid19) } }.preferredColorScheme(.dark) }
+#Preview("Data & sync · Light") { BugChaserPreview { DataInfoSheet() }.preferredColorScheme(.light) }
+#Preview("Data & sync · Dark") { BugChaserPreview { DataInfoSheet() }.preferredColorScheme(.dark) }
 #endif

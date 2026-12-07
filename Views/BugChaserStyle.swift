@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-enum WatchPalette {
+enum BugChaserPalette {
     static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
             let hex = traits.userInterfaceStyle == .dark ? dark : light
@@ -28,11 +28,11 @@ struct Eyebrow: View {
     }
 }
 
-struct WatchPanel: ViewModifier {
+struct BugChaserPanel: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .background(WatchPalette.surface, in: RoundedRectangle(cornerRadius: 18))
-            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(WatchPalette.border, lineWidth: 1) }
+            .background(BugChaserPalette.surface, in: RoundedRectangle(cornerRadius: 18))
+            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(BugChaserPalette.border, lineWidth: 1) }
     }
 }
 
@@ -52,7 +52,7 @@ struct ActivityBadge: View {
     let level: ActivityLevel?
     let example: Bool
     var body: some View {
-        let color = level?.color ?? WatchPalette.muted
+        let color = level?.color ?? BugChaserPalette.muted
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text((example ? "Example · " : "") + (level?.title ?? "Limited history"))
@@ -85,13 +85,45 @@ struct SignalPlot: ChartContent {
     }
 }
 
-// Decorative instrument face, drawn at the available resolution in both appearances.
 struct RadarArtwork: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let center = CGPoint(x: size.width * 0.82, y: size.height * 0.5)
+            let radius = min(size.height * 0.75, size.width * 0.27)
+            ZStack(alignment: .topLeading) {
+                grid(center: center, radius: radius)
+                Group {
+                    if reduceMotion {
+                        sweep(radius: radius, turn: 0.62)
+                    } else {
+                        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { frame in
+                            let period = 5.0
+                            let elapsed = frame.date.timeIntervalSinceReferenceDate
+                            sweep(radius: radius, turn: elapsed.truncatingRemainder(dividingBy: period) / period)
+                        }
+                    }
+                }
+                .frame(width: 2 * radius, height: 2 * radius)
+                .position(center)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func sweep(radius: CGFloat, turn: Double) -> some View {
+        Rectangle()
+            .fill(BugChaserPalette.lime)
+            .colorEffect(ShaderLibrary.radarSweep(.float(radius), .float(turn), .float(reduceMotion ? 0.7 : 0.16)))
+    }
+
+    private func grid(center: CGPoint, radius: CGFloat) -> some View {
         Canvas { ctx, size in
-            let center = CGPoint(x: size.width * 0.85, y: size.height * 0.45)
-            let radius = size.height * 0.85
-            let green = WatchPalette.lime
+            let green = BugChaserPalette.lime
             for x in stride(from: CGFloat(0), through: size.width, by: 18) {
                 for y in stride(from: CGFloat(4), through: size.height, by: 18) {
                     ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.3, height: 1.3)),
@@ -110,19 +142,6 @@ struct RadarArtwork: View {
                 line.addLine(to: CGPoint(x: center.x + radius*cos(a), y: center.y + radius*sin(a)))
                 ctx.stroke(line, with: .color(green.opacity(0.14)), style: StrokeStyle(lineWidth: 0.7, dash: [3, 4]))
             }
-            var sweep = Path()
-            sweep.move(to: center)
-            sweep.addArc(center: center, radius: radius, startAngle: .degrees(193), endAngle: .degrees(227), clockwise: false)
-            sweep.closeSubpath()
-            ctx.fill(sweep, with: .linearGradient(Gradient(colors: [green.opacity(0.02), green.opacity(0.32)]),
-                                                  startPoint: center, endPoint: CGPoint(x: center.x-radius, y: center.y-radius)))
-            for (dx, dy, r) in [(-0.38, -0.24, 3.1), (0.15, 0.40, 2.5), (0.36, -0.46, 2.5), (-0.66, 0.28, 2.0)] {
-                let p = CGPoint(x: center.x + radius*dx, y: center.y + radius*dy)
-                ctx.fill(Path(ellipseIn: CGRect(x: p.x-r, y: p.y-r, width: 2*r, height: 2*r)), with: .color(green))
-                ctx.stroke(Path(ellipseIn: CGRect(x: p.x-2*r, y: p.y-2*r, width: 4*r, height: 4*r)),
-                           with: .color(green.opacity(0.40)), lineWidth: 0.7)
-            }
         }
-        .accessibilityHidden(true)
     }
 }

@@ -1,0 +1,54 @@
+{
+  "source": "https://data.chhs.ca.gov/api/3/action/datastore_search?resource_id=6f3d7bf5-1993-4bed-b466-9c7729a9021c&filters=%7B%22LOCATION%22%3A%22KERN%22%2C%22METRIC_NAME%22%3A%22N_CASES_PRELIMINARY%22%7D&limit=100",
+  "success": true,
+  "result": {
+    "total": 3,
+    "records": [
+      {
+        "_id": 18,
+        "DISEASE_NAME": "COCCIDIOIDOMYCOSIS",
+        "DATE": "10/31/2026",
+        "DATE_TYPE": "YTD",
+        "LOCATION_LEVEL": "LHJ",
+        "LOCATION": "KERN",
+        "METRIC_NAME": "N_CASES_PRELIMINARY",
+        "METRIC_VALUE": "2481",
+        "METRIC_VALUE_CAT": null,
+        "DATA_ANNOTATION": null,
+        "STRAT_ID": "YEAR",
+        "STRAT_VALUE": "2026",
+        "RPT_AS_OF_DATE": "10/31/2026"
+      },
+      {
+        "_id": 81,
+        "DISEASE_NAME": "COCCIDIOIDOMYCOSIS",
+        "DATE": "10/31/2025",
+        "DATE_TYPE": "YTD",
+        "LOCATION_LEVEL": "LHJ",
+        "LOCATION": "KERN",
+        "METRIC_NAME": "N_CASES_PRELIMINARY",
+        "METRIC_VALUE": "2605",
+        "METRIC_VALUE_CAT": null,
+        "DATA_ANNOTATION": null,
+        "STRAT_ID": "YEAR",
+        "STRAT_VALUE": "2025",
+        "RPT_AS_OF_DATE": "10/31/2025"
+      },
+      {
+        "_id": 144,
+        "DISEASE_NAME": "COCCIDIOIDOMYCOSIS",
+        "DATE": "10/31/2024",
+        "DATE_TYPE": "YTD",
+        "LOCATION_LEVEL": "LHJ",
+        "LOCATION": "KERN",
+        "METRIC_NAME": "N_CASES_PRELIMINARY",
+        "METRIC_VALUE": "3142",
+        "METRIC_VALUE_CAT": null,
+        "DATA_ANNOTATION": null,
+        "STRAT_ID": "YEAR",
+        "STRAT_VALUE": "2024",
+        "RPT_AS_OF_DATE": "10/31/2024"
+      }
+    ]
+  }
+}

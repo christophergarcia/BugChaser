@@ -121,6 +121,7 @@ private struct PortalRow: Decodable {
               ["pepper mild mottle virus", "pmmov"].contains(clean(hum_frac_target_mic)) else { return nil }
         let pathogen: Pathogen
         switch clean(pcr_target) {
+        case "measles", "measles virus", "mev": pathogen = .measles
         case "sars-cov-2": pathogen = .covid19
         case "fluav", "influenza a": pathogen = .influenzaA
         case "flubv", "influenza b": pathogen = .influenzaB
@@ -165,17 +166,23 @@ private struct PortalNumber: Decodable {
 @MainActor @Observable
 final class SurveillanceDataService {
     private(set) var lastSyncedDate: Date?
+    private(set) var measlesSyncedDate: Date?
+    private(set) var valleyFeverSyncedDate: Date?
     private(set) var isRefreshing = false
     private(set) var message: String?
     private(set) var lastRefreshFailed = false
     private let defaults: UserDefaults
     private let client: CDPHClient
     private static let syncKey = "lastSyncedDate"
+    private static let valleyFeverSyncKey = "valleyFeverLastSyncedDate"
+    private static let measlesSyncKey = "cdcMeaslesLastSyncedDate"
 
     init(defaults: UserDefaults = .standard, client: CDPHClient = CDPHClient()) {
         self.defaults = defaults
         self.client = client
         lastSyncedDate = defaults.object(forKey: Self.syncKey) as? Date
+        measlesSyncedDate = defaults.object(forKey: Self.measlesSyncKey) as? Date
+        valleyFeverSyncedDate = defaults.object(forKey: Self.valleyFeverSyncKey) as? Date
     }
 
     static func decodeSeed(bundle: Bundle = .main) throws -> [Sample] {
@@ -190,7 +197,8 @@ final class SurveillanceDataService {
             return date
         }
         let records = try decoder.decode(Seed.self, from: Data(contentsOf: url)).records
-        guard Set(records.map(\.pathogen)) == Set(Pathogen.allCases),
+        let requiredSeedPathogens: Set<Pathogen> = [.covid19, .influenzaA, .influenzaB, .rsv]
+        guard requiredSeedPathogens.isSubset(of: Set(records.map(\.pathogen))),
               records.allSatisfy({ $0.county == "Kern" && !$0.sewershed.isEmpty &&
                   $0.normalizedConcentration.isFinite && $0.normalizedConcentration >= 0 }) else {
             throw FeedError.invalidData
@@ -199,8 +207,15 @@ final class SurveillanceDataService {
     }
 
     static func seedIfEmpty(_ context: ModelContext) throws {
-        guard try context.fetchCount(FetchDescriptor<SurveillanceRecord>()) == 0 else { return }
-        try upsert(decodeSeed(), into: context)
+        if try context.fetchCount(FetchDescriptor<SurveillanceRecord>()) == 0 {
+            try upsert(decodeSeed(), into: context)
+        }
+        if try context.fetchCount(FetchDescriptor<MeaslesDay>()) == 0 {
+            try CDCMeaslesClient.save(CDCMeaslesClient.bundledDays(), into: context)
+        }
+        if try context.fetchCount(FetchDescriptor<ValleyFeverReport>()) == 0 {
+            try ValleyFeverClient.save(ValleyFeverClient.bundledReports(), into: context)
+        }
     }
 
     static func upsert(_ samples: [Sample], into context: ModelContext) throws {
@@ -227,23 +242,44 @@ final class SurveillanceDataService {
         isRefreshing = true
         message = nil
         defer { isRefreshing = false }
+        async let cdphSamples = client.fetch()
+        async let cdcDays = CDCMeaslesClient.fetch(session: client.session)
+        async let valleyFever = ValleyFeverClient.fetch(session: client.session)
+        var failures: [(source: String, error: Error)] = []
         do {
-            let samples = try await client.fetch()
+            let samples = try await cdphSamples
             try Task.checkCancellation()
             try Self.upsert(samples, into: context)
             let now = Date()
             defaults.set(now, forKey: Self.syncKey)
             lastSyncedDate = now
-            lastRefreshFailed = false
-            message = "Refresh complete. The latest available samples are saved."
-        } catch {
-            if !Task.isCancelled {
-                lastRefreshFailed = true
-                let offline = (error as? URLError)?.code == .notConnectedToInternet
-                message = offline ? "You’re offline. Your saved samples are available." :
-                    "Refresh failed. Your saved samples are available. \(error.localizedDescription)"
-            }
-            throw error
+        } catch { failures.append(("CDPH wastewater", error)) }
+
+        do {
+            let days = try await cdcDays
+            try Task.checkCancellation()
+            try CDCMeaslesClient.save(days, into: context)
+            let now = Date()
+            defaults.set(now, forKey: Self.measlesSyncKey)
+            measlesSyncedDate = now
+        } catch { failures.append(("CDC measles", error)) }
+
+        do {
+            let reports = try await valleyFever
+            try Task.checkCancellation()
+            try ValleyFeverClient.save(reports, into: context)
+            let now = Date()
+            defaults.set(now, forKey: Self.valleyFeverSyncKey)
+            valleyFeverSyncedDate = now
+        } catch { failures.append(("CDPH Valley fever", error)) }
+
+        try Task.checkCancellation()
+        lastRefreshFailed = !failures.isEmpty
+        if let first = failures.first {
+            let sources = failures.map(\.source).joined(separator: ", ")
+            message = "Couldn’t refresh \(sources). Saved data for those sources is available."
+            throw first.error
         }
+        message = "Refresh complete. The latest available reports are saved."
     }
 }

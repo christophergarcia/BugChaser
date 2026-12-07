@@ -3,12 +3,13 @@ import SwiftData
 import SwiftUI
 
 enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
-    case covid19, influenzaA, influenzaB, rsv
+    case measles, covid19, influenzaA, influenzaB, rsv
 
     var id: Self { self }
 
     var name: String {
         switch self {
+        case .measles: "Measles"
         case .covid19: "COVID-19"
         case .influenzaA: "Influenza A"
         case .influenzaB: "Influenza B"
@@ -18,6 +19,7 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .measles: "circle.hexagongrid.fill"
         case .covid19: "microbe.fill"
         case .influenzaA: "allergens.fill"
         case .influenzaB: "aqi.medium"
@@ -27,10 +29,11 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var accent: Color {
         switch self {
-        case .covid19: WatchPalette.adaptive(0x24796C, 0x82D8C1)
-        case .influenzaA: WatchPalette.adaptive(0xB15D36, 0xFFAC80)
-        case .influenzaB: WatchPalette.adaptive(0x7C67A2, 0xC9ABF3)
-        case .rsv: WatchPalette.adaptive(0x4478A5, 0x95C7EF)
+        case .measles: BugChaserPalette.adaptive(0x9D4569, 0xF4A3C4)
+        case .covid19: BugChaserPalette.adaptive(0x24796C, 0x82D8C1)
+        case .influenzaA: BugChaserPalette.adaptive(0xB15D36, 0xFFAC80)
+        case .influenzaB: BugChaserPalette.adaptive(0x7C67A2, 0xC9ABF3)
+        case .rsv: BugChaserPalette.adaptive(0x4478A5, 0x95C7EF)
         }
     }
 }
@@ -42,10 +45,10 @@ enum ActivityLevel: String, CaseIterable {
 
     var color: Color {
         switch self {
-        case .low: WatchPalette.adaptive(0x256348, 0x8CE1AB)
-        case .moderate: WatchPalette.adaptive(0x815709, 0xEAD084)
-        case .high: WatchPalette.adaptive(0x9A481F, 0xFFB68F)
-        case .veryHigh: WatchPalette.adaptive(0x9C354F, 0xFFACC1)
+        case .low: BugChaserPalette.adaptive(0x256348, 0x8CE1AB)
+        case .moderate: BugChaserPalette.adaptive(0x815709, 0xEAD084)
+        case .high: BugChaserPalette.adaptive(0x9A481F, 0xFFB68F)
+        case .veryHigh: BugChaserPalette.adaptive(0x9C354F, 0xFFACC1)
         }
     }
 }
