@@ -13,44 +13,47 @@
   <meta property="og:title" content="Bug Chaser — Kern County Illness &amp; Wastewater Radar" />
   <meta property="og:description" content="Free, private Kern County wastewater radar tracking respiratory trends, measles, Valley fever pace, and transparent 6-month forecasts on iPhone and iPad." />
   <meta property="og:image" content="https://cmgarcia.com/bugchaser/assets/icon-512.png" />
-  <meta name="theme-color" content="#1D6A43" />
+  <meta name="theme-color" content="#093547" />
   <style>
     :root {
-      --canvas: #F3F5F0;
+      /* Match BugChaserPalette. The county banner stays navy in both appearances. */
+      color-scheme: light dark;
+      --county-blue: #093547;
+      --county-green: #80A43F;
+      --radar: #ACC657;
+      --blue-accent: var(--county-blue);
+      --green-accent: #375C2D;
+      --measles: #9D4569;
+      --canvas: #F1F6F8;
       --surface: #FFFFFF;
-      --surface-alt: #EDF1EA;
-      --ink: #182F29;
-      --muted: #546961;
-      --border: #DCE4DA;
-      --pine: #1A5345;
-      --pine-bright: #1D6A43;
-      --pine-deep: #10352B;
-      --lime: #A6E44C;
-      --lime-soft: #C7ED96;
-      --forecast: #9E6212;
-      --forecast-bg: rgba(179, 120, 32, 0.10);
-      --forecast-border: rgba(158, 98, 18, 0.28);
-      --shadow-sm: 0 2px 10px rgba(16, 42, 34, 0.05);
-      --shadow-md: 0 14px 36px rgba(16, 42, 34, 0.10);
-      --shadow-phone: 0 28px 65px rgba(10, 32, 26, 0.24), 0 6px 18px rgba(10, 32, 26, 0.12);
+      --surface-alt: #E8F1F5;
+      --ink: var(--county-blue);
+      --muted: #506976;
+      --border: #D7E4E9;
+      --forecast: #94590D;
+      --forecast-bg: rgba(179, 120, 32, 0.07);
+      --forecast-border: rgba(148, 89, 13, 0.28);
+      --shadow-sm: 0 2px 10px rgba(9, 53, 71, 0.05);
+      --shadow-md: 0 14px 36px rgba(9, 53, 71, 0.10);
+      --shadow-phone: 0 24px 50px -12px rgba(3, 20, 30, 0.34), 0 5px 12px rgba(3, 20, 30, 0.16);
+      --ease: cubic-bezier(.2, .75, .25, 1);
       --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 11px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --canvas: #0F1714;
-        --surface: #18221E;
-        --surface-alt: #1E2B26;
-        --ink: #EDF5EE;
-        --muted: #A4B7AA;
-        --border: #2C3B34;
-        --pine: #8ED9B4;
-        --pine-bright: #2FA352;
-        --pine-deep: #0E2A22;
+        --blue-accent: #A3D3E7;
+        --green-accent: var(--radar);
+        --measles: #F4A3C4;
+        --canvas: #061922;
+        --surface: #102C39;
+        --surface-alt: #0C222D;
+        --ink: #F0F7FA;
+        --muted: #B0C7D1;
+        --border: #2B4957;
         --forecast: #F2BF6D;
         --forecast-bg: rgba(242, 191, 109, 0.10);
         --forecast-border: rgba(242, 191, 109, 0.28);
@@ -66,6 +69,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 64px;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -76,11 +80,16 @@
       background: var(--canvas);
       color: var(--ink);
       line-height: 1.58;
-      overflow-x: hidden;
+      overflow-wrap: break-word;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blue-accent);
+      outline-offset: 4px;
     }
 
     a {
-      color: var(--pine);
+      color: var(--green-accent);
       text-decoration: none;
     }
     a:hover {
@@ -89,7 +98,7 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1168px;
       margin: 0 auto;
       padding: 0 24px;
     }
@@ -119,7 +128,7 @@
       gap: 11px;
       color: var(--ink);
       font-weight: 700;
-      font-size: 1.02rem;
+      font-size: 1.11rem;
       letter-spacing: -0.015em;
     }
     .brand:hover {
@@ -140,8 +149,8 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--pine);
-      background: color-mix(in srgb, var(--pine) 12%, transparent);
+      color: var(--green-accent);
+      background: color-mix(in srgb, var(--county-green) 18%, transparent);
       padding: 3px 8px;
       border-radius: 999px;
       margin-left: 2px;
@@ -174,7 +183,7 @@
       color: var(--ink) !important;
     }
     .nav-back:hover {
-      border-color: var(--pine);
+      border-color: var(--green-accent);
     }
     .topbar .brand { white-space: nowrap; }
     .nav-back svg { display: none; }
@@ -185,16 +194,16 @@
       min-height: 42px;
       padding: 8px 16px;
       border-radius: 999px;
-      background: #1f2328;
+      background: var(--county-blue);
       color: #fff;
       font-weight: 600;
       white-space: nowrap;
       box-shadow: var(--shadow-sm);
     }
-    .nav-links .nav-github:hover { background: #373e47; }
+    .nav-links .nav-github:hover { background: #15546F; }
     .nav-github:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     @media (prefers-color-scheme: dark) {
-      .nav-links .nav-github { background: #fff; color: #1f2328; }
+      .nav-links .nav-github { background: var(--ink); color: var(--county-blue); }
       .nav-links .nav-github:hover { background: #e6edf3; }
     }
 
@@ -208,16 +217,7 @@
       font-weight: 600;
       letter-spacing: 0.11em;
       text-transform: uppercase;
-      color: var(--pine);
-    }
-
-    .radar-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--lime);
-      box-shadow: 0 0 0 4px rgba(166, 228, 76, 0.25);
-      display: inline-block;
+      color: var(--green-accent);
     }
 
     .section {
@@ -248,357 +248,437 @@
       color: var(--muted);
     }
 
-    /* Hero */
+    /* The hero uses the same fixed colors as the app's county header. */
     .hero {
-      position: relative;
-      padding: 64px 0 76px;
       overflow: hidden;
+      background: var(--county-blue);
+      color: #fff;
     }
 
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: -120px -80px auto auto;
-      width: 680px;
-      height: 680px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(29, 106, 67, 0.14) 0%, rgba(166, 228, 76, 0.06) 38%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
+    .hero-grid, .tour-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+      align-items: center;
+      gap: 40px;
     }
 
     .hero-grid {
+      padding-block: clamp(36px, 5vh, 64px);
+    }
+
+    .hero-copy, .preview-controls {
       position: relative;
       z-index: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
-      gap: 48px;
-      align-items: center;
     }
 
-    .hero-badge-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .hero-app-icon {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      box-shadow: 0 10px 24px rgba(16, 53, 43, 0.22);
-      flex-shrink: 0;
+    .hero .eyebrow {
+      gap: 11px;
+      color: var(--radar);
+      font-size: .82rem;
+      letter-spacing: .13em;
     }
 
     .hero h1 {
-      margin: 0 0 18px;
-      font-size: clamp(2.25rem, 4.6vw, 3.45rem);
-      line-height: 1.06;
-      letter-spacing: -0.032em;
+      margin: 20px 0 24px;
+      font-size: clamp(3.5rem, 5.8vw, 5.25rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -.032em;
+      text-wrap: balance;
+    }
+
+    .hero h1 span {
+      display: block;
+      color: var(--radar);
     }
 
     .hero-lead {
-      margin: 0 0 28px;
-      font-size: 1.12rem;
-      color: var(--muted);
-      max-width: 560px;
+      margin: 0;
+      max-width: 490px;
+      font-size: clamp(1.08rem, 1.55vw, 1.23rem);
+      line-height: 1.55;
+      color: #D2E5ED;
+      text-wrap: pretty;
+    }
+
+    .hero-actions, .hero-facts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 30px;
+      gap: 14px;
+      margin: 32px 0 24px;
     }
+
+    .hero-facts {
+      gap: 8px 21px;
+      font-size: .89rem;
+      color: #C4DCE6;
+    }
+
+    .hero-facts span {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hero-facts svg { color: var(--radar); }
+
+    .hero :focus-visible { outline-color: #fff; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 13px 22px;
+      gap: 12px;
+      min-height: 52px;
+      padding: 12px 24px;
       border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.96rem;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
+      font-weight: 650;
+      font-size: 1rem;
+      color: #fff;
+      border: 1px solid #FFFFFF59;
+      transition: transform .22s var(--ease), background .22s ease, border-color .22s ease;
     }
+
     .btn:hover {
+      background: #FFFFFF12;
+      border-color: #FFFFFF99;
+      transform: translateY(-2px);
       text-decoration: none;
-      transform: translateY(-1px);
     }
 
     .btn-primary {
-      background: #1D6A43;
-      color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(29, 106, 67, 0.28);
-    }
-    .btn-primary:hover {
-      background: #175837;
+      background: var(--radar);
+      color: var(--county-blue);
+      border-color: transparent;
     }
 
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    .btn-secondary:hover {
-      border-color: var(--pine);
-    }
+    .btn-primary:hover { background: #BDD874; border-color: transparent; }
+    .btn svg { transition: transform .25s var(--ease); }
+    .btn:hover svg { transform: translateX(3px); }
+    .btn:active, .playback:active { transform: scale(.97); }
 
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-    }
-
-    .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-    }
-    .stat-pill strong {
-      color: var(--pine);
-      font-family: var(--mono);
-      font-size: 0.78rem;
-    }
-
-    /* Realistic iPhone Hardware Frame */
+    /* Phone previews */
     .phone-stage {
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 21px;
     }
 
     .iphone-frame {
       position: relative;
-      width: 318px;
-      max-width: 100%;
-      padding: 11px;
-      border-radius: 50px;
-      background: linear-gradient(145deg, #2b3532 0%, #141918 55%, #232c29 100%);
-      box-shadow: var(--shadow-phone), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+      width: min(100%, clamp(264px, 34vh, 306px));
+      padding: 9px;
+      border-radius: 51px;
+      background: #060B0E;
+      box-shadow: var(--shadow-phone), inset 0 0 0 1px #A3B7C0, inset 0 0 0 3px #354750;
     }
 
     .iphone-screen {
       position: relative;
-      border-radius: 40px;
+      border-radius: 42px;
       overflow: hidden;
-      background: #0F1714;
-      aspect-ratio: 750 / 1630;
+      background: #000;
+      aspect-ratio: 402 / 874;
+      isolation: isolate;
     }
 
-    .iphone-screen img {
-      display: block;
+    .iphone-screen img, .iphone-screen video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.22s ease;
+      display: block;
+    }
+
+    /* Center the radar on the handset and run it only during playback. */
+    .scope {
+      z-index: -1;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(67vw, 900px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        repeating-radial-gradient(closest-side, transparent 0 calc(16.666% - 1px), #A3D3E72B 16.666%, transparent calc(16.666% + 1px)),
+        repeating-conic-gradient(from 0deg, #A3D3E71A 0deg .18deg, transparent .24deg 30deg),
+        radial-gradient(#19708A88, transparent 69%);
+      -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent);
+      mask-image: radial-gradient(closest-side, #000 60%, transparent);
+    }
+
+    .scope::before, .scope::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .scope::before {
+      inset: 17%;
+      background: repeating-conic-gradient(#B2DCE456 0deg .28deg, transparent .28deg 3deg);
+      -webkit-mask-image: radial-gradient(closest-side, transparent 97.5%, #000 98%);
+      mask-image: radial-gradient(closest-side, transparent 97.5%, #000 98%);
+    }
+
+    .scope::after {
+      inset: 0;
+      background: conic-gradient(transparent 292deg, #ACC6570D 330deg, #ACC65742 359.5deg, #ACC657B3 359.8deg);
+      animation: scan 10s linear -1.6s infinite paused;
+    }
+
+    .echo {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--radar);
+      box-shadow: 0 0 0 6px #ACC65722;
+      opacity: .65;
+      animation: ping 10s ease-out infinite paused;
+    }
+
+    .echo:nth-child(1) { left: 77%; top: 32%; animation-delay: -.04s; }
+    .echo:nth-child(2) { left: 71%; top: 66%; animation-delay: -8.1s; }
+    .echo:nth-child(3) { left: 21%; top: 60%; animation-delay: -4.6s; }
+    .echo:nth-child(4) { left: 27%; top: 29%; animation-delay: -2.9s; }
+
+    .running .scope::after, .running .echo { animation-play-state: running; }
+
+    @keyframes scan { to { transform: rotate(1turn); } }
+    @keyframes ping {
+      0% { opacity: 1; box-shadow: 0 0 0 0 #ACC657AA; }
+      12% { opacity: .6; box-shadow: 0 0 0 18px transparent; }
+      13%, 100% { opacity: .6; box-shadow: 0 0 0 5px #ACC6571A; }
+    }
+
+    /* Keep a real dashboard visible until a video frame is available. */
+    .demo-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .24s ease;
+    }
+
+    .demo-layer.active { opacity: 1; z-index: 1; }
+    .demo-layer video { opacity: 0; cursor: pointer; transition: opacity .18s ease; }
+    .demo-layer video.ready { opacity: 1; }
+
+    .preview-controls, .theme-toggle, .theme-toggle button, .playback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    [hidden] { display: none !important; }
+
+    .preview-controls { gap: 12px; }
+
+    .theme-toggle, .playback {
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #FFFFFF38;
+      background: #06192280;
+      color: #F0F7FA;
+      font: 600 .88rem var(--sans);
     }
 
     .theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .theme-toggle button {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-    }
-
-    .theme-toggle button[aria-pressed="true"] {
-      background: #1D6A43;
-      color: #FFFFFF;
-    }
-
-    /* Radar Banner Strip */
-    .radar-strip {
-      background: linear-gradient(135deg, #10352B 0%, #164839 60%, #123C30 100%);
-      color: #EDF5EE;
-      border-radius: var(--radius-lg);
-      padding: 28px 32px;
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 24px;
       position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(166, 228, 76, 0.22);
-      box-shadow: var(--shadow-md);
+      isolation: isolate;
     }
 
-    .radar-strip::after {
+    .theme-toggle::before {
       content: "";
       position: absolute;
-      right: -70px;
-      top: -90px;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      border: 1px solid rgba(199, 237, 150, 0.16);
-      box-shadow:
-        0 0 0 42px rgba(199, 237, 150, 0.03),
-        0 0 0 84px rgba(199, 237, 150, 0.02);
-      pointer-events: none;
+      inset: 3px auto 3px 3px;
+      width: calc(50% - 3px);
+      border-radius: inherit;
+      background: var(--radar);
+      transition: transform .32s var(--ease);
+      z-index: -1;
     }
 
-    .radar-metric {
-      position: relative;
-      z-index: 1;
+    .theme-toggle.dark::before { transform: translateX(100%); }
+
+    .theme-toggle button {
+      gap: 7px;
+      border: 0;
+      border-radius: inherit;
+      color: #D2E5ED;
+      width: 94px;
+      height: 38px;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+      transition: color .2s;
+    }
+
+    .theme-toggle button:hover { color: #fff; }
+    .theme-toggle button[aria-pressed="true"] { color: var(--county-blue); }
+
+    .playback {
+      width: 46px;
+      min-height: 46px;
+      cursor: pointer;
+      gap: 6px;
+      transition: background .2s, transform .2s;
+    }
+
+    .playback:hover { background: #061922; }
+    .playback .pause, .playback.playing .play { display: none; }
+    .playback.playing .pause { display: block; }
+    .playback circle { stroke: var(--radar); }
+
+    /* Surveillance highlights */
+    .radar-strip {
+      padding-block: 44px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px;
     }
 
     .radar-metric-label {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
+      font: 600 .72rem var(--mono);
+      letter-spacing: .09em;
       text-transform: uppercase;
-      color: var(--lime-soft);
-      opacity: 0.85;
-      margin-bottom: 6px;
+      color: var(--green-accent);
     }
 
     .radar-metric-value {
       font-size: 1.4rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-      margin-bottom: 4px;
+      letter-spacing: -.025em;
+      margin: 7px 0 4px;
     }
 
     .radar-metric-desc {
-      font-size: 0.86rem;
-      color: rgba(237, 245, 238, 0.78);
+      font-size: .93rem;
+      color: var(--muted);
       margin: 0;
     }
 
-    /* Interactive App Tour */
-    .tour-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
-      gap: 44px;
-      align-items: center;
-    }
-
-    .tour-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tour-step {
-      text-align: left;
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      cursor: pointer;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-      font-family: var(--sans);
-      color: var(--ink);
-    }
-
-    .tour-step:hover {
-      border-color: color-mix(in srgb, var(--pine) 55%, var(--border));
-      transform: translateY(-1px);
-    }
-
-    .tour-step[aria-selected="true"] {
-      border-color: var(--pine-bright);
-      background: color-mix(in srgb, var(--pine-bright) 9%, var(--surface));
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--pine-bright) 28%, transparent), var(--shadow-md);
-    }
-
-    .tour-step-head {
+    /* Interactive app tour */
+    .tour-heading {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 24px;
+    }
+
+    .tour-heading h2 {
+      font-size: clamp(1.85rem, 3vw, 2.6rem);
+      letter-spacing: -.035em;
+      margin: 0;
+    }
+
+    #tour-toggle {
+      width: auto;
+      min-width: 128px;
+      min-height: 44px;
+      padding-inline: 14px;
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    #tour-toggle:hover { border-color: var(--county-green); }
+
+    .tour-steps {
+      display: grid;
+      gap: 12px;
+    }
+
+    .tour-step {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 4px 18px;
+      text-align: left;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      transition: border-color .22s, background .22s, box-shadow .22s, transform .25s var(--ease);
+    }
+
+    .tour-step:hover { border-color: var(--county-green); }
+
+    .tour-step[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--county-green);
+      box-shadow: var(--shadow-md);
+      transform: translateX(6px);
     }
 
     .tour-step-num {
+      grid-row: 1 / 3;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--county-green) 15%, transparent);
+      width: 38px;
+      line-height: 38px;
+      text-align: center;
       font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--pine);
+      font-weight: 600;
+      font-size: .88rem;
+      color: var(--green-accent);
+      transition: color .2s, background .2s;
     }
 
-    .tour-step-tag {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      color: var(--muted);
+    .tour-step[aria-selected="true"] .tour-step-num {
+      background: var(--radar);
+      color: var(--county-blue);
     }
 
-    .tour-step[aria-selected="true"] .tour-step-tag {
-      background: rgba(29, 106, 67, 0.14);
-      color: var(--pine);
-    }
-
-    .tour-step h3 {
-      margin: 0 0 6px;
+    .tour-step strong {
       font-size: 1.08rem;
-      letter-spacing: -0.015em;
+      letter-spacing: -.015em;
     }
 
-    .tour-step p {
-      margin: 0;
-      font-size: 0.92rem;
+    .tour-detail, .tour-caption {
       color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
     }
 
-    .tour-caption-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 15px 18px;
-      box-shadow: var(--shadow-sm);
+    .tour-caption { display: none; }
+
+    /* Keep the status bar fixed as the app content slides over it. */
+    #tour-panel .moving {
+      clip-path: inset(6.8% 0 0);
+      z-index: 1;
     }
 
-    .tour-caption-card .eyebrow {
-      font-size: 0.68rem;
-      margin-bottom: 4px;
+    #tour-panel .sheet {
+      clip-path: inset(7.2% 0 0 round 26px 26px 0 0);
     }
 
-    .tour-caption-card p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
+    .cycling .tour-step[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background: var(--county-green);
+      transform-origin: left;
+      animation: tour-progress var(--step-time) linear;
     }
+
+    @keyframes tour-progress { from { transform: scaleX(0); } }
 
     /* Pathogen Cards Grid */
     .pathogen-grid {
@@ -664,7 +744,7 @@
       border-top: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 0.75rem;
-      color: var(--pine);
+      color: var(--green-accent);
     }
 
     /* Methodology / Reading Signals Grid */
@@ -716,16 +796,14 @@
       font-family: var(--mono);
       font-size: 0.68rem;
       font-weight: 500;
-      opacity: 0.85;
       margin-top: 2px;
     }
-    .band-low { background: rgba(37, 99, 72, 0.14); color: #256348; }
+    .band-low { background: color-mix(in srgb, var(--county-green) 16%, transparent); color: var(--green-accent); }
     .band-mod { background: rgba(129, 87, 9, 0.14); color: #815709; }
     .band-high { background: rgba(154, 72, 31, 0.14); color: #9A481F; }
     .band-vhigh { background: rgba(156, 53, 79, 0.14); color: #9C354F; }
 
     @media (prefers-color-scheme: dark) {
-      .band-low { background: rgba(140, 225, 171, 0.14); color: #8CE1AB; }
       .band-mod { background: rgba(234, 208, 132, 0.14); color: #EAD084; }
       .band-high { background: rgba(255, 182, 143, 0.14); color: #FFB68F; }
       .band-vhigh { background: rgba(255, 172, 193, 0.14); color: #FFACC1; }
@@ -801,8 +879,8 @@
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: color-mix(in srgb, var(--pine) 12%, transparent);
-      color: var(--pine);
+      background: color-mix(in srgb, var(--county-green) 18%, transparent);
+      color: var(--green-accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -840,7 +918,7 @@
 
     .source-card h3 {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1.11rem;
     }
 
     .source-card p {
@@ -889,90 +967,96 @@
       .brand-tag { display: none; }
       .nav-links { gap: 16px; }
     }
-    @media (min-width: 681px) and (max-width: 980px), (max-width: 540px) {
-      .nav-links { gap: 10px; text-align: center; line-height: 1.3; }
+
+    @media (max-width: 1000px) {
+      .nav-links { gap: 12px; text-align: center; line-height: 1.3; }
       .nav-back { padding: 10px; }
       .nav-back svg { display: block; }
       .nav-back span, .github-prefix { display: none; }
       .nav-links .nav-github { padding-inline: 12px; gap: 6px; }
-    }
-    @media (min-width: 681px) and (max-width: 800px), (max-width: 540px) {
-      .topbar-inner { gap: 8px; padding-inline: 14px; }
-      .topbar .brand { gap: 8px; font-size: 0.94rem; }
-    }
-    @media (min-width: 681px) and (max-width: 800px) {
-      .nav-links { font-size: 0.82rem; }
-    }
-    @media (max-width: 350px) {
-      .topbar .brand-icon { display: none; }
-    }
-    @media (max-width: 960px) {
-      .hero-grid,
-      .tour-layout {
-        grid-template-columns: 1fr;
-        gap: 36px;
-      }
-      .hero {
-        padding: 44px 0 56px;
-      }
-      .radar-strip,
-      .craft-grid {
+      .hero-grid, .tour-layout { gap: 24px; }
+      .hero-actions { gap: 10px; }
+      .btn { font-size: .95rem; padding-inline: 18px; min-height: 48px; }
+      .tour-step { padding: 14px; gap: 4px 12px; }
+      .radar-strip, .pathogen-grid, .forecast-models, .craft-grid, .sources-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .pathogen-grid,
-      .forecast-models,
-      .sources-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .band-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 761px) and (max-width: 880px) {
+      .nav-links { font-size: .82rem; }
+      .hero h1 { font-size: clamp(3rem, 6.45vw, 3.5rem); }
+      .hero-facts { gap: 8px 14px; font-size: .8rem; }
+      .tour-heading h2 { font-size: 1.62rem; }
+      .scope { width: 75vw; }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links a[href^="#"] { display: none; }
+      .topbar-inner { padding-inline: 16px; gap: 8px; }
+      .topbar .brand { gap: 8px; }
+      .brand-tag { display: inline; }
+      .section { padding: 56px 0; }
+      .hero-grid, .tour-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero-grid { gap: 36px; padding-block: 46px 32px; }
+      .hero-copy { text-align: center; }
+      .hero h1 { font-size: clamp(2.8rem, 11vw, 4rem); margin: 14px 0 18px; }
+      .hero-lead { margin-inline: auto; font-size: 1.05rem; }
+      .hero-actions, .hero-facts { justify-content: center; }
+      .hero-actions { margin: 24px 0 18px; }
+      .hero-facts { gap: 8px 14px; font-size: .81rem; }
+      .hero-facts span { gap: 4px; }
+      .iphone-frame { width: min(100%, 284px); }
+      .scope { width: 660px; }
+      .tour-layout { gap: 14px; }
+      .tour-heading { margin: 6px 0 16px; }
+      .tour-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .tour-step { display: flex; justify-content: center; padding: 10px 6px; min-height: 48px; text-align: center; border-radius: 12px; }
+      .tour-step[aria-selected="true"] { transform: none; }
+      .tour-step strong { font-size: .94rem; }
+      .tour-step-num, .tour-detail { display: none; }
+      .tour-caption { display: block; margin: 0; min-height: 4.5em; text-align: center; max-width: 470px; text-wrap: pretty; }
     }
 
     @media (max-width: 680px) {
-      .nav-links a[href^="#"] {
-        display: none;
-      }
-      .section {
-        padding: 60px 0;
-      }
-      .radar-strip,
-      .pathogen-grid,
-      .guide-grid,
-      .forecast-models,
-      .craft-grid,
-      .sources-grid {
-        grid-template-columns: 1fr;
-      }
-      .band-bar {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .iphone-frame {
-        width: 286px;
+      .pathogen-grid, .guide-grid, .forecast-models, .craft-grid, .sources-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    /* The still image stays in place until the first video frame is ready. */
-    #hero-demo {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      opacity: 0; cursor: pointer; transition: opacity 180ms ease;
+    @media (max-width: 510px) {
+      .container { padding-inline: 18px; }
+      .brand-tag { display: none; }
+      .hero-facts { font-size: .76rem; gap: 6px 10px; }
+      .hero-facts svg { width: 14px; }
+      .tour-heading h2 { font-size: 1.57rem; }
+      #tour-toggle { min-width: 112px; padding-inline: 10px; gap: 3px; font-size: .84rem; }
+      .radar-strip { grid-template-columns: minmax(0, 1fr); padding-block: 34px; gap: 24px; }
+      .radar-metric-value { margin: 3px 0; font-size: 1.25rem; }
     }
-    #hero-demo.ready { opacity: 1; }
-    .preview-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
-    .playback:not([hidden]) {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 24px;
-      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
-      font: 600 0.85rem var(--sans); cursor: pointer;
+
+    @media (max-width: 380px) {
+      .brand { font-size: 1rem; }
+      .nav-links { gap: 6px; }
+      .hero-actions { gap: 8px; }
+      .btn { font-size: .87rem; padding-inline: 10px; gap: 5px; }
+      .hero-facts svg { display: none; }
+      .hero-facts span + span::before { content: "·"; color: var(--radar); }
+      .hero-facts { gap: 5px; }
+      .tour-heading { gap: 6px; }
+      .tour-heading h2 { font-size: 1.28rem; }
+      #tour-toggle { min-width: 103px; padding-inline: 7px; }
+      .tour-caption { font-size: .9rem; }
+      .tour-step strong { font-size: .82rem; }
+      .card, .guide-card, .forecast-panel { padding: 16px; }
     }
-    .playback:hover { background: var(--surface-alt); }
-    .playback:focus-visible, .theme-toggle button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-    .playback .pause, .playback.playing .play { display: none; }
-    .playback.playing .pause { display: block; }
-    #tour-toggle { min-width: 138px; padding-inline: 16px; }
-    @media (max-width: 360px) {
-      .preview-controls .theme-toggle button { padding-inline: 9px; }
-    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      #hero-demo, .iphone-frame, .iphone-screen, .iphone-screen img { transition: none; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .tour-step[aria-selected="true"], .btn:hover, .btn:hover svg, .playback:active { transform: none; }
+      .scope::after { transform: rotate(55deg); }
     }
   </style>
 </head>
@@ -1008,166 +1092,171 @@
   <main>
     <!-- Hero -->
     <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="hero-badge-row">
-              <img class="hero-app-icon" src="/bugchaser/assets/icon-256.png" alt="Bug Chaser icon" width="68" height="68" />
-              <div>
-                <div class="eyebrow"><span class="radar-dot" aria-hidden="true"></span> Free · Local Illness Radar · iOS &amp; iPadOS</div>
-                <div style="font-size: 0.9rem; color: var(--muted); margin-top: 3px;">Kern County Wastewater &amp; Public Health Surveillance</div>
-              </div>
-            </div>
-
-            <h1>Know what’s circulating before headlines catch up.</h1>
-            <p class="hero-lead">
-              Bug Chaser is a free app that turns public wastewater testing and county case reports into a clear, glanceable illness radar for Kern County. Check respiratory surges, measles detections, Valley fever pace, and transparent 6-month statistical forecasts — offline-first, ad-free, and completely private.
-            </p>
-
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#tour">Explore the App Tour</a>
-              <a class="btn btn-secondary" href="#methodology">How Wastewater Works</a>
-            </div>
-
-            <div class="pill-list">
-              <span class="stat-pill"><strong>Free</strong> No Ads or Paywalls</span>
-              <span class="stat-pill"><strong>6</strong> Monitored Pathogens</span>
-              <span class="stat-pill"><strong>6M</strong> Statistical Forecasts</span>
-              <span class="stat-pill"><strong>100%</strong> Offline-Capable</span>
-              <span class="stat-pill"><strong>0</strong> Tracking or Accounts</span>
-            </div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="2" fill="currentColor"/>
+              <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2m14.2 0a10 10 0 0 0 0-14.2"/>
+            </svg>
+            Local illness radar
           </div>
-
-          <div class="phone-stage">
-            <div class="iphone-frame" aria-label="Bug Chaser iPhone preview">
-              <div class="iphone-screen">
-                <img id="hero-shot" src="/bugchaser/assets/dashboard_light.png" alt="Bug Chaser Dashboard showing Kern County Local Illness Radar, Measles, Valley fever, COVID-19, and Influenza A cards" />
-                <video id="hero-demo" muted loop playsinline preload="none" aria-label="Open a pathogen chart, switch to the one-year view, scrub the trend and review sync settings."
-                  data-light="/bugchaser/assets/demo-light.mp4" data-dark="/bugchaser/assets/demo-dark.mp4"></video>
-              </div>
-            </div>
-            <div class="preview-controls">
-              <button id="demo-toggle" type="button" class="playback" aria-controls="hero-demo" aria-label="Play demo" title="Play demo" hidden>
-                <svg width="36" height="36" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
-                  <circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                    pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 17 17)" />
-                  <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
-                  <path class="pause" d="M12 11h3.6v12H12zm6.4 0H22v12h-3.6z" />
-                </svg>
-              </button>
-              <div class="theme-toggle" role="group" aria-label="Preview appearance">
-                <button type="button" id="hero-light-btn" aria-pressed="true">Light Mode</button>
-                <button type="button" id="hero-dark-btn" aria-pressed="false">Dark Mode</button>
-              </div>
-            </div>
+          <h1>Know what’s circulating in <span>Kern County.</span></h1>
+          <p class="hero-lead">
+            Bug Chaser brings local wastewater tests and county case reports to your iPhone or iPad.
+            Track six illnesses, compare trends, and explore six-month forecasts.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#tour">
+              Explore the app
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg>
+            </a>
+            <a class="btn" href="#methodology">How it works</a>
+          </div>
+          <div class="hero-facts">
+            <span>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+              </svg>
+              Free to use
+            </span>
+            <span>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>
+              </svg>
+              No ads or tracking
+            </span>
+            <span>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M12 3v12m-5-5 5 5 5-5"/>
+              </svg>
+              Works offline
+            </span>
           </div>
         </div>
 
-        <div class="radar-strip" aria-label="Key surveillance highlights">
-          <div class="radar-metric">
-            <div class="radar-metric-label">Community Signal</div>
-            <div class="radar-metric-value">Wastewater First</div>
-            <p class="radar-metric-desc">Captures viral shedding across participating Kern sewersheds, including untested cases.</p>
+        <div class="phone-stage">
+          <div class="iphone-frame" id="preview">
+            <div class="scope" aria-hidden="true">
+              <i class="echo"></i><i class="echo"></i><i class="echo"></i><i class="echo"></i>
+            </div>
+            <div class="iphone-screen">
+              <div class="demo-layer active" data-mode="light">
+                <img src="/bugchaser/assets/dashboard_light.png" alt="Bug Chaser’s Kern County dashboard in light mode" fetchpriority="high" />
+                <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
+                  aria-label="Open Influenza A, switch to a year of history, drag into the forecast, and check Data &amp; Sync."></video>
+              </div>
+              <div class="demo-layer" data-mode="dark" aria-hidden="true">
+                <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Bug Chaser’s Kern County dashboard in dark mode" />
+                <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
+                  aria-label="Open Influenza A, switch to a year of history, drag into the forecast, and check Data &amp; Sync."></video>
+              </div>
+            </div>
           </div>
-          <div class="radar-metric">
-            <div class="radar-metric-label">Normalized Math</div>
-            <div class="radar-metric-value">PMMoV Ratio</div>
-            <p class="radar-metric-desc">Divides viral copies by a human fecal marker so rainfall and flow shifts don’t skew trends.</p>
-          </div>
-          <div class="radar-metric">
-            <div class="radar-metric-label">Trend Horizon</div>
-            <div class="radar-metric-value">6M + 80% CI</div>
-            <p class="radar-metric-desc">Projects trajectories alongside honest 80% uncertainty bands and linked methodology references.</p>
-          </div>
-          <div class="radar-metric">
-            <div class="radar-metric-label">Public Sources</div>
-            <div class="radar-metric-value">CDPH &amp; CDC</div>
-            <p class="radar-metric-desc">Pulls directly from Cal-SuWers, CDC NWSS measles feeds, and CDPH Valley fever reports.</p>
+          <div class="preview-controls" hidden>
+            <button id="demo-toggle" type="button" class="playback" aria-controls="preview" aria-label="Play demo" title="Play demo">
+              <svg width="36" height="36" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
+                <circle cx="17" cy="17" r="15.5" fill="none" stroke-width="1.5" stroke-linecap="round"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 17 17)" />
+                <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
+                <path class="pause" d="M12 11h3.6v12H12zm6.4 0H22v12h-3.6z" />
+              </svg>
+            </button>
+            <div class="theme-toggle" role="group" aria-label="App preview and tour appearance">
+              <button type="button" id="hero-light-btn" data-mode="light" aria-pressed="true">
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+                </svg>
+                Light
+              </button>
+              <button type="button" id="hero-dark-btn" data-mode="dark" aria-pressed="false">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                  <path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/>
+                </svg>
+                Dark
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive App Usage Tour -->
+    <div class="container radar-strip" role="group" aria-label="Surveillance highlights">
+      <div>
+        <div class="radar-metric-label">Community sampling</div>
+        <div class="radar-metric-value">Wastewater</div>
+        <p class="radar-metric-desc">Local samples capture signs of illness even when people don’t get tested.</p>
+      </div>
+      <div>
+        <div class="radar-metric-label">Comparing samples</div>
+        <div class="radar-metric-value">PMMoV ratio</div>
+        <p class="radar-metric-desc">A marker in wastewater helps account for changes in flow between sampling days.</p>
+      </div>
+      <div>
+        <div class="radar-metric-label">Looking ahead</div>
+        <div class="radar-metric-value">6-month forecasts</div>
+        <p class="radar-metric-desc">Each chart shows an 80% uncertainty interval around the projected trend.</p>
+      </div>
+      <div>
+        <div class="radar-metric-label">Public sources</div>
+        <div class="radar-metric-value">CDPH &amp; CDC</div>
+        <p class="radar-metric-desc">Check the original wastewater data, measles tests, and Valley fever reports.</p>
+      </div>
+    </div>
+
+    <!-- Interactive app tour -->
     <section id="tour" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="eyebrow">App Tour · Real iOS Screens</div>
-          <h2>Designed for a 5-second check — and a deep dive when you want it.</h2>
-          <p>Select any screen below to walk through how Bug Chaser moves from county-wide awareness down to sample-level inspection and data verification.</p>
-        </div>
-
-        <div class="tour-layout">
-          <div class="tour-steps" role="tablist" aria-label="Bug Chaser screens">
-            <button type="button" class="tour-step" role="tab" aria-selected="true"
-              data-src="/bugchaser/assets/dashboard_dark.png"
-              data-alt="Bug Chaser dark mode dashboard with animated Kern County radar and pathogen cards"
-              data-eyebrow="Screen 01 · County Overview"
-              data-caption="An animated Metal radar sweeps the official Census Kern County boundary above live cards for Measles, Valley fever, COVID-19, Influenza A, Influenza B, and RSV.">
-              <div class="tour-step-head">
-                <span class="tour-step-num">01 · Dashboard</span>
-                <span class="tour-step-tag">At-a-glance radar</span>
-              </div>
-              <h3>Scan every local signal on one screen</h3>
-              <p>Each card pairs a color-coded activity badge with a 14-day directional trend and inline sparkline extending into the 6-month forecast horizon.</p>
-            </button>
-
-            <button type="button" class="tour-step" role="tab" aria-selected="false"
-              data-src="/bugchaser/assets/influenza_detail.png"
-              data-alt="Bug Chaser Influenza A pathogen detail chart with 90D timeframe and 6-month forecast band"
-              data-eyebrow="Screen 02 · Interactive Trend Scrubbing"
-              data-caption="Switch between 30D, 90D, and 1Y windows and drag anywhere across actual sample points or the 6-month damped-trend projection band to inspect exact PMMoV-normalized values.">
-              <div class="tour-step-head">
-                <span class="tour-step-num">02 · Respiratory Detail</span>
-                <span class="tour-step-tag">ETS(A,Ad,N) forecast</span>
-              </div>
-              <h3>Inspect daily samples &amp; 6-month projections</h3>
-              <p>Tap COVID-19, Influenza A/B, or RSV to drag across individual sample days, compare 14-day windows, and read the full model disclaimer right beneath the chart.</p>
-            </button>
-
-            <button type="button" class="tour-step" role="tab" aria-selected="false"
-              data-src="/bugchaser/assets/measles_detail.png"
-              data-alt="Bug Chaser Measles detail screen showing CDC tested days and 6-month detection probability"
-              data-eyebrow="Screen 03 · CDC NWSS Measles Watch"
-              data-caption="Displays every tested day for Kern County sewersheds alongside an Empirical Bayes Beta-Binomial 6-month detection probability curve and direct NIST, CDC, and CDPH links.">
-              <div class="tour-step-head">
-                <span class="tour-step-num">03 · Measles Watch</span>
-                <span class="tour-step-tag">Beta-Binomial model</span>
-              </div>
-              <h3>Track tested days &amp; detection probabilities</h3>
-              <p>Because measles is sporadic rather than continuous, Bug Chaser charts binary tested days separately from concentration curves and explains what a low probability does—and doesn’t—mean.</p>
-            </button>
-
-            <button type="button" class="tour-step" role="tab" aria-selected="false"
-              data-src="/bugchaser/assets/data_info.png"
-              data-alt="Bug Chaser Data and Sync sheet showing refresh controls and wastewater methodology"
-              data-eyebrow="Screen 04 · Sync &amp; Plain-English Guide"
-              data-caption="Check last-synced timestamps for all three public feeds, trigger an on-demand refresh, or browse bundled history offline with clear explanations of PMMoV and percentile bands.">
-              <div class="tour-step-head">
-                <span class="tour-step-num">04 · Data &amp; Sync</span>
-                <span class="tour-step-tag">Offline-first SwiftData</span>
-              </div>
-              <h3>Verify freshness &amp; methodology anytime</h3>
-              <p>Pull down on the dashboard or open the info sheet to see exact sync status per feed, refresh live from public APIs, and verify every source directly.</p>
-            </button>
-          </div>
-
-          <div class="phone-stage">
-            <button id="tour-toggle" type="button" class="playback" aria-controls="tour-shot" hidden>
-              <svg width="24" height="24" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
+      <div class="container tour-layout">
+        <div>
+          <div class="eyebrow">App Tour</div>
+          <div class="tour-heading">
+            <h2>Inside Bug Chaser</h2>
+            <button id="tour-toggle" type="button" class="playback" aria-controls="tour-panel" hidden>
+              <svg width="20" height="20" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
                 <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
                 <path class="pause" d="M12 11h3.6v12H12zm6.4 0H22v12h-3.6z" />
               </svg>
               <span>Play tour</span>
             </button>
-            <div class="iphone-frame">
-              <div class="iphone-screen">
-                <img id="tour-shot" src="/bugchaser/assets/dashboard_dark.png" alt="Bug Chaser dark mode dashboard with animated Kern County radar and pathogen cards" />
-              </div>
-            </div>
-            <div class="tour-caption-card" aria-live="polite">
-              <div class="eyebrow" id="tour-caption-eyebrow">Screen 01 · County Overview</div>
-              <p id="tour-caption-text">An animated Metal radar sweeps the official Census Kern County boundary above live cards for Measles, Valley fever, COVID-19, Influenza A, Influenza B, and RSV.</p>
+          </div>
+          <div class="tour-steps" role="tablist" aria-label="Bug Chaser screens" aria-orientation="vertical">
+            <button type="button" class="tour-step" id="overview-tab" role="tab" aria-selected="true" aria-controls="tour-panel"
+              data-light="/bugchaser/assets/dashboard_light.png" data-dark="/bugchaser/assets/dashboard_dark.png"
+              data-alt="Kern County radar, latest sample date, and local surveillance cards">
+              <span class="tour-step-num" aria-hidden="true">01</span>
+              <strong>Dashboard</strong>
+              <span class="tour-detail">Check the latest sample date, local activity levels, and 14-day trends for respiratory viruses.</span>
+            </button>
+            <button type="button" class="tour-step" id="trends-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/influenza_detail.png" data-dark="/bugchaser/assets/influenza_detail_dark.png"
+              data-alt="Influenza A chart with 90 days of samples in green and a six-month forecast in gold">
+              <span class="tour-step-num" aria-hidden="true">02</span>
+              <strong>Respiratory trends</strong>
+              <span class="tour-detail">Choose 30 days, 90 days, or a year of history. Drag across the chart to compare samples with the forecast.</span>
+            </button>
+            <button type="button" class="tour-step" id="measles-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/measles_detail.png" data-dark="/bugchaser/assets/measles_detail_dark.png"
+              data-alt="Measles chart with tested days, detections, and a projected detection probability">
+              <span class="tour-step-num" aria-hidden="true">03</span>
+              <strong>Measles watch</strong>
+              <span class="tour-detail">Solid dots show measles test results in local wastewater. The dashed line shows the estimated chance of detection.</span>
+            </button>
+            <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
+              data-alt="Data and sync sheet with refresh controls and a guide to wastewater trends">
+              <span class="tour-step-num" aria-hidden="true">04</span>
+              <strong>Data &amp; sync</strong>
+              <span class="tour-detail">Check when each feed last synced, refresh the reports, or read how Bug Chaser compares wastewater samples.</span>
+            </button>
+          </div>
+        </div>
+        <div class="phone-stage" id="tour-panel" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+          <p class="tour-caption"></p>
+          <div class="iphone-frame">
+            <div class="iphone-screen">
+              <img id="tour-shot" src="/bugchaser/assets/dashboard_light.png" alt="Kern County radar, latest sample date, and local surveillance cards" loading="lazy" />
             </div>
           </div>
         </div>
@@ -1186,7 +1275,7 @@
         <div class="pathogen-grid">
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #9D4569;"></span>Measles</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--measles);"></span>Measles</span>
               <span class="source-chip">CDC NWSS</span>
             </div>
             <p>Tracks positive and non-detect wastewater sample days for sites serving Kern County, paired with a recency-weighted 6-month detection probability forecast.</p>
@@ -1195,7 +1284,7 @@
 
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #1A5345;"></span>Valley Fever</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>Valley Fever</span>
               <span class="source-chip">CDPH Monthly</span>
             </div>
             <p>Displays preliminary year-to-date case counts among Kern County residents, compares pace against the same cutoff last year, and projects 6-month seasonal totals.</p>
@@ -1204,7 +1293,7 @@
 
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #24796C;"></span>COVID-19</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>COVID-19</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Monitors daily PMMoV-normalized SARS-CoV-2 concentrations averaged across reporting Kern sewersheds with 14-day trend momentum and percentile activity bands.</p>
@@ -1213,7 +1302,7 @@
 
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #B15D36;"></span>Influenza A</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza A</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Highlights seasonal winter flu surges early—often before emergency department visits peak—with interactive scrubbing across 30D, 90D, and 1Y windows.</p>
@@ -1222,7 +1311,7 @@
 
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #7C67A2;"></span>Influenza B</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza B</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Tracks secondary influenza B waves that frequently emerge later in winter and spring, clearly labeling example states whenever a local feed has no active observations.</p>
@@ -1231,7 +1320,7 @@
 
           <article class="card">
             <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: #4478A5;"></span>RSV</span>
+              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>RSV</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Follows respiratory syncytial virus circulation across Kern County sewersheds to give families and caregivers clear seasonal context throughout fall and winter.</p>
@@ -1410,40 +1499,41 @@
 
   <script>
     (function () {
-      // Hero Light/Dark Mode Toggle
-      var heroShot = document.getElementById("hero-shot");
-      var lightBtn = document.getElementById("hero-light-btn");
-      var darkBtn = document.getElementById("hero-dark-btn");
-
-      const demo = document.getElementById("hero-demo");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const preview = document.getElementById("preview");
+      const layers = [...preview.querySelectorAll(".demo-layer")];
       const toggle = document.getElementById("demo-toggle");
       const progress = toggle.querySelector("circle");
-      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      let wantsPlay = !motion.matches && !(navigator.connection && navigator.connection.saveData);
-      let visible = !("IntersectionObserver" in window);
+      const theme = document.querySelector(".theme-toggle");
       let mode = "light";
+      let demo = layers[0].querySelector("video");
+      let wantsPlay = !motion.matches && !navigator.connection?.saveData;
+      let visible = !("IntersectionObserver" in window);
+      let position = 0;
 
-      function showPlayback(playing) {
+      function showPlayback() {
+        const playing = !demo.paused && !demo.error;
+        preview.classList.toggle("running", playing && demo.readyState >= 2);
         toggle.classList.toggle("playing", playing);
+        toggle.hidden = !!demo.error;
         toggle.title = playing ? "Pause demo" : "Play demo";
         toggle.setAttribute("aria-label", toggle.title);
       }
 
       function updatePlayback() {
-        if (!wantsPlay || !visible || document.hidden) {
+        if (!wantsPlay || !visible || document.hidden || demo.error) {
           demo.pause();
-          showPlayback(false);
-          return;
+        } else if (demo.paused) {
+          const video = demo;
+          if (!video.src) video.src = video.dataset.src;
+          video.muted = true;
+          video.play().catch(function (error) {
+            if (video !== demo || error.name === "AbortError") return;
+            wantsPlay = false;
+            showPlayback();
+          });
         }
-        if (!demo.hasAttribute("src")) demo.src = demo.dataset[mode];
-        demo.muted = true;
-        showPlayback(true);
-        demo.play().catch(function (error) {
-          // Changing appearances or scrolling away can interrupt a pending play().
-          if (error.name === "AbortError") return;
-          wantsPlay = false;
-          showPlayback(false);
-        });
+        showPlayback();
       }
 
       function togglePlayback() {
@@ -1452,105 +1542,163 @@
         updatePlayback();
       }
 
-      demo.addEventListener("playing", function () {
-        demo.classList.add("ready");
-        heroShot.setAttribute("aria-hidden", "true");
-        showPlayback(true);
-      });
-      demo.addEventListener("pause", function () { showPlayback(false); });
-      demo.addEventListener("timeupdate", function () {
-        progress.style.strokeDashoffset = demo.duration ? 100 * (1 - demo.currentTime / demo.duration) : 100;
-      });
-      demo.addEventListener("error", function () {
-        demo.classList.remove("ready");
-        heroShot.removeAttribute("aria-hidden");
-        toggle.hidden = true;
-      });
-      toggle.hidden = false;
-      toggle.addEventListener("click", togglePlayback);
-      demo.addEventListener("click", togglePlayback);
-
-      function setHeroMode(appearance) {
-        var isDark = appearance === "dark";
-        heroShot.src = isDark
-          ? "/bugchaser/assets/dashboard_dark.png"
-          : "/bugchaser/assets/dashboard_light.png";
-        heroShot.alt = isDark
-          ? "Bug Chaser Dark Mode Dashboard showing Kern County Local Illness Radar and surveillance cards"
-          : "Bug Chaser Light Mode Dashboard showing Kern County Local Illness Radar and surveillance cards";
-        lightBtn.setAttribute("aria-pressed", String(!isDark));
-        darkBtn.setAttribute("aria-pressed", String(isDark));
-
-        if (appearance === mode) return;
-        mode = appearance;
-        demo.classList.remove("ready");
-        heroShot.removeAttribute("aria-hidden");
-        toggle.hidden = false;
-        if (demo.hasAttribute("src")) {
-          demo.removeAttribute("src");
-          demo.load();
+      layers.forEach(function (layer) {
+        const video = layer.querySelector("video");
+        const still = layer.querySelector("img");
+        video.addEventListener("click", togglePlayback);
+        video.addEventListener("loadedmetadata", function () {
+          if (video === demo && position) video.currentTime = position;
+        });
+        function showFrame() {
+          if (video !== demo || video.seeking) return;
+          video.classList.add("ready");
+          still.setAttribute("aria-hidden", "true");
+          showPlayback();
         }
-        progress.style.strokeDashoffset = 100;
+        video.addEventListener("loadeddata", showFrame);
+        video.addEventListener("seeked", showFrame);
+        video.addEventListener("playing", showFrame);
+        video.addEventListener("pause", showPlayback);
+        video.addEventListener("timeupdate", function () {
+          if (video !== demo || !video.duration || video.seeking) return;
+          position = video.currentTime;
+          progress.style.strokeDashoffset = 100 * (1 - position / video.duration);
+        });
+        video.addEventListener("error", function () {
+          video.classList.remove("ready");
+          still.removeAttribute("aria-hidden");
+          showPlayback();
+        });
+      });
+      toggle.addEventListener("click", togglePlayback);
+
+      // Both recordings follow the same timeline, including when paused mid-chart.
+      function setMode(appearance) {
+        if (appearance === mode) return;
+        if (demo.readyState >= 2 && !demo.seeking) position = demo.currentTime;
+        demo.pause();
+        mode = appearance;
+        layers.forEach(function (layer) {
+          const active = layer.dataset.mode === mode;
+          layer.classList.toggle("active", active);
+          layer.setAttribute("aria-hidden", String(!active));
+          if (!active) return;
+          const still = layer.querySelector("img");
+          if (!still.src) still.src = still.dataset.src;
+          demo = layer.querySelector("video");
+        });
+        if (demo.readyState >= 1) {
+          demo.currentTime = position;
+        } else if (position && !demo.src) {
+          demo.preload = "auto";
+          demo.src = demo.dataset.src;
+        }
+        theme.classList.toggle("dark", mode === "dark");
+        theme.querySelectorAll("button").forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
+        });
         updatePlayback();
+        selectStep(current);
       }
 
-      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        setHeroMode("dark");
-      }
+      theme.querySelectorAll("button").forEach(function (button) {
+        button.addEventListener("click", () => setMode(button.dataset.mode));
+      });
+      document.querySelector(".preview-controls").hidden = false;
 
-      lightBtn.addEventListener("click", function () { setHeroMode("light"); });
-      darkBtn.addEventListener("click", function () { setHeroMode("dark"); });
-
-      const steps = Array.from(document.querySelectorAll(".tour-step"));
-      const tourShot = document.getElementById("tour-shot");
-      const tourFrame = tourShot.closest(".iphone-frame");
+      // Show each screen only after its image has loaded. A sheet moves vertically,
+      // while the dashboard and detail views use the iOS navigation direction.
+      const tabs = document.querySelector(".tour-steps");
+      const steps = [...tabs.querySelectorAll(".tour-step")];
+      const panel = document.getElementById("tour-panel");
+      const caption = panel.querySelector(".tour-caption");
       const tourToggle = document.getElementById("tour-toggle");
-      const caption = document.getElementById("tour-caption-text");
-      const eyebrow = document.getElementById("tour-caption-eyebrow");
+      const stepTime = 5500;
+      let tourShot = document.getElementById("tour-shot");
       let current = 0;
       let timer;
+      let pending;
+      tabs.style.setProperty("--step-time", stepTime + "ms");
+      caption.textContent = steps[0].querySelector(".tour-detail").textContent;
 
       function setTourPlaying(playing) {
         clearInterval(timer);
         timer = null;
         tourToggle.classList.toggle("playing", playing);
         tourToggle.querySelector("span").textContent = playing ? "Pause tour" : "Play tour";
-        if (playing) timer = setInterval(function () { selectStep((current + 1) % steps.length); }, 4500);
+        tabs.classList.toggle("cycling", playing);
+        if (playing) timer = setInterval(() => selectStep((current + 1) % steps.length), stepTime);
       }
 
       function selectStep(index) {
         const step = steps[index];
-        const direction = index > current ? 1 : -1;
-        current = index;
-        steps.forEach(function (btn) { btn.setAttribute("aria-selected", String(btn === step)); });
         const next = new Image();
+        pending = next;
         next.onload = function () {
-          if (index !== current || tourShot.src === next.src) return;
-          const previous = tourShot.cloneNode();
+          if (pending !== next || tourShot.src === next.src) return;
+          const previous = tourShot;
+          // Reuse the current image even if another tap interrupted its entrance.
+          previous.getAnimations?.().forEach(animation => animation.cancel());
+          previous.classList.remove("moving", "sheet");
+          const from = steps[current];
+          const forward = index > current;
+          current = index;
+          steps.forEach(function (button) {
+            button.tabIndex = button === step ? 0 : -1;
+            button.setAttribute("aria-selected", String(button === step));
+          });
+          caption.textContent = step.querySelector(".tour-detail").textContent;
+          panel.setAttribute("aria-labelledby", step.id);
+          next.alt = step.dataset.alt;
+          next.id = "tour-shot";
           previous.removeAttribute("id");
           previous.alt = "";
-          tourFrame.classList.toggle("mac-mode", step.dataset.mode === "mac");
-          tourShot.src = next.src;
-          tourShot.alt = step.dataset.alt;
-          eyebrow.textContent = step.dataset.eyebrow;
-          caption.textContent = step.dataset.caption;
-          if (motion.matches || !tourShot.animate) return;
-          previous.style.cssText = "position:absolute;inset:0;pointer-events:none";
-          tourShot.after(previous);
-          const slide = previous.animate([
-            { transform: "translateX(0)", opacity: 1 },
-            { transform: "translateX(" + (-direction * 22) + "%)", opacity: 0 }
-          ], { duration: 320, easing: "ease-out" });
-          slide.onfinish = function () { previous.remove(); };
+          previous.parentElement.replaceChildren(previous, next);
+          tourShot = next;
+
+          if (motion.matches || !next.animate || step === from) {
+            previous.remove();
+            return;
+          }
+          const sheet = step.id === "sync-tab" || from.id === "sync-tab";
+          const front = forward ? next : previous;
+          const back = forward ? previous : next;
+          const options = { duration: 400, easing: "cubic-bezier(.22,.72,.25,1)" };
+          front.classList.add("moving");
+          if (sheet) {
+            front.classList.add("sheet");
+            back.animate({ opacity: forward ? [1, .8] : [.8, 1] }, options);
+          }
+          const offset = sheet ? "translateY(100%)" : "translateX(100%)";
+          const slide = front.animate({ transform: forward ? [offset, "none"] : ["none", offset] }, options);
+          slide.onfinish = function () {
+            front.classList.remove("moving", "sheet");
+            previous.remove();
+          };
         };
-        next.onerror = function () { setTourPlaying(false); };
-        next.src = step.dataset.src;
+        next.onerror = () => { if (pending === next) setTourPlaying(false); };
+        next.src = step.dataset[mode];
       }
 
-      steps.forEach(function (btn, index) {
-        btn.addEventListener("click", function () {
+      steps.forEach(function (button, index) {
+        button.addEventListener("click", function () {
           setTourPlaying(false);
           selectStep(index);
+        });
+        button.addEventListener("keydown", function (event) {
+          const keys = {
+            ArrowDown: (index + 1) % steps.length,
+            ArrowRight: (index + 1) % steps.length,
+            ArrowUp: (index + steps.length - 1) % steps.length,
+            ArrowLeft: (index + steps.length - 1) % steps.length,
+            Home: 0,
+            End: steps.length - 1
+          };
+          if (!(event.key in keys)) return;
+          event.preventDefault();
+          const target = steps[keys[event.key]];
+          target.focus();
+          target.click();
         });
       });
       tourToggle.hidden = false;
@@ -1560,13 +1708,13 @@
       });
 
       if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function (entries) {
-          visible = entries[0].intersectionRatio >= 0.35;
+        new IntersectionObserver(function ([entry]) {
+          visible = entry.intersectionRatio >= .35;
           updatePlayback();
-        }, { threshold: 0.35 }).observe(demo);
-        new IntersectionObserver(function (entries) {
-          if (!entries[0].isIntersecting) setTourPlaying(false);
-        }).observe(tourFrame);
+        }, { threshold: .35 }).observe(preview);
+        new IntersectionObserver(function ([entry]) {
+          if (!entry.isIntersecting) setTourPlaying(false);
+        }).observe(document.getElementById("tour"));
       }
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) setTourPlaying(false);
@@ -1579,6 +1727,7 @@
           updatePlayback();
         }
       });
+      if (matchMedia("(prefers-color-scheme: dark)").matches) setMode("dark");
       updatePlayback();
     })();
   </script>

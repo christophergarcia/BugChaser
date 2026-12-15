@@ -32,14 +32,14 @@ struct DataInfoSheet: View {
                             Task { try? await service.refresh(into: context) }
                         } label: {
                             HStack(spacing: 8) {
-                                if service.isRefreshing { ProgressView().tint(.white) }
+                                if service.isRefreshing { ProgressView().tint(BugChaserPalette.countyBlue) }
                                 else { Image(systemName: "arrow.clockwise") }
                                 Text(service.isRefreshing ? "Refreshing…" : "Refresh Data").bold()
                             }
-                            .foregroundStyle(.white)
+                            .foregroundStyle(BugChaserPalette.countyBlue)
                             .frame(maxWidth: .infinity).padding(.vertical, 4)
                         }
-                        .buttonStyle(.borderedProminent).tint(Color(red: 0.12, green: 0.36, blue: 0.29))
+                        .buttonStyle(.borderedProminent).tint(BugChaserPalette.countyGreen)
                         .disabled(service.isRefreshing)
                         if let message = service.message {
                             Label(message, systemImage: service.lastRefreshFailed ? "exclamationmark.circle" : "checkmark.circle")
@@ -83,7 +83,7 @@ struct DataInfoSheet: View {
             .navigationTitle("Data & sync").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-        .tint(BugChaserPalette.pine)
+        .tint(BugChaserPalette.greenAccent)
         .presentationDragIndicator(.visible)
     }
 

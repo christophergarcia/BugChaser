@@ -2,23 +2,33 @@ import Charts
 import SwiftUI
 
 enum BugChaserPalette {
-    static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat((hex >> 16) & 255) / 255,
-                           green: CGFloat((hex >> 8) & 255) / 255,
-                           blue: CGFloat(hex & 255) / 255, alpha: 1)
-        })
-    }
-    static let canvas = adaptive(0xF3F5F0, 0x101815)
-    static let surface = adaptive(0xFFFFFF, 0x1A2420)
-    static let ink = adaptive(0x182F29, 0xEDF5EE)
-    static let muted = adaptive(0x546961, 0xADBEB2)
-    static let border = adaptive(0xDCE4DA, 0x354139)
-    static let pine = adaptive(0x1A5345, 0x95DAB9)
-    static let lime = Color(red: 0.78, green: 0.93, blue: 0.59)
-    static let forecast = adaptive(0x9E6212, 0xF2BF6D)
+    // Kern County Brand Standards Guide, p. 5. Keep the banner colors fixed in both appearances.
+    private static let navy: UInt32 = 0x093547
+    private static let lightGreen: UInt32 = 0xACC657
+    static let countyBlue = Color(uiColor: rgb(navy))
+    static let countyGreen = Color(uiColor: rgb(0x80A43F))
+    static let radar = Color(uiColor: rgb(lightGreen))
+
+    // Use the darker county green for small text on light surfaces.
+    static let greenAccent = adaptive(0x375C2D, lightGreen)
+    static let blueAccent = adaptive(navy, 0xA3D3E7)
+    static let canvas = adaptive(0xF1F6F8, 0x061922)
+    static let surface = adaptive(0xFFFFFF, 0x102C39)
+    static let ink = adaptive(navy, 0xF0F7FA)
+    static let muted = adaptive(0x506976, 0xB0C7D1)
+    static let border = adaptive(0xD7E4E9, 0x2B4957)
+    static let forecast = adaptive(0x94590D, 0xF2BF6D)
     static let forecastRegion = adaptive(0xB37820, 0xF2BF6D)
+
+    private static func rgb(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 255) / 255,
+                green: CGFloat((hex >> 8) & 255) / 255,
+                blue: CGFloat(hex & 255) / 255, alpha: 1)
+    }
+
+    static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in rgb(traits.userInterfaceStyle == .dark ? dark : light) })
+    }
 }
 
 struct Eyebrow: View {
@@ -38,14 +48,14 @@ struct BugChaserPanel: ViewModifier {
     }
 }
 
-struct PathogenIcon: View {
-    let pathogen: Pathogen
+struct ReportIcon: View {
+    let symbol: String
     var body: some View {
-        Image(systemName: pathogen.symbol)
+        Image(systemName: symbol)
             .font(.system(size: 16, weight: .medium))
-            .foregroundStyle(pathogen.accent)
+            .foregroundStyle(BugChaserPalette.greenAccent)
             .frame(width: 32, height: 32)
-            .background(pathogen.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+            .background(BugChaserPalette.countyGreen.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
             .accessibilityHidden(true)
     }
 }
@@ -170,6 +180,8 @@ struct ForecastLegend: View {
         }
         .font(.caption2.weight(.medium))
         .foregroundStyle(BugChaserPalette.muted)
+        // The forecast boundary label sits above the chart's plot area.
+        .padding(.bottom, 16)
     }
 }
 
@@ -203,7 +215,7 @@ struct ForecastDisclaimer: View {
                                 .multilineTextAlignment(.leading)
                         }
                     }
-                    .foregroundStyle(BugChaserPalette.pine)
+                    .foregroundStyle(BugChaserPalette.greenAccent)
                 }
             }
             .padding(.top, 2)
@@ -286,9 +298,9 @@ struct RadarArtwork: View {
                 .frame(width: 2 * radius, height: 2 * radius)
                 .frame(width: countyWidth, height: countyWidth * KernCountyBoundary.heightToWidth)
                 .clipShape(county)
-                .background { county.fill(BugChaserPalette.lime.opacity(0.08)) }
+                .background { county.fill(BugChaserPalette.countyGreen.opacity(0.16)) }
                 .overlay {
-                    county.stroke(BugChaserPalette.lime.opacity(0.72),
+                    county.stroke(BugChaserPalette.radar.opacity(0.9),
                                   style: StrokeStyle(lineWidth: 1.25, lineJoin: .round))
                 }
                 .scaleEffect(0.75)
@@ -301,13 +313,13 @@ struct RadarArtwork: View {
 
     private func sweep(radius: CGFloat, turn: Double) -> some View {
         Rectangle()
-            .fill(BugChaserPalette.lime)
+            .fill(BugChaserPalette.radar)
             .colorEffect(ShaderLibrary.radarSweep(.float(radius), .float(turn), .float(reduceMotion ? 0.7 : 0.16)))
     }
 
     private func grid(center: CGPoint, radius: CGFloat) -> some View {
         Canvas { ctx, size in
-            let green = BugChaserPalette.lime
+            let green = BugChaserPalette.countyGreen
             for x in stride(from: CGFloat(0), through: size.width, by: 18) {
                 for y in stride(from: CGFloat(4), through: size.height, by: 18) {
                     ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.3, height: 1.3)),

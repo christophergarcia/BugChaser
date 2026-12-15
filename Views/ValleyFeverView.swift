@@ -9,11 +9,7 @@ struct ValleyFeverCard: View {
         let forecast = DiseaseForecaster.forecastValleyFever(reports)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "chart.bar.fill")
-                    .foregroundStyle(BugChaserPalette.pine)
-                    .frame(width: 32, height: 32)
-                    .background(BugChaserPalette.pine.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-                    .accessibilityHidden(true)
+                ReportIcon(symbol: "chart.bar.fill")
                 Text("Valley fever").font(.headline.bold())
                 Spacer(minLength: 4)
                 Text("Reported cases")
@@ -184,7 +180,7 @@ struct ValleyFeverDetailView: View {
                 .foregroundStyle(BugChaserPalette.muted)
 
             ForecastLegend(
-                actualColor: BugChaserPalette.pine,
+                actualColor: BugChaserPalette.blueAccent,
                 actualLabel: "Actual YTD avg/mo",
                 predictedLabel: "6M predicted/mo (80% range)"
             )
@@ -199,7 +195,7 @@ struct ValleyFeverDetailView: View {
                 ForEach(forecast.observedBars) { bar in
                     BarMark(x: .value("Period", bar.label),
                             y: .value("Cases per month", bar.monthlyAverage))
-                        .foregroundStyle(BugChaserPalette.pine.opacity(selected?.label == bar.label ? 1.0 : 0.78))
+                        .foregroundStyle(BugChaserPalette.blueAccent.opacity(selected?.label == bar.label ? 1.0 : 0.78))
                         .cornerRadius(5)
                 }
 

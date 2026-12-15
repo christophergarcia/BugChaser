@@ -40,7 +40,7 @@ struct PathogenDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 10) {
-                    PathogenIcon(pathogen: pathogen)
+                    ReportIcon(symbol: pathogen.symbol)
                     Text(pathogen.name).font(.largeTitle.bold())
                 }
                 if pathogen == .measles, let latest = measlesDays.last {

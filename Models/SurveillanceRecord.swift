@@ -30,10 +30,8 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
     var accent: Color {
         switch self {
         case .measles: BugChaserPalette.adaptive(0x9D4569, 0xF4A3C4)
-        case .covid19: BugChaserPalette.adaptive(0x24796C, 0x82D8C1)
-        case .influenzaA: BugChaserPalette.adaptive(0xB15D36, 0xFFAC80)
-        case .influenzaB: BugChaserPalette.adaptive(0x7C67A2, 0xC9ABF3)
-        case .rsv: BugChaserPalette.adaptive(0x4478A5, 0x95C7EF)
+        case .covid19, .rsv: BugChaserPalette.blueAccent
+        case .influenzaA, .influenzaB: BugChaserPalette.greenAccent
         }
     }
 }
@@ -45,7 +43,7 @@ enum ActivityLevel: String, CaseIterable {
 
     var color: Color {
         switch self {
-        case .low: BugChaserPalette.adaptive(0x256348, 0x8CE1AB)
+        case .low: BugChaserPalette.greenAccent
         case .moderate: BugChaserPalette.adaptive(0x815709, 0xEAD084)
         case .high: BugChaserPalette.adaptive(0x9A481F, 0xFFB68F)
         case .veryHigh: BugChaserPalette.adaptive(0x9C354F, 0xFFACC1)

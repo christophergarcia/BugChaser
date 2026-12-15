@@ -68,7 +68,7 @@ struct DashboardView: View {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 7) {
                         Image(systemName: "scope")
-                            .font(.body.bold()).foregroundStyle(BugChaserPalette.pine)
+                            .font(.body.bold()).foregroundStyle(BugChaserPalette.countyGreen)
                         Text("Bug Chaser").font(.headline.weight(.bold))
                     }
                     .foregroundStyle(BugChaserPalette.ink)
@@ -83,7 +83,7 @@ struct DashboardView: View {
             .refreshable { try? await service.refresh(into: context) }
             .sheet(isPresented: $showingInfo) { DataInfoSheet() }
         }
-        .tint(BugChaserPalette.pine)
+        .tint(BugChaserPalette.greenAccent)
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -121,7 +121,6 @@ struct DashboardView: View {
 
     private var countyHeader: some View {
         let latest = [records.last(where: { !$0.isExample })?.sampleDate, measlesDays.last?.date].compactMap { $0 }.max()
-        let forest = Color(red: 0.07, green: 0.22, blue: 0.18)
         return VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
@@ -138,14 +137,14 @@ struct DashboardView: View {
             Label(service.isRefreshing ? "Refreshing" : "Cached on device",
                   systemImage: service.isRefreshing ? "arrow.triangle.2.circlepath" : "internaldrive")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(BugChaserPalette.lime)
+                .foregroundStyle(BugChaserPalette.countyBlue)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(.white.opacity(0.09), in: Capsule())
+                .background(BugChaserPalette.countyGreen, in: Capsule())
                 .padding(.top, 5)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(forest)
+        .background(BugChaserPalette.countyBlue)
         .clipShape(RoundedRectangle(cornerRadius: 21))
     }
 
@@ -155,7 +154,7 @@ struct DashboardView: View {
                 Image(systemName: "dot.radiowaves.left.and.right").font(.caption)
                 Eyebrow(text: "Local illness radar")
             }
-            .foregroundStyle(BugChaserPalette.lime)
+            .foregroundStyle(BugChaserPalette.radar)
             Text("Kern County")
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
@@ -230,7 +229,7 @@ private struct PathogenCard: View {
 
     private var title: some View {
         HStack(spacing: 8) {
-            PathogenIcon(pathogen: series.pathogen)
+            ReportIcon(symbol: series.pathogen.symbol)
             Text(series.pathogen.name).font(.headline.weight(.bold)).fixedSize()
         }
     }
