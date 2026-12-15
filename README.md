@@ -49,3 +49,9 @@ xcodebuild -project "Bug Chaser.xcodeproj" -scheme "Bug Chaser" \
 ```
 
 The app uses SwiftUI for the [dashboard](Views/DashboardView.swift), Swift Charts for [sample history](Views/PathogenDetailView.swift), and Metal for the [radar effect](Views/RadarSweep.metal). The [data service](Services/SurveillanceDataService.swift) filters California wastewater records to Kern County and combines samples by site and day.
+
+## License
+
+The [MIT License](LICENSE) permits free use, modification, and distribution, including in commercial products. Keep Christopher Garcia’s copyright notice and the MIT permission notice in all copies or substantial portions of the software.
+
+Third-party data retains its original terms. The California Department of Public Health publishes [Cal-SuWers wastewater data](https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california) under Creative Commons Attribution (CC BY). The [bundled dataset](Resources/kern_wastewater_seed.json) uses PMMoV ratios by site and sample day and includes an illustrative influenza B series.
