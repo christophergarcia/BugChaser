@@ -33,10 +33,10 @@ static float echo(float2 position, float2 offset, float radius, float turn,
     float signal = max(trail, beam);
 
     // Fixed decorative returns light up as the leading edge crosses their bearings.
-    signal = max(signal, echo(relative, float2(-0.40f, -0.25f), radius, turn, 2.8f, restingOpacity));
-    signal = max(signal, echo(relative, float2( 0.17f,  0.47f), radius, turn, 2.6f, restingOpacity));
-    signal = max(signal, echo(relative, float2( 0.39f, -0.48f), radius, turn, 2.4f, restingOpacity));
-    signal = max(signal, echo(relative, float2(-0.61f,  0.32f), radius, turn, 2.3f, restingOpacity));
+    signal = max(signal, echo(relative, float2(-0.44f, -0.17f), radius, turn, 2.8f, restingOpacity));
+    signal = max(signal, echo(relative, float2( 0.26f,  0.22f), radius, turn, 2.6f, restingOpacity));
+    signal = max(signal, echo(relative, float2( 0.58f, -0.20f), radius, turn, 2.4f, restingOpacity));
+    signal = max(signal, echo(relative, float2(-0.22f,  0.17f), radius, turn, 2.3f, restingOpacity));
     float hub = 0.9f * (1.0f - smoothstep(1.8f, 2.7f, distance));
     return tint * half(max(hub, signal) * edge);
 }

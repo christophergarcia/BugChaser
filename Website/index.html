@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bug Chaser — Kern County Illness &amp; Wastewater Radar for iPhone &amp; iPad</title>
+  <meta name="description" content="Bug Chaser is a free iPhone and iPad app tracking Kern County wastewater surveillance for COVID-19, Influenza A &amp; B, RSV, and Measles alongside CDPH Valley fever reports and transparent 6-month statistical forecasts." />
+  <link rel="canonical" href="https://cmgarcia.com/bugchaser" />
+  <link rel="icon" type="image/png" href="/bugchaser/assets/icon-256.png" />
+  <link rel="apple-touch-icon" href="/bugchaser/assets/icon-512.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cmgarcia.com/bugchaser" />
+  <meta property="og:title" content="Bug Chaser — Kern County Illness &amp; Wastewater Radar" />
+  <meta property="og:description" content="Free, private Kern County wastewater radar tracking respiratory trends, measles, Valley fever pace, and transparent 6-month forecasts on iPhone and iPad." />
+  <meta property="og:image" content="https://cmgarcia.com/bugchaser/assets/icon-512.png" />
+  <meta name="theme-color" content="#1D6A43" />
+  <style>
+    :root {
+      --canvas: #F3F5F0;
+      --surface: #FFFFFF;
+      --surface-alt: #EDF1EA;
+      --ink: #182F29;
+      --muted: #546961;
+      --border: #DCE4DA;
+      --pine: #1A5345;
+      --pine-bright: #1D6A43;
+      --pine-deep: #10352B;
+      --lime: #A6E44C;
+      --lime-soft: #C7ED96;
+      --forecast: #9E6212;
+      --forecast-bg: rgba(179, 120, 32, 0.10);
+      --forecast-border: rgba(158, 98, 18, 0.28);
+      --shadow-sm: 0 2px 10px rgba(16, 42, 34, 0.05);
+      --shadow-md: 0 14px 36px rgba(16, 42, 34, 0.10);
+      --shadow-phone: 0 28px 65px rgba(10, 32, 26, 0.24), 0 6px 18px rgba(10, 32, 26, 0.12);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #0F1714;
+        --surface: #18221E;
+        --surface-alt: #1E2B26;
+        --ink: #EDF5EE;
+        --muted: #A4B7AA;
+        --border: #2C3B34;
+        --pine: #8ED9B4;
+        --pine-bright: #2FA352;
+        --pine-deep: #0E2A22;
+        --forecast: #F2BF6D;
+        --forecast-bg: rgba(242, 191, 109, 0.10);
+        --forecast-border: rgba(242, 191, 109, 0.28);
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.36);
+        --shadow-phone: 0 32px 72px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.58;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--pine);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      background: color-mix(in srgb, var(--canvas) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.015em;
+    }
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pine);
+      background: color-mix(in srgb, var(--pine) 12%, transparent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      transition: color 0.16s ease;
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-back {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink) !important;
+    }
+    .nav-back:hover {
+      border-color: var(--pine);
+    }
+
+    /* Eyebrows & Section Headings */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--pine);
+    }
+
+    .radar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 4px rgba(166, 228, 76, 0.25);
+      display: inline-block;
+    }
+
+    .section {
+      padding: 84px 0;
+    }
+
+    .section-alt {
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 42px;
+    }
+
+    .section-header h2 {
+      margin: 10px 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 64px 0 76px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -120px -80px auto auto;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(29, 106, 67, 0.14) 0%, rgba(166, 228, 76, 0.06) 38%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .hero-app-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(16, 53, 43, 0.22);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.25rem, 4.6vw, 3.45rem);
+      line-height: 1.06;
+      letter-spacing: -0.032em;
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #1D6A43;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(29, 106, 67, 0.28);
+    }
+    .btn-primary:hover {
+      background: #175837;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover {
+      border-color: var(--pine);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-pill strong {
+      color: var(--pine);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    /* Realistic iPhone Hardware Frame */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .iphone-frame {
+      position: relative;
+      width: 318px;
+      max-width: 100%;
+      padding: 11px;
+      border-radius: 50px;
+      background: linear-gradient(145deg, #2b3532 0%, #141918 55%, #232c29 100%);
+      box-shadow: var(--shadow-phone), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+    }
+
+    .iphone-screen {
+      position: relative;
+      border-radius: 40px;
+      overflow: hidden;
+      background: #0F1714;
+      aspect-ratio: 750 / 1630;
+    }
+
+    .iphone-screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.22s ease;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-toggle button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .theme-toggle button[aria-pressed="true"] {
+      background: #1D6A43;
+      color: #FFFFFF;
+    }
+
+    /* Radar Banner Strip */
+    .radar-strip {
+      background: linear-gradient(135deg, #10352B 0%, #164839 60%, #123C30 100%);
+      color: #EDF5EE;
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(166, 228, 76, 0.22);
+      box-shadow: var(--shadow-md);
+    }
+
+    .radar-strip::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      border: 1px solid rgba(199, 237, 150, 0.16);
+      box-shadow:
+        0 0 0 42px rgba(199, 237, 150, 0.03),
+        0 0 0 84px rgba(199, 237, 150, 0.02);
+      pointer-events: none;
+    }
+
+    .radar-metric {
+      position: relative;
+      z-index: 1;
+    }
+
+    .radar-metric-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime-soft);
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .radar-metric-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .radar-metric-desc {
+      font-size: 0.86rem;
+      color: rgba(237, 245, 238, 0.78);
+      margin: 0;
+    }
+
+    /* Interactive App Tour */
+    .tour-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+
+    .tour-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tour-step {
+      text-align: left;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+
+    .tour-step:hover {
+      border-color: color-mix(in srgb, var(--pine) 55%, var(--border));
+      transform: translateY(-1px);
+    }
+
+    .tour-step[aria-selected="true"] {
+      border-color: var(--pine-bright);
+      background: color-mix(in srgb, var(--pine-bright) 9%, var(--surface));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--pine-bright) 28%, transparent), var(--shadow-md);
+    }
+
+    .tour-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .tour-step-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pine);
+    }
+
+    .tour-step-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .tour-step[aria-selected="true"] .tour-step-tag {
+      background: rgba(29, 106, 67, 0.14);
+      color: var(--pine);
+    }
+
+    .tour-step h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      letter-spacing: -0.015em;
+    }
+
+    .tour-step p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .tour-caption-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tour-caption-card .eyebrow {
+      font-size: 0.68rem;
+      margin-bottom: 4px;
+    }
+
+    .tour-caption-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Pathogen Cards Grid */
+    .pathogen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pathogen-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.06rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .source-chip {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--pine);
+    }
+
+    /* Methodology / Reading Signals Grid */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-card h3 {
+      margin: 8px 0 10px;
+      font-size: 1.15rem;
+      letter-spacing: -0.015em;
+    }
+
+    .guide-card p {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .guide-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .band-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .band-chip {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .band-chip span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .band-low { background: rgba(37, 99, 72, 0.14); color: #256348; }
+    .band-mod { background: rgba(129, 87, 9, 0.14); color: #815709; }
+    .band-high { background: rgba(154, 72, 31, 0.14); color: #9A481F; }
+    .band-vhigh { background: rgba(156, 53, 79, 0.14); color: #9C354F; }
+
+    @media (prefers-color-scheme: dark) {
+      .band-low { background: rgba(140, 225, 171, 0.14); color: #8CE1AB; }
+      .band-mod { background: rgba(234, 208, 132, 0.14); color: #EAD084; }
+      .band-high { background: rgba(255, 182, 143, 0.14); color: #FFB68F; }
+      .band-vhigh { background: rgba(255, 172, 193, 0.14); color: #FFACC1; }
+    }
+
+    /* Forecast Callout Box */
+    .forecast-panel {
+      margin-top: 22px;
+      background: var(--forecast-bg);
+      border: 1px solid var(--forecast-border);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+    }
+
+    .forecast-panel .eyebrow {
+      color: var(--forecast);
+    }
+
+    .forecast-panel h3 {
+      margin: 8px 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .forecast-models {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .model-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+    }
+
+    .model-box h4 {
+      margin: 0 0 4px;
+      font-size: 0.94rem;
+    }
+
+    .model-code {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--forecast);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .model-box p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Features / Craftsmanship */
+    .craft-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .craft-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .craft-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--pine) 12%, transparent);
+      color: var(--pine);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .craft-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .craft-card p {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+
+    /* Data Sources & Footer */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .source-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    .source-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .source-card a {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .disclaimer {
+      margin-top: 28px;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 46px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .tour-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .hero {
+        padding: 44px 0 56px;
+      }
+      .radar-strip,
+      .craft-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pathogen-grid,
+      .forecast-models,
+      .sources-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar .brand {
+        white-space: nowrap;
+      }
+      .brand-tag,
+      .nav-links a:not(.nav-back) {
+        display: none;
+      }
+      .section {
+        padding: 60px 0;
+      }
+      .radar-strip,
+      .pathogen-grid,
+      .guide-grid,
+      .forecast-models,
+      .craft-grid,
+      .sources-grid {
+        grid-template-columns: 1fr;
+      }
+      .band-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .iphone-frame {
+        width: 286px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/bugchaser">
+        <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="Bug Chaser app icon" width="34" height="34" />
+        <span>Bug Chaser</span>
+        <span class="brand-tag">Kern County</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#tour">App Tour</a>
+        <a href="#signals">Monitored Signals</a>
+        <a href="#methodology">How to Read It</a>
+        <a href="#sources">Data Sources</a>
+        <a class="nav-back" href="/">cmgarcia.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge-row">
+              <img class="hero-app-icon" src="/bugchaser/assets/icon-256.png" alt="Bug Chaser icon" width="68" height="68" />
+              <div>
+                <div class="eyebrow"><span class="radar-dot" aria-hidden="true"></span> Free · Local Illness Radar · iOS &amp; iPadOS</div>
+                <div style="font-size: 0.9rem; color: var(--muted); margin-top: 3px;">Kern County Wastewater &amp; Public Health Surveillance</div>
+              </div>
+            </div>
+
+            <h1>Know what’s circulating before headlines catch up.</h1>
+            <p class="hero-lead">
+              Bug Chaser is a free app that turns public wastewater testing and county case reports into a clear, glanceable illness radar for Kern County. Check respiratory surges, measles detections, Valley fever pace, and transparent 6-month statistical forecasts — offline-first, ad-free, and completely private.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#tour">Explore the App Tour</a>
+              <a class="btn btn-secondary" href="#methodology">How Wastewater Works</a>
+            </div>
+
+            <div class="pill-list">
+              <span class="stat-pill"><strong>Free</strong> No Ads or Paywalls</span>
+              <span class="stat-pill"><strong>6</strong> Monitored Pathogens</span>
+              <span class="stat-pill"><strong>6M</strong> Statistical Forecasts</span>
+              <span class="stat-pill"><strong>100%</strong> Offline-Capable</span>
+              <span class="stat-pill"><strong>0</strong> Tracking or Accounts</span>
+            </div>
+          </div>
+
+          <div class="phone-stage">
+            <div class="iphone-frame" aria-label="Bug Chaser iPhone preview">
+              <div class="iphone-screen">
+                <img id="hero-shot" src="/bugchaser/assets/dashboard_light.png" alt="Bug Chaser Dashboard showing Kern County Local Illness Radar, Measles, Valley fever, COVID-19, and Influenza A cards" />
+              </div>
+            </div>
+            <div class="theme-toggle" role="group" aria-label="Preview appearance">
+              <button type="button" id="hero-light-btn" aria-pressed="true">Light Mode</button>
+              <button type="button" id="hero-dark-btn" aria-pressed="false">Dark Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="radar-strip" aria-label="Key surveillance highlights">
+          <div class="radar-metric">
+            <div class="radar-metric-label">Community Signal</div>
+            <div class="radar-metric-value">Wastewater First</div>
+            <p class="radar-metric-desc">Captures viral shedding across participating Kern sewersheds, including untested cases.</p>
+          </div>
+          <div class="radar-metric">
+            <div class="radar-metric-label">Normalized Math</div>
+            <div class="radar-metric-value">PMMoV Ratio</div>
+            <p class="radar-metric-desc">Divides viral copies by a human fecal marker so rainfall and flow shifts don’t skew trends.</p>
+          </div>
+          <div class="radar-metric">
+            <div class="radar-metric-label">Trend Horizon</div>
+            <div class="radar-metric-value">6M + 80% CI</div>
+            <p class="radar-metric-desc">Projects trajectories alongside honest 80% uncertainty bands and linked methodology references.</p>
+          </div>
+          <div class="radar-metric">
+            <div class="radar-metric-label">Public Sources</div>
+            <div class="radar-metric-value">CDPH &amp; CDC</div>
+            <p class="radar-metric-desc">Pulls directly from Cal-SuWers, CDC NWSS measles feeds, and CDPH Valley fever reports.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive App Usage Tour -->
+    <section id="tour" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">App Tour · Real iOS Screens</div>
+          <h2>Designed for a 5-second check — and a deep dive when you want it.</h2>
+          <p>Select any screen below to walk through how Bug Chaser moves from county-wide awareness down to sample-level inspection and data verification.</p>
+        </div>
+
+        <div class="tour-layout">
+          <div class="tour-steps" role="tablist" aria-label="Bug Chaser screens">
+            <button type="button" class="tour-step" role="tab" aria-selected="true"
+              data-src="/bugchaser/assets/dashboard_dark.png"
+              data-alt="Bug Chaser dark mode dashboard with animated Kern County radar and pathogen cards"
+              data-eyebrow="Screen 01 · County Overview"
+              data-caption="An animated Metal radar sweeps the official Census Kern County boundary above live cards for Measles, Valley fever, COVID-19, Influenza A, Influenza B, and RSV.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">01 · Dashboard</span>
+                <span class="tour-step-tag">At-a-glance radar</span>
+              </div>
+              <h3>Scan every local signal on one screen</h3>
+              <p>Each card pairs a color-coded activity badge with a 14-day directional trend and inline sparkline extending into the 6-month forecast horizon.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-src="/bugchaser/assets/influenza_detail.png"
+              data-alt="Bug Chaser Influenza A pathogen detail chart with 90D timeframe and 6-month forecast band"
+              data-eyebrow="Screen 02 · Interactive Trend Scrubbing"
+              data-caption="Switch between 30D, 90D, and 1Y windows and drag anywhere across actual sample points or the 6-month damped-trend projection band to inspect exact PMMoV-normalized values.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">02 · Respiratory Detail</span>
+                <span class="tour-step-tag">ETS(A,Ad,N) forecast</span>
+              </div>
+              <h3>Inspect daily samples &amp; 6-month projections</h3>
+              <p>Tap COVID-19, Influenza A/B, or RSV to drag across individual sample days, compare 14-day windows, and read the full model disclaimer right beneath the chart.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-src="/bugchaser/assets/measles_detail.png"
+              data-alt="Bug Chaser Measles detail screen showing CDC tested days and 6-month detection probability"
+              data-eyebrow="Screen 03 · CDC NWSS Measles Watch"
+              data-caption="Displays every tested day for Kern County sewersheds alongside an Empirical Bayes Beta-Binomial 6-month detection probability curve and direct NIST, CDC, and CDPH links.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">03 · Measles Watch</span>
+                <span class="tour-step-tag">Beta-Binomial model</span>
+              </div>
+              <h3>Track tested days &amp; detection probabilities</h3>
+              <p>Because measles is sporadic rather than continuous, Bug Chaser charts binary tested days separately from concentration curves and explains what a low probability does—and doesn’t—mean.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-src="/bugchaser/assets/data_info.png"
+              data-alt="Bug Chaser Data and Sync sheet showing refresh controls and wastewater methodology"
+              data-eyebrow="Screen 04 · Sync &amp; Plain-English Guide"
+              data-caption="Check last-synced timestamps for all three public feeds, trigger an on-demand refresh, or browse bundled history offline with clear explanations of PMMoV and percentile bands.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">04 · Data &amp; Sync</span>
+                <span class="tour-step-tag">Offline-first SwiftData</span>
+              </div>
+              <h3>Verify freshness &amp; methodology anytime</h3>
+              <p>Pull down on the dashboard or open the info sheet to see exact sync status per feed, refresh live from public APIs, and verify every source directly.</p>
+            </button>
+          </div>
+
+          <div class="phone-stage">
+            <div class="iphone-frame">
+              <div class="iphone-screen">
+                <img id="tour-shot" src="/bugchaser/assets/dashboard_dark.png" alt="Bug Chaser dark mode dashboard with animated Kern County radar and pathogen cards" />
+              </div>
+            </div>
+            <div class="tour-caption-card" aria-live="polite">
+              <div class="eyebrow" id="tour-caption-eyebrow">Screen 01 · County Overview</div>
+              <p id="tour-caption-text">An animated Metal radar sweeps the official Census Kern County boundary above live cards for Measles, Valley fever, COVID-19, Influenza A, Influenza B, and RSV.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monitored Signals -->
+    <section id="signals" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Monitored Signals</div>
+          <h2>Six local health indicators in one place.</h2>
+          <p>Bug Chaser pairs continuous wastewater surveillance for major respiratory viruses with county-specific tracking for Measles and Valley fever.</p>
+        </div>
+
+        <div class="pathogen-grid">
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #9D4569;"></span>Measles</span>
+              <span class="source-chip">CDC NWSS</span>
+            </div>
+            <p>Tracks positive and non-detect wastewater sample days for sites serving Kern County, paired with a recency-weighted 6-month detection probability forecast.</p>
+            <div class="card-meta">Metric: Tested days · Detection probability</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #1A5345;"></span>Valley Fever</span>
+              <span class="source-chip">CDPH Monthly</span>
+            </div>
+            <p>Displays preliminary year-to-date case counts among Kern County residents, compares pace against the same cutoff last year, and projects 6-month seasonal totals.</p>
+            <div class="card-meta">Metric: Reported YTD cases · YoY pace</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #24796C;"></span>COVID-19</span>
+              <span class="source-chip">Cal-SuWers</span>
+            </div>
+            <p>Monitors daily PMMoV-normalized SARS-CoV-2 concentrations averaged across reporting Kern sewersheds with 14-day trend momentum and percentile activity bands.</p>
+            <div class="card-meta">Metric: Copies / 1M PMMoV · 14-day delta</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #B15D36;"></span>Influenza A</span>
+              <span class="source-chip">Cal-SuWers</span>
+            </div>
+            <p>Highlights seasonal winter flu surges early—often before emergency department visits peak—with interactive scrubbing across 30D, 90D, and 1Y windows.</p>
+            <div class="card-meta">Metric: Copies / 1M PMMoV · 6M ETS forecast</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #7C67A2;"></span>Influenza B</span>
+              <span class="source-chip">Cal-SuWers</span>
+            </div>
+            <p>Tracks secondary influenza B waves that frequently emerge later in winter and spring, clearly labeling example states whenever a local feed has no active observations.</p>
+            <div class="card-meta">Metric: Copies / 1M PMMoV · Activity band</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: #4478A5;"></span>RSV</span>
+              <span class="source-chip">Cal-SuWers</span>
+            </div>
+            <p>Follows respiratory syncytial virus circulation across Kern County sewersheds to give families and caregivers clear seasonal context throughout fall and winter.</p>
+            <div class="card-meta">Metric: Copies / 1M PMMoV · 6M ETS forecast</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Informative Guide: How to Read the Signals -->
+    <section id="methodology" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Built-In Public Health Literacy</div>
+          <h2>Understand the numbers, not just the headlines.</h2>
+          <p>Every badge, percentage, and forecast line in Bug Chaser follows explicit, inspectable rules explained directly inside the app.</p>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="eyebrow">01 · Community Sampling</div>
+            <h3>Why wastewater beats clinical test counts</h3>
+            <p>People shed viral fragments into wastewater even when symptoms are mild or they test at home. Sampling shared community sewersheds captures shifts in circulation without relying on lab-test reporting habits.</p>
+            <p>Because participation varies by sewershed, Bug Chaser averages normalized site readings per sample day and clearly notes that local trends can vary across Kern County.</p>
+          </div>
+
+          <div class="guide-card">
+            <div class="eyebrow">02 · Apples-to-Apples Scaling</div>
+            <h3>PMMoV normalization explained</h3>
+            <p>Raw viral measurements fluctuate with rainstorms, industrial flow, and population movement. Bug Chaser divides viral RNA by <strong>PMMoV</strong> (Pepper Mild Mottle Virus, a harmless dietary plant virus present consistently in human waste).</p>
+            <p>Every respiratory chart displays <strong>viral copies per million PMMoV copies</strong> so sample days stay comparable across seasons.</p>
+          </div>
+
+          <div class="guide-card">
+            <div class="eyebrow">03 · Directional Momentum</div>
+            <h3>14-day trend classification</h3>
+            <p>Rather than reacting to a single noisy lab sample, Bug Chaser compares the average of the latest 14-day sample window against the preceding 14-day sample window.</p>
+            <p>Changes above <strong>+15%</strong> are labeled <strong>Rising</strong>, changes below <strong>−15%</strong> are <strong>Falling</strong>, and values in between are <strong>Steady</strong>. Unsampled calendar days never inject artificial zeros.</p>
+          </div>
+
+          <div class="guide-card">
+            <div class="eyebrow">04 · Local Historical Context</div>
+            <h3>Kern-specific percentile activity bands</h3>
+            <p>Each virus’s latest 7-day average is ranked against earlier 7-day averages recorded locally for that same pathogen—so “High” always reflects Kern County’s own history.</p>
+            <div class="band-bar" aria-label="Activity percentile thresholds">
+              <div class="band-chip band-low">Low<span>&lt; 40th pct</span></div>
+              <div class="band-chip band-mod">Moderate<span>40th–74th</span></div>
+              <div class="band-chip band-high">High<span>75th–89th</span></div>
+              <div class="band-chip band-vhigh">Very High<span>≥ 90th pct</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="forecast-panel">
+          <div class="eyebrow">Transparent 6-Month Forecasting</div>
+          <h3>Three domain-appropriate statistical models—never a black box.</h3>
+          <p style="margin: 0; color: var(--muted); max-width: 780px; font-size: 0.95rem;">
+            Every forecast region is shaded with an explicit <strong>80% uncertainty band</strong>, separated from observed data by a clear boundary line, and paired with an inline disclaimer explaining its method and primary references.
+          </p>
+          <div class="forecast-models">
+            <div class="model-box">
+              <h4>Respiratory Wastewater</h4>
+              <span class="model-code">Log-Scale ETS(A,Ad,N)</span>
+              <p>Damped-trend exponential smoothing fitted on log-transformed historical Kern concentrations to project 6-month trajectories without runaway extrapolation.</p>
+            </div>
+            <div class="model-box">
+              <h4>Measles Detection</h4>
+              <span class="model-code">Empirical Bayes Beta-Binomial</span>
+              <p>Recency-weighted Beta-Binomial model over CDC NWSS tested days estimating 6-month wastewater detection probability with an 80% credible interval.</p>
+            </div>
+            <div class="model-box">
+              <h4>Valley Fever Cases</h4>
+              <span class="model-code">Seasonal Pace Projection</span>
+              <p>Combines current CDPH year-to-date case pace with historical Kern County seasonal weighting to project monthly cases and a 6-month total range.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Craft & Privacy -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Built Native for Apple Platforms</div>
+          <h2>Fast, private, and ready offline.</h2>
+          <p>Crafted in SwiftUI, Swift Charts, SwiftData, and Metal with zero third-party ad SDKs or analytics trackers.</p>
+        </div>
+
+        <div class="craft-grid">
+          <div class="craft-card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+            </div>
+            <h3>Offline-First History</h3>
+            <p>Ships with bundled Kern County surveillance history stored in SwiftData so charts load instantaneously, even without cell reception.</p>
+          </div>
+
+          <div class="craft-card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 3v14"/><path d="M8 21h8"/></svg>
+            </div>
+            <h3>iPhone &amp; iPad Layouts</h3>
+            <p>Adapts seamlessly from a compact single-column phone feed to a wide two-column split arrangement on iPad.</p>
+          </div>
+
+          <div class="craft-card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <h3>Accessible by Default</h3>
+            <p>Supports Dynamic Type scaling, VoiceOver combined card summaries, Light &amp; Dark palettes, and pauses radar sweep animations under Reduce Motion.</p>
+          </div>
+
+          <div class="craft-card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Free &amp; Zero Tracking</h3>
+            <p>Completely free with no subscriptions, no ads, no sign-in, and no analytics beacons. Bug Chaser only fetches public government datasets when you refresh.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Data Sources -->
+    <section id="sources" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Open Public Health Feeds</div>
+          <h2>Grounded in verifiable public data.</h2>
+          <p>Every chart in Bug Chaser traces directly to public datasets published by California and federal health agencies.</p>
+        </div>
+
+        <div class="sources-grid">
+          <div class="source-card">
+            <h3>CDPH Cal-SuWers Network</h3>
+            <p>California Health &amp; Human Services wastewater surveillance records filtered to Kern County, normalized by PMMoV, and averaged by site and sample day (CC BY).</p>
+            <a href="https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california" target="_blank" rel="noopener noreferrer">Open CHHS Dataset &#8599;</a>
+          </div>
+
+          <div class="source-card">
+            <h3>CDC NWSS Measles Feed</h3>
+            <p>National Wastewater Surveillance System submissions tracking measles wastewater testing days for sewersheds serving Kern County.</p>
+            <a href="https://data.cdc.gov/d/akvg-8vrb" target="_blank" rel="noopener noreferrer">Open CDC NWSS Dataset &#8599;</a>
+          </div>
+
+          <div class="source-card">
+            <h3>CDPH Valley Fever Reports</h3>
+            <p>Monthly preliminary year-to-date case counts (confirmed, probable, and suspect) reported by local health jurisdiction for Kern County.</p>
+            <a href="https://www.cdph.ca.gov/Programs/CID/DCDC/Pages/ValleyFeverProvisionalDashboard.aspx" target="_blank" rel="noopener noreferrer">Open CDPH Dashboard &#8599;</a>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Informational awareness only:</strong> Bug Chaser summarizes public surveillance datasets and statistical projections for community awareness. It does not provide medical advice, diagnose illness, or estimate individual risk. Always consult a qualified healthcare professional for medical guidance.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 0.94rem;">
+        <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px;" />
+        <span>Bug Chaser · Kern County Illness Radar</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
+        <a href="/kerncarefinder">Kern Care Finder</a>
+        <a href="/billcollector">Bill Collector</a>
+        <a href="/galleriauploader">Galleria Uploader</a>
+        <a href="/">cmgarcia.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Hero Light/Dark Mode Toggle
+      var heroShot = document.getElementById("hero-shot");
+      var lightBtn = document.getElementById("hero-light-btn");
+      var darkBtn = document.getElementById("hero-dark-btn");
+
+      function setHeroMode(mode) {
+        var isDark = mode === "dark";
+        heroShot.src = isDark
+          ? "/bugchaser/assets/dashboard_dark.png"
+          : "/bugchaser/assets/dashboard_light.png";
+        heroShot.alt = isDark
+          ? "Bug Chaser Dark Mode Dashboard showing Kern County Local Illness Radar and surveillance cards"
+          : "Bug Chaser Light Mode Dashboard showing Kern County Local Illness Radar and surveillance cards";
+        lightBtn.setAttribute("aria-pressed", String(!isDark));
+        darkBtn.setAttribute("aria-pressed", String(isDark));
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        setHeroMode("dark");
+      }
+
+      lightBtn.addEventListener("click", function () { setHeroMode("light"); });
+      darkBtn.addEventListener("click", function () { setHeroMode("dark"); });
+
+      // Interactive App Tour Tabs
+      var steps = Array.prototype.slice.call(document.querySelectorAll(".tour-step"));
+      var tourShot = document.getElementById("tour-shot");
+      var captionEyebrow = document.getElementById("tour-caption-eyebrow");
+      var captionText = document.getElementById("tour-caption-text");
+
+      function activateStep(btn) {
+        steps.forEach(function (el) {
+          el.setAttribute("aria-selected", String(el === btn));
+        });
+        var nextSrc = btn.getAttribute("data-src");
+        if (tourShot.getAttribute("src") !== nextSrc) {
+          tourShot.style.opacity = "0.25";
+          window.setTimeout(function () {
+            tourShot.src = nextSrc;
+            tourShot.alt = btn.getAttribute("data-alt") || "";
+            tourShot.style.opacity = "1";
+          }, 110);
+        }
+        captionEyebrow.textContent = btn.getAttribute("data-eyebrow") || "";
+        captionText.textContent = btn.getAttribute("data-caption") || "";
+      }
+
+      steps.forEach(function (btn) {
+        btn.addEventListener("click", function () { activateStep(btn); });
+      });
+    })();
+  </script>
+</body>
+</html>

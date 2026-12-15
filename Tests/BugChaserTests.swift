@@ -285,6 +285,110 @@ final class BugChaserTests: XCTestCase {
         XCTAssertTrue(service.lastRefreshFailed)
         XCTAssertFalse(service.isRefreshing)
     }
+
+    func testWastewaterForecastProducesSixMonthDampedTrajectoryAndValidBounds() throws {
+        let records = try SurveillanceDataService.decodeSeed().map(SurveillanceRecord.init)
+        for pathogen in [Pathogen.covid19, .influenzaA, .influenzaB, .rsv] {
+            let series = PathogenSeries(pathogen, records: records)
+            let forecast = try XCTUnwrap(DiseaseForecaster.forecastWastewater(series.points), "Missing forecast for \(pathogen)")
+            XCTAssertEqual(forecast.points.count, DiseaseForecaster.wastewaterHorizonWeeks)
+            XCTAssertEqual(forecast.anchorDate, series.points.last?.date)
+            XCTAssertEqual(forecast.endDate, SampleDay.offset(DiseaseForecaster.wastewaterHorizonWeeks * 7, from: forecast.anchorDate))
+            for point in forecast.points {
+                XCTAssertTrue(point.date > forecast.anchorDate)
+                XCTAssertTrue(point.value.isFinite && point.value >= 0)
+                XCTAssertTrue(point.lower.isFinite && point.lower >= 0)
+                XCTAssertTrue(point.upper.isFinite && point.upper >= point.value)
+                XCTAssertLessThanOrEqual(point.lower, point.value)
+            }
+            let firstRatio = (forecast.points.first!.upper + 1e-6) / (forecast.points.first!.lower + 1e-6)
+            let lastRatio = (forecast.points.last!.upper + 1e-6) / (forecast.points.last!.lower + 1e-6)
+            XCTAssertGreaterThanOrEqual(lastRatio, firstRatio * 0.99)
+        }
+        // Damping prevents explosive runaway on a sharp upward spike.
+        let rising = (0..<60).map { i in
+            DailyPoint(date: SampleDay.offset(i - 59, from: anchor), value: 0.00001 * pow(1.03, Double(i)))
+        }
+        let risingForecast = try XCTUnwrap(DiseaseForecaster.forecastWastewater(rising))
+        let earlyStep = risingForecast.points[1].value - risingForecast.points[0].value
+        let lateStep = risingForecast.points[25].value - risingForecast.points[24].value
+        XCTAssertLessThan(abs(lateStep), abs(earlyStep) + 1e-6)
+        // Too few observations returns nil safely.
+        XCTAssertNil(DiseaseForecaster.forecastWastewater([DailyPoint(date: anchor, value: 0.001)]))
+    }
+
+    func testMeaslesForecastProducesSixMonthEmpiricalBayesProbabilities() throws {
+        let bundled = try CDCMeaslesClient.bundledDays().map { MeaslesDay(date: $0.key, detected: $0.value) }
+        let forecast = try XCTUnwrap(DiseaseForecaster.forecastMeasles(bundled))
+        XCTAssertEqual(forecast.points.count, DiseaseForecaster.forecastMonths)
+        XCTAssertEqual(forecast.anchorDate, SampleDay.parse("2026-11-17"))
+        for point in forecast.points {
+            XCTAssertTrue(point.date > forecast.anchorDate)
+            XCTAssertTrue((0.0...1.0).contains(point.probability))
+            XCTAssertTrue((0.0...1.0).contains(point.lower))
+            XCTAssertTrue((0.0...1.0).contains(point.upper))
+            XCTAssertLessThanOrEqual(point.lower, point.probability)
+            XCTAssertLessThanOrEqual(point.probability, point.upper)
+        }
+        let width1 = forecast.points.first!.upper - forecast.points.first!.lower
+        let width6 = forecast.points.last!.upper - forecast.points.last!.lower
+        XCTAssertGreaterThan(width6, width1)
+
+        // Recency weighting: recent detections produce a higher projected probability than older ones.
+        let recentDays = (0..<20).map { i in
+            MeaslesDay(date: SampleDay.offset(i * 7 - 140, from: anchor), detected: i >= 16)
+        }
+        let oldDays = (0..<20).map { i in
+            MeaslesDay(date: SampleDay.offset(i * 7 - 140, from: anchor), detected: i < 4)
+        }
+        let recentForecast = try XCTUnwrap(DiseaseForecaster.forecastMeasles(recentDays))
+        let oldForecast = try XCTUnwrap(DiseaseForecaster.forecastMeasles(oldDays))
+        XCTAssertGreaterThan(recentForecast.points.first!.probability, oldForecast.points.first!.probability)
+        XCTAssertNil(DiseaseForecaster.forecastMeasles([]))
+    }
+
+    func testValleyFeverForecastProducesSixMonthSeasonalProjections() throws {
+        let reports = try ValleyFeverClient.bundledReports().map(ValleyFeverReport.init)
+        let forecast = try XCTUnwrap(DiseaseForecaster.forecastValleyFever(reports))
+        XCTAssertEqual(forecast.observedBars.count, 3)
+        XCTAssertEqual(forecast.points.count, DiseaseForecaster.forecastMonths)
+        XCTAssertEqual(forecast.anchorDate, SampleDay.parse("2026-10-31"))
+        XCTAssertEqual(forecast.points.first?.monthLabel, "Nov 26")
+        XCTAssertEqual(forecast.points.last?.monthLabel, "Apr 27")
+        for point in forecast.points {
+            XCTAssertTrue(point.predictedCases > 0)
+            XCTAssertLessThanOrEqual(point.lowerCases, point.predictedCases)
+            XCTAssertLessThanOrEqual(point.predictedCases, point.upperCases)
+        }
+        // Autumn peak (Nov) should exceed late-winter trough (Mar) per Kern seasonality.
+        let nov = try XCTUnwrap(forecast.points.first { $0.monthLabel == "Nov 26" })
+        let mar = try XCTUnwrap(forecast.points.first { $0.monthLabel == "Mar 27" })
+        XCTAssertGreaterThan(nov.predictedCases, mar.predictedCases)
+        XCTAssertGreaterThan(forecast.projectedSixMonthTotal, 0)
+        XCTAssertLessThanOrEqual(forecast.projectedSixMonthLower, forecast.projectedSixMonthTotal)
+        XCTAssertLessThanOrEqual(forecast.projectedSixMonthTotal, forecast.projectedSixMonthUpper)
+
+        // Suppressed-only reports return nil cleanly.
+        XCTAssertNil(DiseaseForecaster.forecastValleyFever([ValleyFeverReport(.init(cutoff: anchor, cases: nil))]))
+    }
+
+    func testForecastMethodologiesIncludeNamesDisclaimersAndOfficialHTTPSReferences() {
+        let methods = [
+            DiseaseForecaster.wastewaterMethodology,
+            DiseaseForecaster.measlesMethodology,
+            DiseaseForecaster.valleyFeverMethodology
+        ]
+        for method in methods {
+            XCTAssertFalse(method.methodName.isEmpty)
+            XCTAssertTrue(method.disclaimer.contains(method.methodName), "Disclaimer must name \(method.methodName)")
+            XCTAssertGreaterThanOrEqual(method.references.count, 2)
+            for ref in method.references {
+                XCTAssertFalse(ref.title.isEmpty)
+                XCTAssertEqual(ref.url.scheme, "https")
+                XCTAssertNotNil(ref.url.host)
+            }
+        }
+    }
 }
 
 // The fixture checks the outgoing Kern filter, advances pages, and returns the real portal schema.

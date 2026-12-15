@@ -7,42 +7,58 @@ struct DashboardView: View {
     @Query(sort: \MeaslesDay.date) private var measlesDays: [MeaslesDay]
     @Environment(SurveillanceDataService.self) private var service
     @Environment(\.modelContext) private var context
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showingInfo = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    countyHeader
-                    Text("Local surveillance").font(.title2.weight(.bold))
-                        .padding(.top, 23).padding(.bottom, 12)
-
-                    VStack(spacing: 10) {
-                        pathogenLink(.measles)
-                        NavigationLink {
-                            ValleyFeverDetailView()
-                        } label: {
-                            ValleyFeverCard()
+            GeometryReader { geometry in
+                if widthClass == .regular && !typeSize.isAccessibilitySize {
+                    let overview = ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            countyHeader
+                            sectionTitle("Local surveillance")
+                            localReports
+                            syncFooter
                         }
-                        .buttonStyle(.plain)
-                        ForEach(Pathogen.allCases.filter { $0 != .measles }) { pathogen in
-                            pathogenLink(pathogen)
+                        .padding(16)
+                    }
+                    let trends = ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            sectionTitle("Respiratory trends")
+                            respiratoryReports
                         }
+                        .padding(16)
                     }
-                    if let message = service.message {
-                        Text(message)
-                            .font(.footnote).foregroundStyle(BugChaserPalette.muted)
-                            .padding(.top, 12)
+                    if #available(iOS 27.1, *), !geometry.reservedRegions(kind: .division).isEmpty {
+                        ArrangementView { overview } secondary: { trends }
+                            .arrangementViewStyle(.split)
+                    } else {
+                        HStack(alignment: .top, spacing: 0) {
+                            overview.frame(width: min(460, geometry.size.width * 0.48))
+                            Divider()
+                            trends
+                        }
+                        .frame(maxWidth: 1100).frame(maxWidth: .infinity)
                     }
-                    Button { showingInfo = true } label: {
-                        Label("CDPH & CDC surveillance data", systemImage: "chart.bar.doc.horizontal")
-                            .font(.footnote.weight(.medium)).foregroundStyle(BugChaserPalette.muted)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            countyHeader
+                            sectionTitle("Local surveillance").padding(.top, 10)
+                            let columns = typeSize.isAccessibilitySize
+                                ? [GridItem(.flexible())]
+                                : [GridItem(.adaptive(minimum: 262), spacing: 12, alignment: .top)]
+                            LazyVGrid(columns: columns, spacing: 12) {
+                                localReports
+                                respiratoryReports
+                            }
+                            syncFooter
+                        }
+                        .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 24)
                     }
-                    .frame(maxWidth: .infinity).padding(.top, 20)
                 }
-                .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 24)
-                .frame(maxWidth: 700)
-                .frame(maxWidth: .infinity)
             }
             .background(BugChaserPalette.canvas)
             .foregroundStyle(BugChaserPalette.ink)
@@ -70,6 +86,31 @@ struct DashboardView: View {
         .tint(BugChaserPalette.pine)
     }
 
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private var localReports: some View {
+        pathogenLink(.measles)
+        NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverCard() }
+            .buttonStyle(.plain)
+    }
+
+    private var respiratoryReports: some View {
+        ForEach(Pathogen.allCases.filter { $0 != .measles }) { pathogen in pathogenLink(pathogen) }
+    }
+
+    @ViewBuilder private var syncFooter: some View {
+        if let message = service.message {
+            Text(message).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+        }
+        Button { showingInfo = true } label: {
+            Label("CDPH & CDC surveillance data", systemImage: "chart.bar.doc.horizontal")
+                .font(.footnote.weight(.medium)).foregroundStyle(BugChaserPalette.muted)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+    }
+
     private func pathogenLink(_ pathogen: Pathogen) -> some View {
         NavigationLink(value: pathogen) {
             PathogenCard(series: PathogenSeries(pathogen, records: records),
@@ -82,14 +123,16 @@ struct DashboardView: View {
         let latest = [records.last(where: { !$0.isExample })?.sampleDate, measlesDays.last?.date].compactMap { $0 }.max()
         let forest = Color(red: 0.07, green: 0.22, blue: 0.18)
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "dot.radiowaves.left.and.right").font(.caption)
-                Eyebrow(text: "Local illness radar")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    countyTitle.fixedSize(horizontal: true, vertical: false)
+                    RadarArtwork().frame(minWidth: 86, maxWidth: .infinity).frame(height: 72)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    countyTitle
+                    RadarArtwork().frame(width: 148, height: 78)
+                }
             }
-            .foregroundStyle(BugChaserPalette.lime)
-            Text("Kern County")
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(.white)
             Text(latest.map { "Latest wastewater sample · \(SampleDay.label($0))" } ?? "Awaiting wastewater samples")
                 .font(.subheadline).foregroundStyle(.white.opacity(0.88))
             Label(service.isRefreshing ? "Refreshing" : "Cached on device",
@@ -102,17 +145,21 @@ struct DashboardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background {
-            ZStack {
-                forest
-                RadarArtwork()
-                LinearGradient(stops: [.init(color: forest, location: 0.03),
-                                       .init(color: forest.opacity(0.94), location: 0.4),
-                                       .init(color: forest.opacity(0.02), location: 0.76)],
-                               startPoint: .leading, endPoint: .trailing)
-            }
-        }
+        .background(forest)
         .clipShape(RoundedRectangle(cornerRadius: 21))
+    }
+
+    private var countyTitle: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "dot.radiowaves.left.and.right").font(.caption)
+                Eyebrow(text: "Local illness radar")
+            }
+            .foregroundStyle(BugChaserPalette.lime)
+            Text("Kern County")
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .foregroundStyle(.white)
+        }
     }
 }
 
@@ -151,10 +198,23 @@ private struct PathogenCard: View {
                     Spacer(minLength: 3)
                     if let end = series.points.last?.date, !typeSize.isAccessibilitySize {
                         let points = TrendAnalyzer.filter(series.points, timeframe: .quarter, ending: end)
-                        Chart { SignalPlot(points: points, color: p.accent) }
+                        let forecast = DiseaseForecaster.forecastWastewater(series.points)
+                        let domainEnd = forecast?.endDate ?? end
+                        let maxVal = max(points.map(\.perMillion).max() ?? 0,
+                                         forecast?.points.map(\.upperPerMillion).max() ?? 0,
+                                         0.01)
+                        Chart {
+                            if let forecast {
+                                ForecastSignalPlot(forecast: forecast, showRegionAndBoundary: false, showConfidenceBand: true)
+                                RuleMark(x: .value("Now", end))
+                                    .foregroundStyle(BugChaserPalette.forecast.opacity(0.45))
+                                    .lineStyle(StrokeStyle(lineWidth: 0.75, dash: [2, 2]))
+                            }
+                            SignalPlot(points: points, color: p.accent)
+                        }
                             .chartXAxis(.hidden).chartYAxis(.hidden).chartLegend(.hidden)
-                            .chartXScale(domain: Timeframe.quarter.start(ending: end)...end)
-                            .chartYScale(domain: 0...max(points.map(\.perMillion).max() ?? 0, 0.01))
+                            .chartXScale(domain: Timeframe.quarter.start(ending: end)...domainEnd)
+                            .chartYScale(domain: 0...maxVal)
                             .frame(maxWidth: 165).frame(height: 35)
                             .accessibilityHidden(true)
                     }
@@ -162,6 +222,7 @@ private struct PathogenCard: View {
             }
         }
         .padding(.horizontal, 15).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(BugChaserPanel())
         .contentShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .combine)

@@ -17,6 +17,8 @@ enum BugChaserPalette {
     static let border = adaptive(0xDCE4DA, 0x354139)
     static let pine = adaptive(0x1A5345, 0x95DAB9)
     static let lime = Color(red: 0.78, green: 0.93, blue: 0.59)
+    static let forecast = adaptive(0x9E6212, 0xF2BF6D)
+    static let forecastRegion = adaptive(0xB37820, 0xF2BF6D)
 }
 
 struct Eyebrow: View {
@@ -71,10 +73,14 @@ struct SignalPlot: ChartContent {
 
     var body: some ChartContent {
         ForEach(points) { point in
-            AreaMark(x: .value("Sample date", point.date), y: .value("Copies per million PMMoV", point.perMillion))
+            AreaMark(x: .value("Sample date", point.date),
+                     y: .value("Copies per million PMMoV", point.perMillion),
+                     series: .value("Series", "ActualArea"))
                 .foregroundStyle(LinearGradient(colors: [color.opacity(0.24), color.opacity(0.015)],
                                                 startPoint: .top, endPoint: .bottom))
-            LineMark(x: .value("Sample date", point.date), y: .value("Copies per million PMMoV", point.perMillion))
+            LineMark(x: .value("Sample date", point.date),
+                     y: .value("Copies per million PMMoV", point.perMillion),
+                     series: .value("Series", "Actual"))
                 .foregroundStyle(color)
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
         }
@@ -85,6 +91,170 @@ struct SignalPlot: ChartContent {
     }
 }
 
+struct ForecastSignalPlot: ChartContent {
+    let forecast: ConcentrationForecast
+    var showRegionAndBoundary: Bool = true
+    var showConfidenceBand: Bool = true
+
+    private var curvePoints: [(date: Date, value: Double)] {
+        [(forecast.anchorDate, forecast.anchorPerMillion)]
+            + forecast.points.map { ($0.date, $0.perMillion) }
+    }
+
+    var body: some ChartContent {
+        if showRegionAndBoundary {
+            RectangleMark(xStart: .value("Forecast start", forecast.anchorDate),
+                          xEnd: .value("Forecast end", forecast.endDate))
+                .foregroundStyle(BugChaserPalette.forecastRegion.opacity(0.075))
+        }
+        if showConfidenceBand {
+            AreaMark(x: .value("Forecast date", forecast.anchorDate),
+                     yStart: .value("Lower bound", forecast.anchorPerMillion),
+                     yEnd: .value("Upper bound", forecast.anchorPerMillion),
+                     series: .value("Series", "ForecastBand"))
+                .foregroundStyle(BugChaserPalette.forecast.opacity(0.18))
+            ForEach(forecast.points) { point in
+                AreaMark(x: .value("Forecast date", point.date),
+                         yStart: .value("Lower bound", point.lowerPerMillion),
+                         yEnd: .value("Upper bound", point.upperPerMillion),
+                         series: .value("Series", "ForecastBand"))
+                    .foregroundStyle(BugChaserPalette.forecast.opacity(0.18))
+            }
+        }
+        ForEach(curvePoints, id: \.date) { pt in
+            LineMark(x: .value("Forecast date", pt.date),
+                     y: .value("Predicted concentration", pt.value),
+                     series: .value("Series", "Predicted"))
+                .foregroundStyle(BugChaserPalette.forecast)
+                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [5, 4]))
+        }
+        if showRegionAndBoundary {
+            RuleMark(x: .value("Forecast boundary", forecast.anchorDate))
+                .foregroundStyle(BugChaserPalette.forecast.opacity(0.65))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                .annotation(position: .top, alignment: .trailing, spacing: 4) {
+                    Text("6M forecast")
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(BugChaserPalette.forecast)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(BugChaserPalette.surface.opacity(0.92), in: Capsule())
+                        .overlay { Capsule().strokeBorder(BugChaserPalette.forecast.opacity(0.35), lineWidth: 0.75) }
+                }
+        }
+    }
+}
+
+struct ForecastLegend: View {
+    let actualColor: Color
+    var actualLabel: String = "Actual"
+    var predictedLabel: String = "6M predicted (80% range)"
+
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                Capsule()
+                    .fill(actualColor)
+                    .frame(width: 16, height: 3)
+                Text(actualLabel)
+            }
+            HStack(spacing: 6) {
+                HStack(spacing: 2) {
+                    Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2.5)
+                    Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2.5)
+                }
+                .padding(.vertical, 3).padding(.horizontal, 3)
+                .background(BugChaserPalette.forecast.opacity(0.16), in: RoundedRectangle(cornerRadius: 4))
+                Text(predictedLabel)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.caption2.weight(.medium))
+        .foregroundStyle(BugChaserPalette.muted)
+    }
+}
+
+struct ForecastDisclaimer: View {
+    let methodology: ForecastMethodology
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(BugChaserPalette.forecast)
+                Eyebrow(text: "6-Month Forecast Disclaimer")
+                    .foregroundStyle(BugChaserPalette.forecast)
+            }
+            Text("Method: \(methodology.methodName)")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(BugChaserPalette.ink)
+            Text(methodology.disclaimer)
+                .font(.caption)
+                .foregroundStyle(BugChaserPalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(methodology.references) { ref in
+                    Link(destination: ref.url) {
+                        HStack(alignment: .firstTextBaseline, spacing: 5) {
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption2)
+                            Text(ref.title)
+                                .font(.caption.weight(.medium))
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
+                    .foregroundStyle(BugChaserPalette.pine)
+                }
+            }
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(BugChaserPalette.forecastRegion.opacity(0.065), in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(BugChaserPalette.forecast.opacity(0.28), lineWidth: 1)
+        }
+    }
+}
+
+// U.S. Census Bureau TIGERweb, Kern County (GEOID 06029), State_County layer 1.
+// https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1
+// North-up Web Mercator, simplified for the banner in a 1000 × 480 coordinate space.
+private struct KernCountyBoundary: Shape {
+    static let heightToWidth: CGFloat = 480.0 / 1000
+    private static let outline = Path { path in
+        path.addLines([
+            .init(x: 0, y: 4), .init(x: 670, y: 3), .init(x: 828, y: 3),
+            .init(x: 875, y: 6), .init(x: 881, y: 6), .init(x: 881, y: 0),
+            .init(x: 993, y: 0), .init(x: 993, y: 42), .init(x: 986, y: 42),
+            .init(x: 986, y: 56), .init(x: 1000, y: 56), .init(x: 1000, y: 70),
+            .init(x: 993, y: 70), .init(x: 994, y: 464), .init(x: 520, y: 466),
+            .init(x: 520, y: 473), .init(x: 513, y: 473), .init(x: 509, y: 470),
+            .init(x: 509, y: 466), .init(x: 504, y: 466), .init(x: 510, y: 480),
+            .init(x: 472, y: 479), .init(x: 472, y: 469), .init(x: 369, y: 468),
+            .init(x: 369, y: 447), .init(x: 356, y: 447), .init(x: 356, y: 440),
+            .init(x: 315, y: 440), .init(x: 314, y: 427), .init(x: 280, y: 427),
+            .init(x: 280, y: 344), .init(x: 273, y: 344), .init(x: 273, y: 337),
+            .init(x: 245, y: 338), .init(x: 248, y: 295), .init(x: 204, y: 297),
+            .init(x: 205, y: 255), .init(x: 149, y: 255), .init(x: 149, y: 213),
+            .init(x: 122, y: 213), .init(x: 122, y: 171), .init(x: 78, y: 171),
+            .init(x: 76, y: 157), .init(x: 70, y: 157), .init(x: 70, y: 150),
+            .init(x: 63, y: 150), .init(x: 63, y: 143), .init(x: 56, y: 143),
+            .init(x: 56, y: 136), .init(x: 49, y: 136), .init(x: 49, y: 130),
+            .init(x: 42, y: 130), .init(x: 42, y: 88), .init(x: 0, y: 88)
+        ])
+        path.closeSubpath()
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width / 1000, rect.height / 480)
+        let transform = CGAffineTransform(translationX: rect.midX - 500 * scale, y: rect.midY - 240 * scale)
+            .scaledBy(x: scale, y: scale)
+        return Self.outline.applying(transform)
+    }
+}
+
 struct RadarArtwork: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -92,10 +262,16 @@ struct RadarArtwork: View {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            let center = CGPoint(x: size.width * 0.82, y: size.height * 0.5)
-            let radius = min(size.height * 0.75, size.width * 0.27)
+            let countyWidth = min(size.width - 4, size.height * 1.95)
+            let center = CGPoint(x: size.width - 2 - countyWidth / 2, y: size.height / 2)
+            let radius = countyWidth * 0.57
+            let county = KernCountyBoundary()
             ZStack(alignment: .topLeading) {
-                grid(center: center, radius: radius)
+                grid(center: CGPoint(x: radius, y: radius), radius: radius)
+                    .frame(width: radius * 2, height: radius * 2)
+                    .mask(RadialGradient(colors: [.white, .clear], center: .center,
+                                         startRadius: radius * 0.65, endRadius: radius))
+                    .position(center)
                 Group {
                     if reduceMotion {
                         sweep(radius: radius, turn: 0.62)
@@ -108,6 +284,14 @@ struct RadarArtwork: View {
                     }
                 }
                 .frame(width: 2 * radius, height: 2 * radius)
+                .frame(width: countyWidth, height: countyWidth * KernCountyBoundary.heightToWidth)
+                .clipShape(county)
+                .background { county.fill(BugChaserPalette.lime.opacity(0.08)) }
+                .overlay {
+                    county.stroke(BugChaserPalette.lime.opacity(0.72),
+                                  style: StrokeStyle(lineWidth: 1.25, lineJoin: .round))
+                }
+                .scaleEffect(0.75)
                 .position(center)
             }
         }
