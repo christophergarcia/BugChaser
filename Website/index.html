@@ -174,38 +174,34 @@
     }
 
     .nav-back {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 6px 12px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink) !important;
+      font-size: 0.88rem;
+      color: var(--muted) !important;
+      padding: 6px 2px;
+      border-left: 1px solid var(--border);
+      padding-left: 18px;
     }
     .nav-back:hover {
-      border-color: var(--green-accent);
+      color: var(--ink) !important;
     }
     .topbar .brand { white-space: nowrap; }
     .nav-back svg { display: none; }
     .nav-links .nav-github {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-height: 42px;
-      padding: 8px 16px;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--county-blue);
-      color: #fff;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.86rem;
       font-weight: 600;
       white-space: nowrap;
-      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .nav-links .nav-github:hover { background: #15546F; }
+    .nav-links .nav-github:hover { border-color: var(--green-accent); text-decoration: none; }
     .nav-github:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-    @media (prefers-color-scheme: dark) {
-      .nav-links .nav-github { background: var(--ink); color: var(--county-blue); }
-      .nav-links .nav-github:hover { background: #e6edf3; }
-    }
 
     /* Eyebrows & Section Headings */
     .eyebrow {
@@ -680,29 +676,27 @@
 
     @keyframes tour-progress { from { transform: scaleX(0); } }
 
-    /* Pathogen Cards Grid */
+    /* Pathogen Ledger (editorial 2-col hairline list) */
     .pathogen-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+      border-top: 1px solid var(--border);
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .card-top {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .pathogen-title {
@@ -710,68 +704,60 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.06rem;
+      font-size: 1.12rem;
+      letter-spacing: -0.015em;
     }
 
     .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
       flex-shrink: 0;
     }
 
     .source-chip {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: var(--surface-alt);
+      font-size: 0.82rem;
+      font-weight: 500;
       color: var(--muted);
     }
 
     .card p {
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: var(--muted);
+      max-width: 52ch;
     }
 
     .card-meta {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 0.75rem;
+      margin-top: 2px;
+      font-size: 0.84rem;
       color: var(--green-accent);
+      font-weight: 500;
     }
 
     /* Methodology / Reading Signals Grid */
     .guide-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 40px 48px;
     }
 
     .guide-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
+      border-top: 2px solid var(--border);
+      padding-top: 20px;
     }
 
     .guide-card h3 {
-      margin: 8px 0 10px;
-      font-size: 1.15rem;
-      letter-spacing: -0.015em;
+      margin: 6px 0 10px;
+      font-size: 1.18rem;
+      letter-spacing: -0.018em;
     }
 
     .guide-card p {
       margin: 0 0 12px;
       font-size: 0.95rem;
       color: var(--muted);
+      max-width: 54ch;
     }
     .guide-card p:last-child {
       margin-bottom: 0;
@@ -781,41 +767,40 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
 
     .band-chip {
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.78rem;
+      padding: 8px 6px;
+      border-top: 3px solid transparent;
+      font-size: 0.8rem;
       font-weight: 600;
-      text-align: center;
+      text-align: left;
     }
     .band-chip span {
       display: block;
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 500;
       margin-top: 2px;
+      color: var(--muted);
     }
-    .band-low { background: color-mix(in srgb, var(--county-green) 16%, transparent); color: var(--green-accent); }
-    .band-mod { background: rgba(129, 87, 9, 0.14); color: #815709; }
-    .band-high { background: rgba(154, 72, 31, 0.14); color: #9A481F; }
-    .band-vhigh { background: rgba(156, 53, 79, 0.14); color: #9C354F; }
+    .band-low { border-top-color: var(--county-green); color: var(--green-accent); }
+    .band-mod { border-top-color: #B47E19; color: #815709; }
+    .band-high { border-top-color: #C25E28; color: #9A481F; }
+    .band-vhigh { border-top-color: #A83E59; color: #9C354F; }
 
     @media (prefers-color-scheme: dark) {
-      .band-mod { background: rgba(234, 208, 132, 0.14); color: #EAD084; }
-      .band-high { background: rgba(255, 182, 143, 0.14); color: #FFB68F; }
-      .band-vhigh { background: rgba(255, 172, 193, 0.14); color: #FFACC1; }
+      .band-mod { border-top-color: #EAD084; color: #EAD084; }
+      .band-high { border-top-color: #FFB68F; color: #FFB68F; }
+      .band-vhigh { border-top-color: #FFACC1; color: #FFACC1; }
     }
 
-    /* Forecast Callout Box */
+    /* Forecast Callout */
     .forecast-panel {
-      margin-top: 22px;
-      background: var(--forecast-bg);
-      border: 1px solid var(--forecast-border);
-      border-radius: var(--radius-md);
-      padding: 24px 26px;
+      margin-top: 52px;
+      padding-top: 32px;
+      border-top: 1px solid var(--forecast-border);
     }
 
     .forecast-panel .eyebrow {
@@ -824,31 +809,31 @@
 
     .forecast-panel h3 {
       margin: 8px 0 10px;
-      font-size: 1.2rem;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
     }
 
     .forecast-models {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 16px;
+      gap: 32px;
+      margin-top: 24px;
     }
 
     .model-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 15px 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     .model-box h4 {
       margin: 0 0 4px;
-      font-size: 0.94rem;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
     }
 
     .model-code {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--forecast);
       margin-bottom: 8px;
       display: block;
@@ -856,45 +841,28 @@
 
     .model-box p {
       margin: 0;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       color: var(--muted);
     }
 
-    /* Features / Craftsmanship */
+    /* Native Craft Details (open hairline grid, no icon boxes) */
     .craft-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .craft-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .craft-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: color-mix(in srgb, var(--county-green) 18%, transparent);
-      color: var(--green-accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
+      gap: 32px;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
     }
 
     .craft-card h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
     }
 
     .craft-card p {
       margin: 0;
-      font-size: 0.89rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
@@ -902,35 +870,33 @@
     .sources-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 36px;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
     }
 
     .source-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: var(--shadow-sm);
     }
 
     .source-card h3 {
       margin: 0;
-      font-size: 1.11rem;
+      font-size: 1.08rem;
+      letter-spacing: -0.015em;
     }
 
     .source-card p {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
     .source-card a {
       margin-top: auto;
       padding-top: 8px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -938,13 +904,12 @@
     }
 
     .disclaimer {
-      margin-top: 28px;
-      padding: 16px 20px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.86rem;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
       color: var(--muted);
+      max-width: 74ch;
     }
 
     footer {
@@ -970,7 +935,7 @@
 
     @media (max-width: 1000px) {
       .nav-links { gap: 12px; text-align: center; line-height: 1.3; }
-      .nav-back { padding: 10px; }
+      .nav-back { padding: 8px; border-left: 0; }
       .nav-back svg { display: block; }
       .nav-back span, .github-prefix { display: none; }
       .nav-links .nav-github { padding-inline: 12px; gap: 6px; }
@@ -978,7 +943,7 @@
       .hero-actions { gap: 10px; }
       .btn { font-size: .95rem; padding-inline: 18px; min-height: 48px; }
       .tour-step { padding: 14px; gap: 4px 12px; }
-      .radar-strip, .pathogen-grid, .forecast-models, .craft-grid, .sources-grid {
+      .radar-strip, .forecast-models, .craft-grid, .sources-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .band-bar { grid-template-columns: repeat(2, 1fr); }
@@ -1066,7 +1031,6 @@
       <a class="brand" href="/bugchaser">
         <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="Bug Chaser app icon" width="34" height="34" />
         <span>Bug Chaser</span>
-        <span class="brand-tag">Kern County</span>
       </a>
       <nav class="nav-links" aria-label="Product navigation">
         <a href="#tour">App Tour</a>
@@ -1279,7 +1243,7 @@
               <span class="source-chip">CDC NWSS</span>
             </div>
             <p>Tracks positive and non-detect wastewater sample days for sites serving Kern County, paired with a recency-weighted 6-month detection probability forecast.</p>
-            <div class="card-meta">Metric: Tested days · Detection probability</div>
+            <div class="card-meta">Tested days · Detection probability</div>
           </article>
 
           <article class="card">
@@ -1288,7 +1252,7 @@
               <span class="source-chip">CDPH Monthly</span>
             </div>
             <p>Displays preliminary year-to-date case counts among Kern County residents, compares pace against the same cutoff last year, and projects 6-month seasonal totals.</p>
-            <div class="card-meta">Metric: Reported YTD cases · YoY pace</div>
+            <div class="card-meta">Reported YTD cases · YoY pace</div>
           </article>
 
           <article class="card">
@@ -1297,7 +1261,7 @@
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Monitors daily PMMoV-normalized SARS-CoV-2 concentrations averaged across reporting Kern sewersheds with 14-day trend momentum and percentile activity bands.</p>
-            <div class="card-meta">Metric: Copies / 1M PMMoV · 14-day delta</div>
+            <div class="card-meta">Copies / 1M PMMoV · 14-day delta</div>
           </article>
 
           <article class="card">
@@ -1306,7 +1270,7 @@
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Highlights seasonal winter flu surges early—often before emergency department visits peak—with interactive scrubbing across 30D, 90D, and 1Y windows.</p>
-            <div class="card-meta">Metric: Copies / 1M PMMoV · 6M ETS forecast</div>
+            <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
           </article>
 
           <article class="card">
@@ -1315,7 +1279,7 @@
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Tracks secondary influenza B waves that frequently emerge later in winter and spring, clearly labeling example states whenever a local feed has no active observations.</p>
-            <div class="card-meta">Metric: Copies / 1M PMMoV · Activity band</div>
+            <div class="card-meta">Copies / 1M PMMoV · Activity band</div>
           </article>
 
           <article class="card">
@@ -1324,7 +1288,7 @@
               <span class="source-chip">Cal-SuWers</span>
             </div>
             <p>Follows respiratory syncytial virus circulation across Kern County sewersheds to give families and caregivers clear seasonal context throughout fall and winter.</p>
-            <div class="card-meta">Metric: Copies / 1M PMMoV · 6M ETS forecast</div>
+            <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
           </article>
         </div>
       </div>
@@ -1334,9 +1298,9 @@
     <section id="methodology" class="section section-alt">
       <div class="container">
         <div class="section-header">
-          <div class="eyebrow">Built-In Public Health Literacy</div>
-          <h2>Understand the numbers, not just the headlines.</h2>
-          <p>Every badge, percentage, and forecast line in Bug Chaser follows explicit, inspectable rules explained directly inside the app.</p>
+          <div class="eyebrow">Methodology</div>
+          <h2>How the charts are calculated.</h2>
+          <p>Every label, percentage, and forecast line follows explicit rules documented inside the app.</p>
         </div>
 
         <div class="guide-grid">
@@ -1375,10 +1339,10 @@
         </div>
 
         <div class="forecast-panel">
-          <div class="eyebrow">Transparent 6-Month Forecasting</div>
-          <h3>Three domain-appropriate statistical models—never a black box.</h3>
-          <p style="margin: 0; color: var(--muted); max-width: 780px; font-size: 0.95rem;">
-            Every forecast region is shaded with an explicit <strong>80% uncertainty band</strong>, separated from observed data by a clear boundary line, and paired with an inline disclaimer explaining its method and primary references.
+          <div class="eyebrow">Six-month forecasts</div>
+          <h3>Three models, each labeled on the chart.</h3>
+          <p style="margin: 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem;">
+            Forecast ranges use an <strong>80% uncertainty interval</strong>, separated from observed data by a clear boundary line, with notes naming the method and primary sources.
           </p>
           <div class="forecast-models">
             <div class="model-box">
@@ -1412,35 +1376,23 @@
 
         <div class="craft-grid">
           <div class="craft-card">
-            <div class="craft-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
-            </div>
-            <h3>Offline-First History</h3>
-            <p>Ships with bundled Kern County surveillance history stored in SwiftData so charts load instantaneously, even without cell reception.</p>
+            <h3>Offline-first history</h3>
+            <p>Ships with bundled Kern County surveillance history stored in SwiftData so charts load right away, even without cell reception.</p>
           </div>
 
           <div class="craft-card">
-            <div class="craft-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 3v14"/><path d="M8 21h8"/></svg>
-            </div>
-            <h3>iPhone &amp; iPad Layouts</h3>
-            <p>Adapts seamlessly from a compact single-column phone feed to a wide two-column split arrangement on iPad.</p>
+            <h3>iPhone &amp; iPad layouts</h3>
+            <p>Adapts from a single-column phone feed to a wider two-column arrangement on iPad.</p>
           </div>
 
           <div class="craft-card">
-            <div class="craft-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-            </div>
-            <h3>Accessible by Default</h3>
-            <p>Supports Dynamic Type scaling, VoiceOver combined card summaries, Light &amp; Dark palettes, and pauses radar sweep animations under Reduce Motion.</p>
+            <h3>Accessible by default</h3>
+            <p>Supports Dynamic Type, VoiceOver summaries, Light and Dark appearances, and pauses radar sweep animations under Reduce Motion.</p>
           </div>
 
           <div class="craft-card">
-            <div class="craft-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <h3>Free &amp; Zero Tracking</h3>
-            <p>Completely free with no subscriptions, no ads, no sign-in, and no analytics beacons. Bug Chaser only fetches public government datasets when you refresh.</p>
+            <h3>Free, no tracking</h3>
+            <p>No subscriptions, ads, sign-in, or analytics. Bug Chaser only fetches public government datasets when you refresh.</p>
           </div>
         </div>
       </div>
