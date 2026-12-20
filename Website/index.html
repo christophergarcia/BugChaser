@@ -1161,7 +1161,7 @@
       <div>
         <div class="radar-metric-label">Looking ahead</div>
         <div class="radar-metric-value">6-month forecasts</div>
-        <p class="radar-metric-desc">Each chart shows an 80% uncertainty interval around the projected trend.</p>
+        <p class="radar-metric-desc">Forecasts include an 80% uncertainty interval when enough data is available.</p>
       </div>
       <div>
         <div class="radar-metric-label">Public sources</div>
@@ -1233,7 +1233,7 @@
         <div class="section-header">
           <div class="eyebrow">Monitored Signals</div>
           <h2>Six local health indicators in one place.</h2>
-          <p>Bug Chaser pairs continuous wastewater surveillance for major respiratory viruses with county-specific tracking for Measles and Valley fever.</p>
+          <p>Compare wastewater samples for four respiratory viruses and measles alongside Kern County’s preliminary Valley fever reports.</p>
         </div>
 
         <div class="pathogen-grid">
@@ -1269,7 +1269,7 @@
               <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza A</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
-            <p>Highlights seasonal winter flu surges early—often before emergency department visits peak—with interactive scrubbing across 30D, 90D, and 1Y windows.</p>
+            <p>Compare flu A samples over 30 days, 90 days or a year. Drag across the chart to inspect a sample date and its reading.</p>
             <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
           </article>
 
@@ -1278,7 +1278,7 @@
               <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza B</span>
               <span class="source-chip">Cal-SuWers</span>
             </div>
-            <p>Tracks secondary influenza B waves that frequently emerge later in winter and spring, clearly labeling example states whenever a local feed has no active observations.</p>
+            <p>The bundled flu B series uses illustrative values labeled <strong>Example</strong>. The chart switches to local measurements when they become available.</p>
             <div class="card-meta">Copies / 1M PMMoV · Activity band</div>
           </article>
 
@@ -1306,7 +1306,7 @@
         <div class="guide-grid">
           <div class="guide-card">
             <div class="eyebrow">01 · Community Sampling</div>
-            <h3>Why wastewater beats clinical test counts</h3>
+            <h3>What wastewater samples can tell us</h3>
             <p>People shed viral fragments into wastewater even when symptoms are mild or they test at home. Sampling shared community sewersheds captures shifts in circulation without relying on lab-test reporting habits.</p>
             <p>Because participation varies by sewershed, Bug Chaser averages normalized site readings per sample day and clearly notes that local trends can vary across Kern County.</p>
           </div>
@@ -1314,8 +1314,8 @@
           <div class="guide-card">
             <div class="eyebrow">02 · Apples-to-Apples Scaling</div>
             <h3>PMMoV normalization explained</h3>
-            <p>Raw viral measurements fluctuate with rainstorms, industrial flow, and population movement. Bug Chaser divides viral RNA by <strong>PMMoV</strong> (Pepper Mild Mottle Virus, a harmless dietary plant virus present consistently in human waste).</p>
-            <p>Every respiratory chart displays <strong>viral copies per million PMMoV copies</strong> so sample days stay comparable across seasons.</p>
+            <p>The amount of water in a sample can change with rainfall and other conditions. Bug Chaser compares each respiratory virus reading with a marker in the same sample, <strong>PMMoV</strong> (pepper mild mottle virus).</p>
+            <p>Charts show <strong>viral copies per million PMMoV copies</strong>. Differences in sampling and lab methods can still affect comparisons.</p>
           </div>
 
           <div class="guide-card">
@@ -1328,7 +1328,7 @@
           <div class="guide-card">
             <div class="eyebrow">04 · Local Historical Context</div>
             <h3>Kern-specific percentile activity bands</h3>
-            <p>Each virus’s latest 7-day average is ranked against earlier 7-day averages recorded locally for that same pathogen—so “High” always reflects Kern County’s own history.</p>
+            <p>Bug Chaser ranks the latest seven-day average against earlier weeks for the same respiratory virus. A chart labeled “Example” uses illustrative values for this comparison.</p>
             <div class="band-bar" aria-label="Activity percentile thresholds">
               <div class="band-chip band-low">Low<span>&lt; 40th pct</span></div>
               <div class="band-chip band-mod">Moderate<span>40th–74th</span></div>
@@ -1357,8 +1357,8 @@
             </div>
             <div class="model-box">
               <h4>Valley Fever Cases</h4>
-              <span class="model-code">Seasonal Pace Projection</span>
-              <p>Combines current CDPH year-to-date case pace with historical Kern County seasonal weighting to project monthly cases and a 6-month total range.</p>
+              <span class="model-code">Poisson Seasonal Rate Model</span>
+              <p>Uses Kern County’s year-to-date totals, historical trends and a seasonal pattern to estimate monthly cases for the next six months.</p>
             </div>
           </div>
         </div>
@@ -1404,26 +1404,26 @@
         <div class="section-header">
           <div class="eyebrow">Open Public Health Feeds</div>
           <h2>Grounded in verifiable public data.</h2>
-          <p>Every chart in Bug Chaser traces directly to public datasets published by California and federal health agencies.</p>
+          <p>California and federal agencies publish the underlying reports. Bug Chaser calculates its own forecasts and labels illustrative data “Example.”</p>
         </div>
 
         <div class="sources-grid">
           <div class="source-card">
             <h3>CDPH Cal-SuWers Network</h3>
-            <p>California Health &amp; Human Services wastewater surveillance records filtered to Kern County, normalized by PMMoV, and averaged by site and sample day (CC BY).</p>
-            <a href="https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california" target="_blank" rel="noopener noreferrer">Open CHHS Dataset &#8599;</a>
+            <p>California Department of Public Health wastewater records filtered to Kern County, normalized by PMMoV, and averaged by site and sample day (CC BY).</p>
+            <a href="https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california" target="_blank" rel="noopener noreferrer">Open California dataset &#8599;</a>
           </div>
 
           <div class="source-card">
             <h3>CDC NWSS Measles Feed</h3>
             <p>National Wastewater Surveillance System submissions tracking measles wastewater testing days for sewersheds serving Kern County.</p>
-            <a href="https://data.cdc.gov/d/akvg-8vrb" target="_blank" rel="noopener noreferrer">Open CDC NWSS Dataset &#8599;</a>
+            <a href="https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Data-for-Measles/akvg-8vrb" target="_blank" rel="noopener noreferrer">Open CDC NWSS Dataset &#8599;</a>
           </div>
 
           <div class="source-card">
             <h3>CDPH Valley Fever Reports</h3>
-            <p>Monthly preliminary year-to-date case counts (confirmed, probable, and suspect) reported by local health jurisdiction for Kern County.</p>
-            <a href="https://www.cdph.ca.gov/Programs/CID/DCDC/Pages/ValleyFeverProvisionalDashboard.aspx" target="_blank" rel="noopener noreferrer">Open CDPH Dashboard &#8599;</a>
+            <p>Preliminary year-to-date case counts by county, including Kern. Check the reporting cutoff when comparing years.</p>
+            <a href="https://www.cdph.ca.gov/cid/dcdc/valleyfeverprovisionaldashboard/" target="_blank" rel="noopener noreferrer">Open CDPH Dashboard &#8599;</a>
           </div>
         </div>
 
