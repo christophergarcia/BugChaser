@@ -20,6 +20,7 @@ struct DashboardView: View {
                             countyHeader
                             sectionTitle("Local surveillance")
                             localReports
+                            regionalReports
                             syncFooter
                         }
                         .padding(16)
@@ -54,6 +55,7 @@ struct DashboardView: View {
                                 localReports
                                 respiratoryReports
                             }
+                            regionalReports
                             syncFooter
                         }
                         .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 24)
@@ -80,6 +82,7 @@ struct DashboardView: View {
             }
             .toolbarBackground(BugChaserPalette.canvas, for: .navigationBar)
             .navigationDestination(for: Pathogen.self) { PathogenDetailView(pathogen: $0) }
+            .navigationDestination(for: CDCRegionalFeed.self) { RegionalTrendDetail(feed: $0) }
             .refreshable { try? await service.refresh(into: context) }
             .sheet(isPresented: $showingInfo) { DataInfoSheet() }
         }
@@ -94,10 +97,24 @@ struct DashboardView: View {
         pathogenLink(.measles)
         NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverCard() }
             .buttonStyle(.plain)
+        if records.contains(where: { $0.pathogen == .norovirus && !$0.isExample }) {
+            pathogenLink(.norovirus)
+        }
     }
 
-    private var respiratoryReports: some View {
-        ForEach(Pathogen.allCases.filter { $0 != .measles }) { pathogen in pathogenLink(pathogen) }
+    @ViewBuilder private var respiratoryReports: some View {
+        ForEach([Pathogen.covid19, .influenzaA, .influenzaB, .rsv]) { pathogen in pathogenLink(pathogen) }
+        if records.contains(where: { $0.pathogen == .rhinovirus && !$0.isExample }) {
+            pathogenLink(.rhinovirus)
+        }
+    }
+
+    @ViewBuilder private var regionalReports: some View {
+        sectionTitle("Regional lab trends").padding(.top, 10)
+        ForEach(CDCRegionalFeed.allCases) { feed in
+            NavigationLink(value: feed) { RegionalTrendCard(feed: feed) }
+                .buttonStyle(.plain)
+        }
     }
 
     @ViewBuilder private var syncFooter: some View {

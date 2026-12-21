@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
-    case measles, covid19, influenzaA, influenzaB, rsv
+    case measles, covid19, influenzaA, influenzaB, rsv, norovirus, rhinovirus
 
     var id: Self { self }
 
@@ -14,6 +14,8 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
         case .influenzaA: "Influenza A"
         case .influenzaB: "Influenza B"
         case .rsv: "RSV"
+        case .norovirus: "Norovirus GII"
+        case .rhinovirus: "Rhinovirus"
         }
     }
 
@@ -24,14 +26,16 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
         case .influenzaA: "allergens.fill"
         case .influenzaB: "aqi.medium"
         case .rsv: "lungs.fill"
+        case .norovirus: "water.waves"
+        case .rhinovirus: "nose.fill"
         }
     }
 
     var accent: Color {
         switch self {
         case .measles: BugChaserPalette.adaptive(0x9D4569, 0xF4A3C4)
-        case .covid19, .rsv: BugChaserPalette.blueAccent
-        case .influenzaA, .influenzaB: BugChaserPalette.greenAccent
+        case .covid19, .rsv, .norovirus: BugChaserPalette.blueAccent
+        case .influenzaA, .influenzaB, .rhinovirus: BugChaserPalette.greenAccent
         }
     }
 }

@@ -31,7 +31,7 @@ enum LocalStore {
     static func open(inMemory: Bool = false) -> Result<ModelContainer, Error> {
         Result {
             let config = ModelConfiguration(isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
-            let container = try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self, configurations: config)
+            let container = try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self, RegionalWeek.self, configurations: config)
             try SurveillanceDataService.seedIfEmpty(container.mainContext)
             return container
         }

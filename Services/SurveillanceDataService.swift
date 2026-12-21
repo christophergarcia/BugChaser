@@ -126,6 +126,8 @@ private struct PortalRow: Decodable {
         case "fluav", "influenza a": pathogen = .influenzaA
         case "flubv", "influenza b": pathogen = .influenzaB
         case "rsv": pathogen = .rsv
+        case "nov gii", "norovirus gii": pathogen = .norovirus
+        case "rhinovirus", "human rhinovirus", "hrv": pathogen = .rhinovirus
         default: return nil
         }
 
@@ -168,6 +170,7 @@ final class SurveillanceDataService {
     private(set) var lastSyncedDate: Date?
     private(set) var measlesSyncedDate: Date?
     private(set) var valleyFeverSyncedDate: Date?
+    private(set) var regionalSyncedDates: [CDCRegionalFeed: Date] = [:]
     private(set) var isRefreshing = false
     private(set) var message: String?
     private(set) var lastRefreshFailed = false
@@ -183,6 +186,9 @@ final class SurveillanceDataService {
         lastSyncedDate = defaults.object(forKey: Self.syncKey) as? Date
         measlesSyncedDate = defaults.object(forKey: Self.measlesSyncKey) as? Date
         valleyFeverSyncedDate = defaults.object(forKey: Self.valleyFeverSyncKey) as? Date
+        for feed in CDCRegionalFeed.allCases {
+            regionalSyncedDates[feed] = defaults.object(forKey: feed.syncKey) as? Date
+        }
     }
 
     static func decodeSeed(bundle: Bundle = .main) throws -> [Sample] {
@@ -216,6 +222,9 @@ final class SurveillanceDataService {
         if try context.fetchCount(FetchDescriptor<ValleyFeverReport>()) == 0 {
             try ValleyFeverClient.save(ValleyFeverClient.bundledReports(), into: context)
         }
+        for feed in CDCRegionalFeed.allCases where try context.fetchCount(feed.descriptor()) == 0 {
+            try feed.save(feed.bundledWeeks(), into: context)
+        }
     }
 
     static func upsert(_ samples: [Sample], into context: ModelContext) throws {
@@ -245,6 +254,8 @@ final class SurveillanceDataService {
         async let cdphSamples = client.fetch()
         async let cdcDays = CDCMeaslesClient.fetch(session: client.session)
         async let valleyFever = ValleyFeverClient.fetch(session: client.session)
+        async let norovirus = refreshRegional(.norovirus, into: context)
+        async let rhinovirus = refreshRegional(.rhinovirusEnterovirus, into: context)
         var failures: [(source: String, error: Error)] = []
         do {
             let samples = try await cdphSamples
@@ -273,6 +284,9 @@ final class SurveillanceDataService {
             valleyFeverSyncedDate = now
         } catch { failures.append(("CDPH Valley fever", error)) }
 
+        do { try await norovirus } catch { failures.append(("CDC norovirus", error)) }
+        do { try await rhinovirus } catch { failures.append(("CDC rhinovirus/enterovirus", error)) }
+
         try Task.checkCancellation()
         lastRefreshFailed = !failures.isEmpty
         if let first = failures.first {
@@ -281,5 +295,14 @@ final class SurveillanceDataService {
             throw first.error
         }
         message = "Refresh complete. The latest available reports are saved."
+    }
+
+    private func refreshRegional(_ feed: CDCRegionalFeed, into context: ModelContext) async throws {
+        let weeks = try await feed.fetch(session: client.session)
+        try Task.checkCancellation()
+        try feed.save(weeks, into: context)
+        let now = Date()
+        defaults.set(now, forKey: feed.syncKey)
+        regionalSyncedDates[feed] = now
     }
 }

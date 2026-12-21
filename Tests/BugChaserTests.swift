@@ -8,7 +8,7 @@ final class BugChaserTests: XCTestCase {
     private let anchor = SampleDay.parse("2024-03-01")!
 
     private func store() throws -> ModelContainer {
-        try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self,
+        try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self, RegionalWeek.self,
                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
@@ -42,6 +42,76 @@ final class BugChaserTests: XCTestCase {
         XCTAssertFalse(series.isExample)
         XCTAssertNil(series.summary.activity)
         XCTAssertNil(series.summary.direction)
+    }
+
+    func testRegionalHistorySeedsExistingInstallIndependentlyOfWastewater() throws {
+        let container = try store()
+        let context = container.mainContext
+        let existing = Sample(pathogen: .rsv, sampleDate: anchor, normalizedConcentration: 0.02, sewershed: "East")
+        try SurveillanceDataService.upsert([existing], into: context)
+        try SurveillanceDataService.seedIfEmpty(context)
+        try SurveillanceDataService.seedIfEmpty(context)
+        let local = try context.fetch(FetchDescriptor<SurveillanceRecord>())
+        XCTAssertEqual(local.map(\.id), [existing.id])
+        XCTAssertTrue(PathogenSeries(.norovirus, records: local).points.isEmpty)
+        XCTAssertTrue(PathogenSeries(.rhinovirus, records: local).points.isEmpty)
+        for feed in CDCRegionalFeed.allCases {
+            let weeks = try context.fetch(feed.descriptor())
+            XCTAssertEqual(weeks.count, 53)
+            XCTAssertEqual(weeks.last?.date, SampleDay.parse("2026-12-12"))
+            XCTAssertEqual(weeks.last?.percent, feed == .norovirus ? 8.73 : 11.25)
+            XCTAssertEqual(Set(weeks.map(\.id)).count, weeks.count)
+        }
+    }
+
+    func testRegionalDataChecksRegionPathogenAndPercentAndSkipsSuppression() throws {
+        let feed = CDCRegionalFeed.rhinovirusEnterovirus
+        let row = #"{"pathogen":"RV/EV","level":"Region 9","mmwrweek_end":"2026-12-12T00:00:00.000","percent_pos":"0"}"#
+        let suppressed = #"{"pathogen":"RV/EV","level":"Region 9","mmwrweek_end":"2026-12-05","percent_pos":"*"}"#
+        let data = Data("[\(row),\(suppressed)]".utf8)
+        XCTAssertEqual(try feed.decode(data), [SampleDay.parse("2026-12-12")!: 0])
+        XCTAssertThrowsError(try CDCRegionalFeed.norovirus.decode(data))
+        XCTAssertThrowsError(try feed.decode(Data("[\(suppressed)]".utf8)))
+        for (field, replacement) in [("Region 9", "National"), ("RV/EV", "RSV"), ("2026-12-12", "2026-02-30"),
+                                     (#""0""#, #""101""#), (#""0""#, #""-1""#)] {
+            let invalid = row.replacingOccurrences(of: field, with: replacement)
+            XCTAssertThrowsError(try feed.decode(Data("[\(invalid)]".utf8)))
+        }
+    }
+
+    func testRegionalRefreshKeepsFailedFeedAndUpdatesOtherReports() async throws {
+        let container = try store()
+        let context = container.mainContext
+        let suite = "Regional-\(UUID())"
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { prefs.removePersistentDomain(forName: suite) }
+        let norovirus = CDCRegionalFeed.norovirus
+        let respiratory = CDCRegionalFeed.rhinovirusEnterovirus
+        prefs.set(anchor, forKey: norovirus.syncKey)
+        try norovirus.save([anchor: 4.2], into: context)
+        let service = SurveillanceDataService(defaults: prefs, client: client(mode: "norovirusUnavailable"))
+        do { try await service.refresh(into: context); XCTFail("Expected norovirus failure") }
+        catch { XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet) }
+        XCTAssertTrue(service.lastRefreshFailed)
+        XCTAssertEqual(try context.fetch(norovirus.descriptor()).map(\.percent), [4.2])
+        XCTAssertEqual(try context.fetch(respiratory.descriptor()).map(\.percent), [12.34])
+        XCTAssertNotNil(service.lastSyncedDate)
+        let restored = SurveillanceDataService(defaults: prefs)
+        XCTAssertEqual(restored.regionalSyncedDates[norovirus], anchor)
+        XCTAssertNotNil(restored.regionalSyncedDates[respiratory])
+    }
+
+    func testRegionalRevisionsStayScopedToTheirFeedAndRejectStaleSnapshots() throws {
+        let container = try store()
+        let context = container.mainContext
+        let earlier = SampleDay.offset(-7, from: anchor)
+        let feed = CDCRegionalFeed.norovirus
+        try feed.save([earlier: 2, anchor: 4], into: context)
+        try CDCRegionalFeed.rhinovirusEnterovirus.save([earlier: 8], into: context)
+        try feed.save([anchor: 5], into: context)
+        XCTAssertThrowsError(try feed.save([earlier: 3], into: context))
+        XCTAssertEqual(try context.fetch(feed.descriptor()).map(\.percent), [5])
+        XCTAssertEqual(try context.fetch(CDCRegionalFeed.rhinovirusEnterovirus.descriptor()).map(\.percent), [8])
     }
 
     func testFirstLaunchSeedsOnlyAnEmptyDatabase() throws {
@@ -249,7 +319,10 @@ final class BugChaserTests: XCTestCase {
         let service = SurveillanceDataService(defaults: defaults, client: client(mode: "success"))
         try await service.refresh(into: container.mainContext)
         let rows = try container.mainContext.fetch(FetchDescriptor<SurveillanceRecord>())
-        XCTAssertEqual(rows.count, 3)
+        XCTAssertEqual(rows.count, 5)
+        XCTAssertEqual(rows.first { $0.pathogen == .norovirus }?.normalizedConcentration, 0.06)
+        XCTAssertEqual(rows.first { $0.pathogen == .rhinovirus }?.normalizedConcentration, 0.03)
+        XCTAssertEqual(try container.mainContext.fetch(CDCRegionalFeed.norovirus.descriptor()).first?.percent, 7.21)
         let measles = PathogenSeries(.measles, records: rows)
         XCTAssertEqual(measles.points, [DailyPoint(date: anchor, value: 0.04)])
         XCTAssertFalse(measles.isExample)
@@ -397,6 +470,24 @@ private final class PortalStub: URLProtocol {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if let url = request.url, let feed = CDCRegionalFeed.allCases.first(where: { $0.query.path == url.path }) {
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            let isNoro = feed == .norovirus
+            let field = isNoro ? "percent_positive_3wma" : "percent_pos"
+            let level = isNoro ? "WEST" : "Region 9"
+            let target = isNoro ? "Norovirus" : "RV/EV"
+            guard items.contains(URLQueryItem(name: "level", value: level)),
+                  items.contains(URLQueryItem(name: "pathogen", value: target)),
+                  items.contains(URLQueryItem(name: "$select", value: "mmwrweek_end,level,pathogen,\(field)")) else {
+                client?.urlProtocol(self, didFailWithError: URLError(.badURL)); return
+            }
+            if isNoro && request.value(forHTTPHeaderField: "X-Response-Mode") == "norovirusUnavailable" {
+                client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)); return
+            }
+            respond([["mmwrweek_end": "2026-12-19", "pathogen": target, "level": level,
+                      field: isNoro ? "7.21" : "12.34"]], url: url)
+            return
+        }
         if let url = request.url, url.host == CDCMeaslesClient.endpoint.host {
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
             let filter = items?.first(where: { $0.name == "$where" })?.value ?? ""
@@ -444,7 +535,8 @@ private final class PortalStub: URLProtocol {
         let source = [row(1,"sars-cov-2",100), row(2,"sars-cov-2","300"), row(3,"flubv",20),
                       row(4,"fluav h5",96), row(5,"rsv",210,county: "Kings"),
                       row(6,"fluav",503).merging(["quality_flag": "yes"]) { _, rhs in rhs },
-                      row(7,"measles virus",40)]
+                      row(7,"measles virus",40), row(8," NoV GII ",60), row(9,"Rhinovirus",30),
+                      row(10,"RV/EV",200), row(11,"nvo",90)]
         let page = Array(source.dropFirst(offset).prefix(2))
         let body: [String: Any] = ["success": true, "result": ["total": source.count, "records": page]]
         respond(body, url: url)

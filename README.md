@@ -3,7 +3,7 @@
   Bug Chaser
 </h1>
 
-<p align="center">Explore Kern County wastewater trends, measles detections, and Valley fever reports on iPhone and iPad. Compare recent observations with local history and six-month forecasts.</p>
+<p align="center">Explore Kern County wastewater trends, measles detections, Valley fever reports and regional lab results on iPhone and iPad. Compare recent observations with local history and six-month forecasts.</p>
 
 <p align="center">
   <a href="https://cmgarcia.com/bugchaser/">Product page</a> ·
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="Website/assets/dashboard_dark.png" width="29%" alt="Kern County dashboard with the latest sample date and six public health indicators">
+  <img src="Website/assets/dashboard_dark.png" width="29%" alt="Kern County dashboard with the latest sample date and local health indicators">
   &nbsp;
   <img src="Website/assets/influenza_detail.png" width="29%" alt="Influenza A sample history and shaded forecast interval">
   &nbsp;
@@ -21,17 +21,21 @@
 
 ## What the dashboard measures
 
-Open a card to inspect the dates, units, and method behind its chart. For respiratory viruses, switch between 30 days, 90 days, and one year of history.
+Open a card to inspect the dates, units, and method behind its chart. Wastewater and regional lab charts offer 30 days, 90 days, and one year of history.
 
 | Cards | What to look for | Public source |
 | --- | --- | --- |
 | COVID-19, influenza A, influenza B, RSV | Viral copies per million copies of PMMoV, a wastewater marker used to compare samples | [California wastewater surveillance](https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california) |
 | Measles | Days when participating sites tested wastewater and whether they detected measles | [CDC wastewater data for measles](https://data.cdc.gov/d/akvg-8vrb) |
 | Valley fever | Preliminary year-to-date case counts compared with the same reporting cutoff last year | [California Valley fever dashboard](https://www.cdph.ca.gov/Programs/CID/DCDC/Pages/ValleyFeverProvisionalDashboard.aspx) |
+| Norovirus | Three-week moving average of positive lab test percentages in the Western U.S. | [CDC NREVSS enteric viruses](https://data.cdc.gov/d/yewv-3x24) |
+| Rhinovirus / enterovirus | Weekly percentage of tests positive for either virus in HHS Region 9, which includes California | [CDC NREVSS respiratory viruses](https://data.cdc.gov/d/rgnm-fkqb) |
 
-**High and falling can both be true.** For respiratory viruses, activity ranks the latest seven-day average against earlier weeks in Kern County. Direction compares the latest 14 days with the previous 14. A decrease greater than 15% earns a **Falling** label even when the current level is historically high. The app skips days without samples.
+**Regional lab trends** show the share of tests that were positive at participating labs. CDC combines rhinovirus and enterovirus, so the series cannot isolate rhinovirus. Each feed includes 53 weeks of bundled reports and refreshes independently. The app keeps these percentages separate from Kern County activity levels and forecasts. If CDPH publishes usable local wastewater readings for norovirus GII or rhinovirus, they appear under local surveillance.
 
-[Six-month forecasts](Services/DiseaseForecaster.swift) use damped trends for respiratory viruses, a probability model for measles detections, and seasonal case patterns for Valley fever. Shading marks the model’s 80% uncertainty interval. These projections describe community data and cannot diagnose illness or estimate personal risk.
+**High and falling can both be true.** For wastewater concentrations, activity ranks the latest seven-day average against earlier weeks in Kern County. Direction compares the latest 14 days with the previous 14. A decrease greater than 15% earns a **Falling** label even when the current level is historically high. The app skips days without samples.
+
+[Six-month forecasts](Services/DiseaseForecaster.swift) use damped trends for wastewater concentrations, a probability model for measles detections, and seasonal case patterns for Valley fever. Shading marks the model’s 80% uncertainty interval. These projections describe community data and cannot diagnose illness or estimate personal risk.
 
 ## Check how current the data is
 

@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bug Chaser — Kern County Illness &amp; Wastewater Radar for iPhone &amp; iPad</title>
-  <meta name="description" content="Bug Chaser is a free iPhone and iPad app tracking Kern County wastewater surveillance for COVID-19, Influenza A &amp; B, RSV, and Measles alongside CDPH Valley fever reports and transparent 6-month statistical forecasts." />
+  <meta name="description" content="Track Kern County wastewater and Valley fever reports alongside regional lab trends for norovirus and rhinovirus/enterovirus in Bug Chaser for iPhone and iPad." />
   <link rel="canonical" href="https://cmgarcia.com/bugchaser" />
   <link rel="icon" type="image/png" href="/bugchaser/assets/icon-256.png" />
   <link rel="apple-touch-icon" href="/bugchaser/assets/icon-512.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cmgarcia.com/bugchaser" />
   <meta property="og:title" content="Bug Chaser — Kern County Illness &amp; Wastewater Radar" />
-  <meta property="og:description" content="Free, private Kern County wastewater radar tracking respiratory trends, measles, Valley fever pace, and transparent 6-month forecasts on iPhone and iPad." />
+  <meta property="og:description" content="Explore Kern County wastewater trends, measles tests and Valley fever counts alongside CDC regional lab reports for norovirus and rhinovirus/enterovirus." />
   <meta property="og:image" content="https://cmgarcia.com/bugchaser/assets/icon-512.png" />
   <meta name="theme-color" content="#093547" />
   <style>
@@ -603,7 +603,7 @@
       align-items: center;
       gap: 4px 18px;
       text-align: left;
-      padding: 18px 22px;
+      padding: 13px 18px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--canvas);
@@ -869,7 +869,7 @@
     /* Data Sources & Footer */
     .sources-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 36px;
       border-top: 1px solid var(--border);
       padding-top: 28px;
@@ -1068,7 +1068,7 @@
           <h1>Know what’s circulating in <span>Kern County.</span></h1>
           <p class="hero-lead">
             Bug Chaser brings local wastewater tests and county case reports to your iPhone or iPad.
-            Track six illnesses, compare trends, and explore six-month forecasts.
+            Explore six-month forecasts and check regional lab trends for norovirus and rhinovirus/enterovirus.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#tour">
@@ -1110,12 +1110,12 @@
               <div class="demo-layer active" data-mode="light">
                 <img src="/bugchaser/assets/dashboard_light.png" alt="Bug Chaser’s Kern County dashboard in light mode" fetchpriority="high" />
                 <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
-                  aria-label="Open Influenza A, switch to a year of history, drag into the forecast, and check Data &amp; Sync."></video>
+                  aria-label="Scroll to regional lab trends, view a year of norovirus results, and switch the rhinovirus and enterovirus chart to 30 days."></video>
               </div>
               <div class="demo-layer" data-mode="dark" aria-hidden="true">
                 <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Bug Chaser’s Kern County dashboard in dark mode" />
                 <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
-                  aria-label="Open Influenza A, switch to a year of history, drag into the forecast, and check Data &amp; Sync."></video>
+                  aria-label="Scroll to regional lab trends, view a year of norovirus results, and switch the rhinovirus and enterovirus chart to 30 days."></video>
               </div>
             </div>
           </div>
@@ -1166,7 +1166,7 @@
       <div>
         <div class="radar-metric-label">Public sources</div>
         <div class="radar-metric-value">CDPH &amp; CDC</div>
-        <p class="radar-metric-desc">Check the original wastewater data, measles tests, and Valley fever reports.</p>
+        <p class="radar-metric-desc">Check the original wastewater data, Valley fever reports and regional lab results.</p>
       </div>
     </div>
 
@@ -1191,7 +1191,7 @@
               data-alt="Kern County radar, latest sample date, and local surveillance cards">
               <span class="tour-step-num" aria-hidden="true">01</span>
               <strong>Dashboard</strong>
-              <span class="tour-detail">Check the latest sample date, local activity levels, and 14-day trends for respiratory viruses.</span>
+              <span class="tour-detail">Check the latest sample date, county reports and 14-day wastewater trends.</span>
             </button>
             <button type="button" class="tour-step" id="trends-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/influenza_detail.png" data-dark="/bugchaser/assets/influenza_detail_dark.png"
@@ -1207,12 +1207,26 @@
               <strong>Measles watch</strong>
               <span class="tour-detail">Solid dots show measles test results in local wastewater. The dashed line shows the estimated chance of detection.</span>
             </button>
+            <button type="button" class="tour-step" id="norovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/norovirus.png" data-dark="/bugchaser/assets/norovirus_dark.png"
+              data-alt="Norovirus chart showing the three-week average of positive test percentages in the Western U.S.">
+              <span class="tour-step-num" aria-hidden="true">04</span>
+              <strong>Norovirus</strong>
+              <span class="tour-detail">Follow the three-week moving average of positive test percentages at labs in the Western U.S.</span>
+            </button>
+            <button type="button" class="tour-step" id="rhinovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/rhinovirus.png" data-dark="/bugchaser/assets/rhinovirus_dark.png"
+              data-alt="Weekly percentage of tests positive for rhinovirus or enterovirus in HHS Region 9">
+              <span class="tour-step-num" aria-hidden="true">05</span>
+              <strong>Rhinovirus / enterovirus</strong>
+              <span class="tour-detail">See weekly test results for HHS Region 9, which includes California. CDC reports both viruses together.</span>
+            </button>
             <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
-              data-alt="Data and sync sheet with refresh controls and a guide to wastewater trends">
-              <span class="tour-step-num" aria-hidden="true">04</span>
+              data-alt="Data and sync sheet with separate refresh dates for the three local and two regional feeds">
+              <span class="tour-step-num" aria-hidden="true">06</span>
               <strong>Data &amp; sync</strong>
-              <span class="tour-detail">Check when each feed last synced, refresh the reports, or read how Bug Chaser compares wastewater samples.</span>
+              <span class="tour-detail">Check the last sync for each feed and refresh all five reports together.</span>
             </button>
           </div>
         </div>
@@ -1232,8 +1246,8 @@
       <div class="container">
         <div class="section-header">
           <div class="eyebrow">Monitored Signals</div>
-          <h2>Six local health indicators in one place.</h2>
-          <p>Compare wastewater samples for four respiratory viruses and measles alongside Kern County’s preliminary Valley fever reports.</p>
+          <h2>Local reports and regional lab trends.</h2>
+          <p>Check Kern County’s wastewater samples and preliminary Valley fever counts. Two separate charts show the share of positive tests at labs across the region.</p>
         </div>
 
         <div class="pathogen-grid">
@@ -1290,6 +1304,24 @@
             <p>Follows respiratory syncytial virus circulation across Kern County sewersheds to give families and caregivers clear seasonal context throughout fall and winter.</p>
             <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
           </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>Norovirus</span>
+              <span class="source-chip">CDC NREVSS</span>
+            </div>
+            <p>Follow the percentage of norovirus tests that came back positive at participating labs in the Western U.S.</p>
+            <div class="card-meta">Western U.S. · 3-week moving average</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Rhinovirus / enterovirus</span>
+              <span class="source-chip">CDC NREVSS</span>
+            </div>
+            <p>CDC combines these two viruses in one weekly result for the region that includes California. The data can’t show the share due to rhinovirus alone.</p>
+            <div class="card-meta">HHS Region 9 · Weekly test positivity</div>
+          </article>
         </div>
       </div>
     </section>
@@ -1321,14 +1353,14 @@
           <div class="guide-card">
             <div class="eyebrow">03 · Directional Momentum</div>
             <h3>14-day trend classification</h3>
-            <p>Rather than reacting to a single noisy lab sample, Bug Chaser compares the average of the latest 14-day sample window against the preceding 14-day sample window.</p>
+            <p>Bug Chaser compares the average wastewater concentration over the latest 14 days with the average from the previous 14 days.</p>
             <p>Changes above <strong>+15%</strong> are labeled <strong>Rising</strong>, changes below <strong>−15%</strong> are <strong>Falling</strong>, and values in between are <strong>Steady</strong>. Unsampled calendar days never inject artificial zeros.</p>
           </div>
 
           <div class="guide-card">
             <div class="eyebrow">04 · Local Historical Context</div>
             <h3>Kern-specific percentile activity bands</h3>
-            <p>Bug Chaser ranks the latest seven-day average against earlier weeks for the same respiratory virus. A chart labeled “Example” uses illustrative values for this comparison.</p>
+            <p>Bug Chaser ranks the latest seven-day average against earlier wastewater readings for the same virus. A chart labeled “Example” uses illustrative values for this comparison.</p>
             <div class="band-bar" aria-label="Activity percentile thresholds">
               <div class="band-chip band-low">Low<span>&lt; 40th pct</span></div>
               <div class="band-chip band-mod">Moderate<span>40th–74th</span></div>
@@ -1342,7 +1374,7 @@
           <div class="eyebrow">Six-month forecasts</div>
           <h3>Three models, each labeled on the chart.</h3>
           <p style="margin: 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem;">
-            Forecast ranges use an <strong>80% uncertainty interval</strong>, separated from observed data by a clear boundary line, with notes naming the method and primary sources.
+            Shading shows the <strong>80% uncertainty interval</strong> for each forecast. The regional lab charts show reported results only.
           </p>
           <div class="forecast-models">
             <div class="model-box">
@@ -1377,7 +1409,7 @@
         <div class="craft-grid">
           <div class="craft-card">
             <h3>Offline-first history</h3>
-            <p>Ships with bundled Kern County surveillance history stored in SwiftData so charts load right away, even without cell reception.</p>
+            <p>Bundled Kern County reports and 53 weeks of regional lab results let you explore the charts before your first refresh.</p>
           </div>
 
           <div class="craft-card">
@@ -1424,6 +1456,11 @@
             <h3>CDPH Valley Fever Reports</h3>
             <p>Preliminary year-to-date case counts by county, including Kern. Check the reporting cutoff when comparing years.</p>
             <a href="https://www.cdph.ca.gov/cid/dcdc/valleyfeverprovisionaldashboard/" target="_blank" rel="noopener noreferrer">Open CDPH Dashboard &#8599;</a>
+          </div>
+          <div class="source-card">
+            <h3>CDC Regional Lab Reports</h3>
+            <p>Participating labs report test results each week. These regional figures can’t tell us how many people in Kern County are sick.</p>
+            <a href="https://www.cdc.gov/nrevss/php/dashboard/index.html" target="_blank" rel="noopener noreferrer">Open CDC NREVSS Dashboard &#8599;</a>
           </div>
         </div>
 

@@ -25,8 +25,13 @@ struct DataInfoSheet: View {
                             Text(service.valleyFeverSyncedDate?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
                         }
                         .font(.subheadline)
-                        Text(service.lastSyncedDate == nil && service.measlesSyncedDate == nil && service.valleyFeverSyncedDate == nil ? "Your bundled history is available offline." :
-                                "Your saved reports are available offline.")
+                        ForEach(CDCRegionalFeed.allCases) { feed in
+                            LabeledContent(feed.name) {
+                                Text(service.regionalSyncedDates[feed]?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
+                            }
+                            .font(.subheadline)
+                        }
+                        Text("Bundled history and saved reports are available offline.")
                             .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                         Button {
                             Task { try? await service.refresh(into: context) }
@@ -57,7 +62,16 @@ struct DataInfoSheet: View {
                         Text("Each trend compares two 14-day sample averages. A change above +15% is rising and below −15% is falling. Unsampled days contribute no value.")
                         Text("Activity compares the latest 7-day average with earlier 7-day averages for that virus. The 40th, 75th and 90th percentiles mark moderate, high and very high activity. These local bands can change as history grows.")
                     }
-                    infoSection("Data sources", symbol: "building.columns") {
+                    infoSection("Regional lab trends", symbol: "chart.bar") {
+                        Text("CDC’s NREVSS network reports the share of positive lab tests. The norovirus chart shows a three-week average for the Western U.S. The weekly HHS Region 9 chart combines rhinovirus and enterovirus. These figures are separate from Kern County wastewater levels.")
+                        ForEach(CDCRegionalFeed.allCases) { feed in
+                            Link(destination: feed.source) {
+                                Label("CDC · \(feed.name)", systemImage: "arrow.up.right.square")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                        }
+                    }
+                    infoSection("Local data sources", symbol: "building.columns") {
                         Text("California Department of Public Health, Cal-SuWers network. Public CHHS records are filtered to Kern, normalized and averaged by site and sample day. The source is licensed under CC BY.")
                         Link(destination: CDPHClient.source) {
                             Label("CDPH Wastewater Surveillance", systemImage: "arrow.up.right.square")
