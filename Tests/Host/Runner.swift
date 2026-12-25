@@ -11,11 +11,13 @@ struct Runner {
             exit(1)
         }
         print("Bug Chaser passed \(result.executionCount) unit tests")
-        guard let seed = UInt64(CommandLine.arguments.dropFirst().first ?? "20261224") else {
+        #if FUNCTIONAL_FUZZ
+        guard CommandLine.arguments.count == 2, let seed = UInt64(CommandLine.arguments[1]) else {
             print("error: specify a decimal seed")
             exit(2)
         }
         var fuzz = FunctionalFuzz(seed: seed)
         fuzz.run()
+        #endif
     }
 }

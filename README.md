@@ -58,19 +58,33 @@ The app uses SwiftUI for the [dashboard](Views/DashboardView.swift), Swift Chart
 
 ## Run the checks
 
-### Full review
+### Every build
 
-Run [`Tests/verify.sh`](Tests/verify.sh) from the project root with a single iPhone Simulator booted. With multiple devices, pass the desired Simulator UDID as the first argument. The command runs the prebuild tests, builds for Release testing, runs the UI, accessibility and performance tests, then checks the metrics in the new Xcode result bundle. Tested with Xcode 27 and Python 3.
+The **BugChaserChecks** macOS target compiles the [regular unit tests](Tests/BugChaserTests.swift) with the app’s models and services. A sandboxed phase runs those tests before every app build and stops on failure. Fixtures use bundled resources, stubbed responses and isolated storage. Run `Tests/prebuild.sh` for the same checks without building the app.
 
-The review checks the offline dashboard’s controls, contrast and enlarged text, then measures the synthetic dashboard. It also verifies chart names, values and navigation across historical samples and projections.
+### Pushes
+
+[GitHub Actions](.github/workflows/ios.yml) runs the push checks on every push and pull request. A local commit adds no test run.
+
+Use a booted iPhone Simulator and the [browser test environment](Tests/check_web.py). Set `SIM_UDID` to the device identifier or omit the identifier when exactly one iPhone Simulator is booted.
+
+```sh
+Tests/verify.sh --push "$SIM_UDID" && python Tests/check_web.py --push
+```
+
+The push check runs the unit tests and [100,100 randomized cases](Tests/Host/FunctionalFuzz.swift) once on the host, then builds the app with the usual unit checks. The Simulator runs app-hosted tests and [functional and accessibility tests](Tests/BugChaserUITests.swift) including fast swipes, chart navigation, enlarged text, contrast and offline recovery. The browser exercises the product page and reports timings. Performance limits apply at release.
+
+To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Supplying a seed compiles the additional fuzz harness. Each pass covers 25,000 UTC dates, 55,000 chart filters, sparkline positions and selections, 19,000 weighted summaries, 1,000 grouped series and 100 SwiftData updates including stale and empty snapshots.
+
+### Before release
+
+```sh
+Tests/verify.sh "$SIM_UDID" && python Tests/check_web.py
+```
+
+The release check includes the push suite, both Simulator performance tests, validation of the new Xcode result bundle and local browser performance limits. Tested with Xcode 27 and Python 3.
 
 The iPhone 17 Simulator workload uses 480 wastewater samples, 52 measles test days, 3 yearly Valley fever reports and 106 regional test results. The Simulator limits are 8 seconds to usable content and 9 seconds for the first and each repeated fast swipe pair, including XCTest waits. The check also requires at least two recorded measurements of each metric. Peak physical memory must stay at or below 84 MB and scroll plus deceleration at or below 1.35 seconds. These regression limits depend on the fixture and device. Screen-reader review and physical-device profiling remain separate.
-
-### Individual checks
-
-Every app build depends on the macOS command-line target **BugChaserChecks**. A sandboxed build phase runs all [unit tests](Tests/BugChaserTests.swift) and 100,100 [randomized cases](Tests/Host/FunctionalFuzz.swift) before compiling app sources. Xcode can reuse the current test executable, but always runs both suites. A failure stops the build and reports the failing case and seed.
-
-Run the same checks without building the app using `Tests/prebuild.sh`. Replay a seed with `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Each run covers 25,000 UTC dates, 55,000 chart filters, sparkline positions and selections, 19,000 weighted summaries, 1,000 grouped series, and 100 SwiftData updates including stale and empty snapshots. The unit tests use bundled resources and stubbed responses. The generated cases use synthetic values and in-memory storage.
 
 Use **⌘U** on an iPhone Simulator to run the app-hosted tests and the [UI tests](Tests/BugChaserUITests.swift). The UI test launch argument `-BugChaserUITests` selects synthetic, in-memory reports and an offline URL session. The tests measure repeated fast dashboard scrolling, randomize report order, dashboard previews, chart ranges and drag positions (seed `20261224`), and check recovery after a failed refresh. They audit the dashboard and an influenza detail screen, confirm that preview settings survive back navigation, and verify that relaunch restores the default 90-day view. For an optimized scrolling comparison run the following with the same iPhone Simulator before and after the change.
 
@@ -83,12 +97,6 @@ xcodebuild -project "Bug Chaser.xcodeproj" -scheme "Bug Chaser" -configuration R
 ### Product page
 
 On a Mac with Google Chrome and a Python 3.12 virtual environment, follow the [browser test setup](Tests/check_web.py) and run `python Tests/check_web.py`. The checks serve `Website/` on loopback and exercise the video, appearance switch, tour, keyboard navigation, reduced motion and enlarged text in phone and desktop layouts. The local limits are 2.5 seconds for startup, 32 MiB of sampled JavaScript heap and 500 ms for a scroll response. The browser measurements exclude native video memory. Use `--seed 20261224` to repeat the default navigation order.
-
-To check the app and product page in one run, set `SIM_UDID` to a booted iPhone Simulator identifier and run this command with the browser test environment activated.
-
-```sh
-Tests/verify.sh "$SIM_UDID" && python Tests/check_web.py
-```
 
 ## License
 

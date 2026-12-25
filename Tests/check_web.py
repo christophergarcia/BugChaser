@@ -7,7 +7,8 @@ In a Python 3.12 virtual environment on a Mac with Google Chrome installed:
 
 The local preview serves only Website under its production URL prefix on loopback.
 Use --seed to replay navigation or --live to check the public page after deployment.
-Budgets apply to the local preview, on a fresh 390x844 touch or 1366x900 desktop page.
+On push, use --push to keep UI and accessibility assertions with informational timing.
+Budgets apply to the local release preview at 390x844 touch and 1366x900 desktop.
 Require a usable heading and controls within 2.5 s, a 32 MiB JavaScript heap ceiling
 (sampled before and after interaction, excluding native codecs and axe), and a visible
 scroll response within 500 ms for both the first and subsequent fast wheel gestures.
@@ -277,7 +278,7 @@ def run(browser, url, options, width, height, theme):
     peak = round(max(heap) / (1024 ** 2), 2)
     print(f"Ready {ready}/2500 ms, sampled heap {peak}/32 MiB, "
           f"scrolls {scrolls}/500 ms", flush=True)
-    if not options.live and (ready > 2500 or peak > 32 or max(scrolls) > 500):
+    if not (options.live or options.push) and (ready > 2500 or peak > 32 or max(scrolls) > 500):
         raise AssertionError("Local performance budget exceeded")
     for logo in page.locator("header img, footer img").all():
         logo.evaluate("img => img.decode()")
@@ -297,7 +298,9 @@ if __name__ == "__main__":
         sys.exit("Run without -O to enable all assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=20261224)
-    parser.add_argument("--live", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--push", action="store_true", help="Report performance without enforcing release budgets")
     args = parser.parse_args()
     with preview(args.live) as address, sync_playwright() as api:
         chrome = api.chromium.launch(channel="chrome")

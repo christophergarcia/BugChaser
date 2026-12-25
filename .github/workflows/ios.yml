@@ -1,0 +1,47 @@
+name: iOS
+on: [push, pull_request]
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check models, fuzz cases, UI and accessibility
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          xcodebuild -version
+          sim=$(xcrun simctl create "Push checks" com.apple.CoreSimulator.SimDeviceType.iPhone-17)
+          Tests/verify.sh --push "$sim"
+      - name: Save failed simulator results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulator-results
+          path: ${{ runner.temp }}/BugChaser-review.*/app.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check product page interactions and accessibility in Chrome
+        run: |
+          python -m pip install playwright==1.66.1 axe-playwright-python==0.1.10
+          python Tests/check_web.py --push --seed 20261224
