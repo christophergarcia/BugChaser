@@ -17,6 +17,7 @@ jobs:
         run: |
           xcodebuild -version
           sim=$(xcrun simctl create "Push checks" com.apple.CoreSimulator.SimDeviceType.iPhone-17)
+          xcrun simctl bootstatus "$sim" -b
           Tests/verify.sh --push "$sim"
       - name: Save failed simulator results
         if: failure()
