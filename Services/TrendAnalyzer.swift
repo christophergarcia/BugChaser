@@ -13,6 +13,13 @@ enum Timeframe: String, CaseIterable, Identifiable {
     }
 }
 
+extension Collection {
+    // Chronological chart data resolves an exact midpoint to the earlier observation.
+    func nearest(to date: Date, by key: KeyPath<Element, Date>) -> Element? {
+        self.min { abs($0[keyPath: key].timeIntervalSince(date)) < abs($1[keyPath: key].timeIntervalSince(date)) }
+    }
+}
+
 struct DailyPoint: Identifiable, Equatable {
     let date: Date
     let value: Double
@@ -63,6 +70,18 @@ enum TrendAnalyzer {
     static func filter(_ points: [DailyPoint], timeframe: Timeframe, ending end: Date) -> [DailyPoint] {
         let start = timeframe.start(ending: end)
         return points.filter { $0.date >= start && $0.date <= end }.sorted { $0.date < $1.date }
+    }
+
+    // Keep gaps proportional to elapsed time. A flat zero series stays on the baseline.
+    static func sparkline(_ points: [DailyPoint], start: Date, end: Date) -> [CGPoint] {
+        let duration = end.timeIntervalSince(start)
+        guard duration > 0 else { return [] }
+        let maxValue = points.map(\.value).max() ?? 0
+        return points.map { point in
+            let x = point.date.timeIntervalSince(start) / duration
+            let y = maxValue > 0 ? point.value / maxValue : 0
+            return CGPoint(x: x, y: 1 - y)
+        }
     }
 
     static func summarize(_ input: [DailyPoint]) -> SignalSummary {

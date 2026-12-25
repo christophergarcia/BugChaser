@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bug Chaser — Kern County Illness &amp; Wastewater Radar for iPhone &amp; iPad</title>
-  <meta name="description" content="Track Kern County wastewater and Valley fever reports alongside regional lab trends for norovirus and rhinovirus/enterovirus in Bug Chaser for iPhone and iPad." />
+  <title>Bug Chaser — Kern County wastewater trends for iPhone &amp; iPad</title>
+  <meta name="description" content="Compare Kern County wastewater samples over 30 days, 90 days or a year. Preview six-month forecasts, Valley fever reports and regional lab trends on iPhone and iPad." />
   <link rel="canonical" href="https://cmgarcia.com/bugchaser" />
   <link rel="icon" type="image/png" href="/bugchaser/assets/icon-256.png" />
   <link rel="apple-touch-icon" href="/bugchaser/assets/icon-512.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cmgarcia.com/bugchaser" />
-  <meta property="og:title" content="Bug Chaser — Kern County Illness &amp; Wastewater Radar" />
-  <meta property="og:description" content="Explore Kern County wastewater trends, measles tests and Valley fever counts alongside CDC regional lab reports for norovirus and rhinovirus/enterovirus." />
+  <meta property="og:title" content="Bug Chaser — Kern County wastewater trends" />
+  <meta property="og:description" content="Switch from sample history to six-month forecasts and explore local reports alongside regional CDC lab results." />
   <meta property="og:image" content="https://cmgarcia.com/bugchaser/assets/icon-512.png" />
   <meta name="theme-color" content="#093547" />
   <style>
     :root {
-      /* Match BugChaserPalette. The county banner stays navy in both appearances. */
+      /* Keep the product page header and phone surround legible in both appearances. */
       color-scheme: light dark;
       --county-blue: #093547;
       --county-green: #80A43F;
@@ -108,9 +108,8 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: saturate(180%) blur(16px);
-      -webkit-backdrop-filter: saturate(180%) blur(16px);
-      background: color-mix(in srgb, var(--canvas) 84%, transparent);
+      container-type: inline-size;
+      background: var(--canvas);
       border-bottom: 1px solid var(--border);
     }
 
@@ -119,7 +118,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      height: 64px;
+      min-height: 64px;
     }
 
     .brand {
@@ -244,7 +243,7 @@
       color: var(--muted);
     }
 
-    /* The hero uses the same fixed colors as the app's county header. */
+    /* The hero keeps its own dark background in both appearances. */
     .hero {
       overflow: hidden;
       background: var(--county-blue);
@@ -477,6 +476,7 @@
     [hidden] { display: none !important; }
 
     .preview-controls { gap: 12px; }
+    .demo-note { margin: -8px 0 0; font-size: .85rem; color: #D7E4E9; text-align: center; }
 
     .theme-toggle, .playback {
       padding: 3px;
@@ -487,39 +487,24 @@
       font: 600 .88rem var(--sans);
     }
 
-    .theme-toggle {
-      position: relative;
-      isolation: isolate;
-    }
-
-    .theme-toggle::before {
-      content: "";
-      position: absolute;
-      inset: 3px auto 3px 3px;
-      width: calc(50% - 3px);
-      border-radius: inherit;
-      background: var(--radar);
-      transition: transform .32s var(--ease);
-      z-index: -1;
-    }
-
-    .theme-toggle.dark::before { transform: translateX(100%); }
-
     .theme-toggle button {
       gap: 7px;
       border: 0;
       border-radius: inherit;
       color: #D2E5ED;
-      width: 94px;
-      height: 38px;
+      width: max(94px, 4rem);
+      min-height: 44px;
       background: transparent;
       font: inherit;
       cursor: pointer;
-      transition: color .2s;
     }
 
     .theme-toggle button:hover { color: #fff; }
-    .theme-toggle button[aria-pressed="true"] { color: var(--county-blue); }
+    /* Switch the label and fill together to keep contrast during selection. */
+    .theme-toggle button[aria-pressed="true"] {
+      background: var(--radar);
+      color: var(--county-blue);
+    }
 
     .playback {
       width: 46px;
@@ -633,7 +618,6 @@
       font-weight: 600;
       font-size: .88rem;
       color: var(--green-accent);
-      transition: color .2s, background .2s;
     }
 
     .tour-step[aria-selected="true"] .tour-step-num {
@@ -1017,6 +1001,17 @@
       .card, .guide-card, .forecast-panel { padding: 16px; }
     }
 
+    /* Leave room for enlarged navigation text even on wide screens. */
+    @container (max-width: 58rem) {
+      .nav-links a[href^="#"] { display: none; }
+    }
+
+    @container (max-width: 21rem) {
+      .nav-links .nav-github { padding: 9px; }
+      .nav-github span { display: none; }
+      .topbar .brand { white-space: normal; line-height: 1.12; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1063,12 +1058,11 @@
               <circle cx="12" cy="12" r="2" fill="currentColor"/>
               <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2m14.2 0a10 10 0 0 0 0-14.2"/>
             </svg>
-            Local illness radar
+            Wastewater and lab reports
           </div>
-          <h1>Know what’s circulating in <span>Kern County.</span></h1>
+          <h1>Track illness trends in <span>Kern County.</span></h1>
           <p class="hero-lead">
-            Bug Chaser brings local wastewater tests and county case reports to your iPhone or iPad.
-            Explore six-month forecasts and check regional lab trends for norovirus and rhinovirus/enterovirus.
+            See how wastewater readings changed over the past two weeks. Compare sample history with six-month forecasts, then explore county reports and regional lab results on your iPhone or iPad.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#tour">
@@ -1108,14 +1102,14 @@
             </div>
             <div class="iphone-screen">
               <div class="demo-layer active" data-mode="light">
-                <img src="/bugchaser/assets/dashboard_light.png" alt="Bug Chaser’s Kern County dashboard in light mode" fetchpriority="high" />
+                <img src="/bugchaser/assets/dashboard_light.png" alt="Light mode dashboard with example wastewater trends and 14-day changes" fetchpriority="high" />
                 <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
-                  aria-label="Scroll to regional lab trends, view a year of norovirus results, and switch the rhinovirus and enterovirus chart to 30 days."></video>
+                  aria-label="Example data. Preview forecasts on the dashboard, hide and restore the influenza A forecast, then drag to inspect a projection."></video>
               </div>
               <div class="demo-layer" data-mode="dark" aria-hidden="true">
-                <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Bug Chaser’s Kern County dashboard in dark mode" />
+                <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Dark mode dashboard with example wastewater trends and 14-day changes" />
                 <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
-                  aria-label="Scroll to regional lab trends, view a year of norovirus results, and switch the rhinovirus and enterovirus chart to 30 days."></video>
+                  aria-label="Example data. Preview forecasts on the dashboard, hide and restore the influenza A forecast, then drag to inspect a projection."></video>
               </div>
             </div>
           </div>
@@ -1143,6 +1137,7 @@
               </button>
             </div>
           </div>
+          <p class="demo-note">The demo and tour use example data.</p>
         </div>
       </div>
     </section>
@@ -1174,7 +1169,7 @@
     <section id="tour" class="section section-alt">
       <div class="container tour-layout">
         <div>
-          <div class="eyebrow">App Tour</div>
+          <div class="eyebrow">App tour · Example data</div>
           <div class="tour-heading">
             <h2>Inside Bug Chaser</h2>
             <button id="tour-toggle" type="button" class="playback" aria-controls="tour-panel" hidden>
@@ -1188,45 +1183,45 @@
           <div class="tour-steps" role="tablist" aria-label="Bug Chaser screens" aria-orientation="vertical">
             <button type="button" class="tour-step" id="overview-tab" role="tab" aria-selected="true" aria-controls="tour-panel"
               data-light="/bugchaser/assets/dashboard_light.png" data-dark="/bugchaser/assets/dashboard_dark.png"
-              data-alt="Kern County radar, latest sample date, and local surveillance cards">
+              data-alt="Example dashboard with 90-day wastewater charts, activity levels and 14-day changes">
               <span class="tour-step-num" aria-hidden="true">01</span>
               <strong>Dashboard</strong>
-              <span class="tour-detail">Check the latest sample date, county reports and 14-day wastewater trends.</span>
+              <span class="tour-detail">Choose 30 days, 90 days, a year or Forecast. The change column always compares two 14-day periods.</span>
             </button>
             <button type="button" class="tour-step" id="trends-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/influenza_detail.png" data-dark="/bugchaser/assets/influenza_detail_dark.png"
-              data-alt="Influenza A chart with 90 days of samples in green and a six-month forecast in gold">
+              data-alt="Influenza A chart with a 90-day sample history, a dashed projection and a forecast switch">
               <span class="tour-step-num" aria-hidden="true">02</span>
               <strong>Respiratory trends</strong>
-              <span class="tour-detail">Choose 30 days, 90 days, or a year of history. Drag across the chart to compare samples with the forecast.</span>
+              <span class="tour-detail">Drag to inspect a value. Switch off the six-month forecast to give samples the full chart width.</span>
             </button>
             <button type="button" class="tour-step" id="measles-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/measles_detail.png" data-dark="/bugchaser/assets/measles_detail_dark.png"
-              data-alt="Measles chart with tested days, detections, and a projected detection probability">
+              data-alt="Measles wastewater test results and a six-month projection of detection probability">
               <span class="tour-step-num" aria-hidden="true">03</span>
               <strong>Measles watch</strong>
               <span class="tour-detail">Solid dots show measles test results in local wastewater. The dashed line shows the estimated chance of detection.</span>
             </button>
             <button type="button" class="tour-step" id="norovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/norovirus.png" data-dark="/bugchaser/assets/norovirus_dark.png"
-              data-alt="Norovirus chart showing the three-week average of positive test percentages in the Western U.S.">
+              data-alt="One year of weekly norovirus positivity averages in the Western U.S.">
               <span class="tour-step-num" aria-hidden="true">04</span>
               <strong>Norovirus</strong>
               <span class="tour-detail">Follow the three-week moving average of positive test percentages at labs in the Western U.S.</span>
             </button>
             <button type="button" class="tour-step" id="rhinovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/rhinovirus.png" data-dark="/bugchaser/assets/rhinovirus_dark.png"
-              data-alt="Weekly percentage of tests positive for rhinovirus or enterovirus in HHS Region 9">
+              data-alt="30 days of weekly test positivity for rhinovirus or enterovirus in HHS Region 9">
               <span class="tour-step-num" aria-hidden="true">05</span>
               <strong>Rhinovirus / enterovirus</strong>
               <span class="tour-detail">See weekly test results for HHS Region 9, which includes California. CDC reports both viruses together.</span>
             </button>
             <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
-              data-alt="Data and sync sheet with separate refresh dates for the three local and two regional feeds">
+              data-alt="Data and sync sheet showing five feeds before their first refresh">
               <span class="tour-step-num" aria-hidden="true">06</span>
               <strong>Data &amp; sync</strong>
-              <span class="tour-detail">Check the last sync for each feed and refresh all five reports together.</span>
+              <span class="tour-detail">Check when each feed last synced. Refresh all five together or keep using saved reports offline.</span>
             </button>
           </div>
         </div>
@@ -1234,7 +1229,7 @@
           <p class="tour-caption"></p>
           <div class="iphone-frame">
             <div class="iphone-screen">
-              <img id="tour-shot" src="/bugchaser/assets/dashboard_light.png" alt="Kern County radar, latest sample date, and local surveillance cards" loading="lazy" />
+              <img id="tour-shot" src="/bugchaser/assets/dashboard_light.png" alt="Example dashboard with 90-day wastewater charts, activity levels and 14-day changes" loading="lazy" />
             </div>
           </div>
         </div>
@@ -1372,9 +1367,9 @@
 
         <div class="forecast-panel">
           <div class="eyebrow">Six-month forecasts</div>
-          <h3>Three models, each labeled on the chart.</h3>
+          <h3>How Bug Chaser estimates the next six months.</h3>
           <p style="margin: 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem;">
-            Shading shows the <strong>80% uncertainty interval</strong> for each forecast. The regional lab charts show reported results only.
+            Each forecast includes an <strong>80% uncertainty interval</strong>. For wastewater and measles, turn off the forecast to see just the samples. Regional lab charts show reported results only.
           </p>
           <div class="forecast-models">
             <div class="model-box">
@@ -1418,8 +1413,8 @@
           </div>
 
           <div class="craft-card">
-            <h3>Accessible by default</h3>
-            <p>Supports Dynamic Type, VoiceOver summaries, Light and Dark appearances, and pauses radar sweep animations under Reduce Motion.</p>
+            <h3>Adjustable charts</h3>
+            <p>Use VoiceOver to step through chart values. The dashboard adapts to larger text, and Reduce Motion stops the radar animation during refresh.</p>
           </div>
 
           <div class="craft-card">
@@ -1475,7 +1470,7 @@
     <div class="container footer-inner">
       <div class="brand" style="font-size: 0.94rem;">
         <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px;" />
-        <span>Bug Chaser · Kern County Illness Radar</span>
+        <span>Bug Chaser · Kern County reports</span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
         <a href="/kerncarefinder">Kern Care Finder</a>
@@ -1582,7 +1577,6 @@
           demo.preload = "auto";
           demo.src = demo.dataset.src;
         }
-        theme.classList.toggle("dark", mode === "dark");
         theme.querySelectorAll("button").forEach(function (button) {
           button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
         });

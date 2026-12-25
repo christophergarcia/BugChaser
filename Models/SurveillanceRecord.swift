@@ -1,6 +1,5 @@
 import Foundation
 import SwiftData
-import SwiftUI
 
 enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
     case measles, covid19, influenzaA, influenzaB, rsv, norovirus, rhinovirus
@@ -30,29 +29,12 @@ enum Pathogen: String, Codable, CaseIterable, Identifiable, Sendable {
         case .rhinovirus: "nose.fill"
         }
     }
-
-    var accent: Color {
-        switch self {
-        case .measles: BugChaserPalette.adaptive(0x9D4569, 0xF4A3C4)
-        case .covid19, .rsv, .norovirus: BugChaserPalette.blueAccent
-        case .influenzaA, .influenzaB, .rhinovirus: BugChaserPalette.greenAccent
-        }
-    }
 }
 
 enum ActivityLevel: String, CaseIterable {
     case low, moderate, high, veryHigh
 
     var title: String { self == .veryHigh ? "Very high" : rawValue.capitalized }
-
-    var color: Color {
-        switch self {
-        case .low: BugChaserPalette.greenAccent
-        case .moderate: BugChaserPalette.adaptive(0x815709, 0xEAD084)
-        case .high: BugChaserPalette.adaptive(0x9A481F, 0xFFB68F)
-        case .veryHigh: BugChaserPalette.adaptive(0x9C354F, 0xFFACC1)
-        }
-    }
 }
 
 enum TrendDirection: String {

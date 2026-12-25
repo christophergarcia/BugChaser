@@ -6,8 +6,106 @@ struct PathogenDetailView: View {
     let pathogen: Pathogen
     @Query(sort: \SurveillanceRecord.sampleDate) private var records: [SurveillanceRecord]
     @Query(sort: \MeaslesDay.date) private var measlesDays: [MeaslesDay]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ReportTitle(pathogen.name)
+                if pathogen == .measles, let latest = measlesDays.last {
+                    MeaslesHistory(days: measlesDays, latest: latest,
+                                   forecast: DiseaseForecaster.forecastMeasles(measlesDays))
+                } else {
+                    let series = PathogenSeries(pathogen, records: records)
+                    if let end = series.points.last?.date {
+                        if series.isExample {
+                            Text("Example only. There are no usable Kern County samples for \(pathogen.name).")
+                                .font(.subheadline.weight(.medium)).foregroundStyle(BugChaserPalette.muted)
+                        }
+                        ConcentrationHistory(series: series, end: end)
+                    } else {
+                        ContentUnavailableView {
+                            Label("No local wastewater data", systemImage: "chart.xyaxis.line")
+                        } description: {
+                            Text("The saved CDPH data contains no Kern County measurements for \(pathogen.name). Local wastewater activity is unknown.")
+                        } actions: {
+                            if pathogen == .measles {
+                                Link("CDPH measles case reports", destination: URL(string: "https://www.cdph.ca.gov/Pages/Measles.aspx")!)
+                                    .foregroundStyle(BugChaserPalette.greenAccent)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 21).padding(.top, 8).padding(.bottom, 32)
+            .frame(maxWidth: 960, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .background(BugChaserPalette.canvas).foregroundStyle(BugChaserPalette.ink)
+        .navigationTitle("Kern County wastewater").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ConcentrationHistory: View {
+    let series: PathogenSeries
+    let end: Date
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var forecast: ConcentrationForecast?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            let wide = widthClass == .regular && !typeSize.isAccessibilitySize
+            let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 32))
+                              : AnyLayout(VStackLayout(alignment: .leading, spacing: 24))
+            layout {
+                ConcentrationChart(series: series, end: end, forecast: forecast)
+                interpretation(series).frame(maxWidth: wide ? 255 : .infinity)
+            }
+            if let forecast {
+                Divider()
+                ForecastDisclaimer(methodology: forecast.methodology, example: series.isExample)
+            }
+        }
+        .task(id: series.points) {
+            let result = await Task.detached(priority: .userInitiated) { [points = series.points] in
+                DiseaseForecaster.forecastWastewater(points)
+            }.value
+            if !Task.isCancelled { forecast = result }
+        }
+    }
+
+    private func interpretation(_ series: PathogenSeries) -> some View {
+        let summary = series.summary
+        return VStack(alignment: .leading, spacing: 9) {
+            Divider().padding(.bottom, 8)
+            Text(series.isExample ? "About this example" : "Recent activity")
+                .font(.headline).accessibilityAddTraits(.isHeader)
+            if let level = summary.activity {
+                Text("The latest 7-day average is \(level.title.lowercased()) compared with \(series.isExample ? "earlier weeks in this example" : "this virus’s local history").")
+            }
+            if let direction = summary.direction {
+                switch direction {
+                case .rising:
+                    Text(summary.percentChange == nil
+                         ? "The latest 14-day average rose from zero in the previous 14 days."
+                         : "The last 14 days averaged more than 15% above the previous 14 days.")
+                case .falling: Text("The last 14 days averaged more than 15% below the previous 14 days.")
+                case .steady: Text("The last two 14-day averages are within 15% of each other.")
+                }
+            } else {
+                Text("A trend needs samples in each of two consecutive 14-day periods.")
+            }
+        }
+        .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct ConcentrationChart: View {
+    let series: PathogenSeries
+    let end: Date
+    let forecast: ConcentrationForecast?
+    private var pathogen: Pathogen { series.pathogen }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var showForecast = true
     @State private var timeframe: Timeframe = .quarter
     @State private var selectedDate: Date?
 
@@ -36,117 +134,56 @@ struct PathogenDetailView: View {
     }
 
     var body: some View {
-        let series = PathogenSeries(pathogen, records: records)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 10) {
-                    ReportIcon(symbol: pathogen.symbol)
-                    Text(pathogen.name).font(.largeTitle.bold())
-                }
-                if pathogen == .measles, let latest = measlesDays.last {
-                    MeaslesHistory(days: measlesDays, latest: latest)
-                } else if let end = series.points.last?.date {
-                    HStack {
-                        ActivityBadge(level: series.summary.activity, example: series.isExample)
-                        Spacer()
-                        Text(SampleDay.label(end)).font(.subheadline).foregroundStyle(BugChaserPalette.muted)
-                    }
-                    if series.isExample {
-                        Label("This example shows how a trend looks. The Kern feed has no usable observations for \(pathogen.name).",
-                              systemImage: "info.circle")
-                            .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
-                    }
-                    Picker("Timeframe", selection: $timeframe) {
-                        ForEach(Timeframe.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: timeframe) { _, _ in selectedDate = nil }
-
-                    let wide = widthClass == .regular && !typeSize.isAccessibilitySize
-                    let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-                                      : AnyLayout(VStackLayout(spacing: 18))
-                    layout {
-                        historyChart(series, end: end)
-                        interpretation(series).frame(maxWidth: wide ? 250 : .infinity)
-                    }
-                } else {
-                    ContentUnavailableView {
-                        Label("No local wastewater data", systemImage: "chart.xyaxis.line")
-                    } description: {
-                        Text("The saved CDPH data contains no Kern County measurements for \(pathogen.name). Local wastewater activity is unknown.")
-                    } actions: {
-                        if pathogen == .measles {
-                            Link("CDPH measles case reports", destination: URL(string: "https://www.cdph.ca.gov/Pages/Measles.aspx")!)
-                        }
-                    }
-                }
-            }
-            .padding(18).frame(maxWidth: 960).frame(maxWidth: .infinity)
-        }
-        .background(BugChaserPalette.canvas).foregroundStyle(BugChaserPalette.ink)
-        .navigationTitle("Pathogen detail").navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func historyChart(_ series: PathogenSeries, end: Date) -> some View {
+        let forecast = showForecast ? self.forecast : nil
         let start = timeframe.start(ending: end)
         let points = TrendAnalyzer.filter(series.points, timeframe: timeframe, ending: end)
-        let forecast = DiseaseForecaster.forecastWastewater(series.points)
         let domainEnd = forecast?.endDate ?? end
 
         let inspectable: [InspectionPoint] = points.map(InspectionPoint.actual)
             + (forecast?.points.map(InspectionPoint.predicted) ?? [])
         let selected: InspectionPoint? = selectedDate.flatMap { date in
-            inspectable.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+            inspectable.nearest(to: date, by: \.date)
         } ?? points.last.map(InspectionPoint.actual)
 
         let observedMax = points.map(\.perMillion).max() ?? 0
         let forecastMax = forecast?.points.map(\.upperPerMillion).max() ?? 0
         let yMax = max(max(observedMax, forecastMax) * 1.08, 0.01)
 
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                if let selected, selected.isPredicted {
-                    Text("PREDICTED · 6M FORECAST")
-                        .font(.system(.caption2, design: .monospaced).weight(.semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(BugChaserPalette.forecast)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(BugChaserPalette.forecast.opacity(0.14), in: Capsule())
-                } else {
-                    Eyebrow(text: selectedDate == nil ? "Latest actual sample" : "Selected actual sample")
-                }
-                Spacer()
-                if let selected { Text(SampleDay.label(selected.date)).font(.caption.monospacedDigit()) }
+        VStack(alignment: .leading, spacing: 16) {
+            if typeSize >= .xxLarge {
+                VStack(alignment: .leading, spacing: 5) { activity; trend }
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(alignment: .firstTextBaseline) { activity; Spacer(); trend }
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(BugChaserPalette.muted)
-
+            HistoryPicker(timeframe: $timeframe)
+                .onChange(of: timeframe) { _, _ in selectedDate = nil }
             if let selected {
                 let precision = selectedDate == nil ? 4 : 6
                 let valueText = selected.perMillion.formatted(.number.precision(.significantDigits(1...precision)))
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(selected.isPredicted ? "~\(valueText)" : valueText)
-                        .font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(selected.isPredicted ? BugChaserPalette.forecast : BugChaserPalette.ink)
-                    if case .predicted(let fp) = selected {
-                        let lo = fp.lowerPerMillion.formatted(.number.precision(.significantDigits(1...3)))
-                        let hi = fp.upperPerMillion.formatted(.number.precision(.significantDigits(1...3)))
-                        Text("80% range: \(lo)–\(hi)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(BugChaserPalette.muted)
+                let sampleLabel = series.isExample ? "Example" : (selectedDate == nil ? "Latest sample" : "Selected sample")
+                VStack(alignment: .leading, spacing: 4) {
+                    ReadingDate(label: selected.isPredicted ? "Forecast" : sampleLabel,
+                                date: selected.date, forecast: selected.isPredicted)
+                    HStack(alignment: .center, spacing: 12) {
+                        ReportValue(value: selected.isPredicted ? "≈\(valueText)" : valueText, forecast: selected.isPredicted)
+                            .accessibilityLabel(selected.isPredicted
+                                ? "Predicted concentration \(selected.perMillion) per million PMMoV copies"
+                                : "Actual concentration \(selected.perMillion) per million PMMoV copies")
+                        if case .predicted(let fp) = selected {
+                            let lo = fp.lowerPerMillion.formatted(.number.precision(.significantDigits(1...3)))
+                            let hi = fp.upperPerMillion.formatted(.number.precision(.significantDigits(1...3)))
+                            Spacer(minLength: 0)
+                            Text("80% range\n\(lo)–\(hi)")
+                                .font(.footnote.monospacedDigit()).multilineTextAlignment(.trailing)
+                                .foregroundStyle(BugChaserPalette.muted)
+                        }
                     }
+                    Text("Viral copies per million PMMoV copies")
+                        .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                 }
-                .accessibilityLabel(selected.isPredicted
-                    ? "Predicted concentration \(selected.perMillion) per million PMMoV copies"
-                    : "Actual concentration \(selected.perMillion) per million PMMoV copies")
             }
-
-            Text("Viral copies per million PMMoV copies")
-                .font(.caption).foregroundStyle(BugChaserPalette.muted)
-
-            if forecast != nil {
-                ForecastLegend(actualColor: pathogen.accent)
-            }
-
             Chart {
                 if let forecast {
                     ForecastSignalPlot(forecast: forecast)
@@ -160,12 +197,12 @@ struct PathogenDetailView: View {
                     PointMark(x: .value("Inspection date", selected.date),
                               y: .value("Selected concentration", selected.perMillion))
                         .foregroundStyle(markerColor)
-                        .symbol(selected.isPredicted ? .circle : .circle)
+                        .symbol(.circle)
                         .symbolSize(selected.isPredicted ? 56 : 48)
                     if selected.isPredicted {
                         PointMark(x: .value("Inspection date", selected.date),
                                   y: .value("Selected concentration", selected.perMillion))
-                            .foregroundStyle(BugChaserPalette.surface)
+                            .foregroundStyle(BugChaserPalette.canvas)
                             .symbolSize(20)
                     }
                 }
@@ -181,7 +218,13 @@ struct PathogenDetailView: View {
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { value in
                     if let date = value.as(Date.self) {
-                        AxisValueLabel { Text(SampleDay.label(date, year: false)).font(.caption2) }
+                        AxisValueLabel {
+                            if timeframe == .year {
+                                Text(date, format: .dateTime.month(.abbreviated).year(.twoDigits)).font(.caption2)
+                            } else {
+                                Text(SampleDay.label(date, year: false)).font(.caption2)
+                            }
+                        }
                     }
                 }
             }
@@ -190,9 +233,11 @@ struct PathogenDetailView: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { proxy.selectXValue(at: $0.location.x) }
             }
-            .frame(height: 220)
+            .environment(\.timeZone, .gmt)
+            .frame(height: 234)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(pathogen.name) concentration chart with 6-month forecast, \(timeframe.rawValue)")
+            .accessibilityIdentifier("history.chart")
+            .accessibilityLabel("\(pathogen.name) concentration chart\(forecast == nil ? "" : " with 6-month forecast"), \(timeframe.rawValue)")
             .accessibilityValue(selected.map {
                 let kind = $0.isPredicted ? "Predicted" : "Actual"
                 return "\(kind), \(SampleDay.label($0.date)), \($0.perMillion) copies per million PMMoV"
@@ -206,45 +251,34 @@ struct PathogenDetailView: View {
                 }
             }
 
-            Label("Drag across actual or forecast region to inspect values.", systemImage: "hand.draw")
-                .font(.footnote).foregroundStyle(BugChaserPalette.muted)
-
-            if let forecast {
-                ForecastDisclaimer(methodology: forecast.methodology)
-                    .padding(.top, 2)
+            if self.forecast != nil {
+                ForecastControl(showForecast: $showForecast, actualColor: pathogen.accent,
+                                actualLabel: series.isExample ? "Example" : "Samples")
+                    .onChange(of: showForecast) { _, _ in selectedDate = nil }
             }
+            Text("Drag across the chart to inspect values.")
+                .font(.footnote).foregroundStyle(BugChaserPalette.muted)
         }
-        .padding(18).modifier(BugChaserPanel())
     }
 
-    private func interpretation(_ series: PathogenSeries) -> some View {
-        let summary = series.summary
-        return VStack(alignment: .leading, spacing: 9) {
-            Eyebrow(text: series.isExample ? "Reading this example" : "Reading the signal")
-                .foregroundStyle(BugChaserPalette.muted)
-            Label(summary.trendLabel, systemImage: summary.direction?.symbol ?? "minus")
-                .font(.title3.bold()).foregroundStyle(pathogen.accent)
-            if let level = summary.activity {
-                Text("The latest 7-day average is \(level.title.lowercased()) compared with this virus’s local history.")
-            }
-            if let direction = summary.direction {
-                switch direction {
-                case .rising: Text("The last 14 days averaged higher than the previous 14. This can be an early sign of increasing circulation.")
-                case .falling: Text("The last 14 days averaged lower than the previous 14, suggesting less virus is circulating in the sampled community.")
-                case .steady: Text("The last two 14-day averages are within 15% of each other. The measured signal is holding relatively steady.")
-                }
-            } else {
-                Text("A trend needs samples in each of two consecutive 14-day periods.")
-            }
-        }
-        .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18).modifier(BugChaserPanel())
+    private var activity: some View {
+        Text(series.summary.activity.map { "\($0.title) activity" } ?? "Limited history")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(series.isExample ? BugChaserPalette.muted : series.summary.activity?.color ?? BugChaserPalette.muted)
+    }
+
+    private var trend: some View {
+        Text("\(series.summary.trendLabel) · 14 days")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(BugChaserPalette.ink)
     }
 }
 
 private struct MeaslesHistory: View {
     let days: [MeaslesDay]
     let latest: MeaslesDay
+    let forecast: MeaslesForecast?
+    @State private var showForecast = true
     @State private var timeframe: Timeframe = .quarter
     @State private var inspectionDate: Date?
 
@@ -268,70 +302,40 @@ private struct MeaslesHistory: View {
     var body: some View {
         let start = timeframe.start(ending: latest.date)
         let visibleDays = days.filter { $0.date >= start }
-        let forecast = DiseaseForecaster.forecastMeasles(days)
+        let forecast = showForecast ? self.forecast : nil
         let domainEnd = forecast?.endDate ?? latest.date
 
         let inspectable: [MeaslesInspection] = visibleDays.map { .actual($0.date, $0.detected) }
             + (forecast?.points.map(MeaslesInspection.predicted) ?? [])
         let selected: MeaslesInspection = inspectionDate.flatMap { date in
-            inspectable.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+            inspectable.nearest(to: date, by: \.date)
         } ?? .actual(latest.date, latest.detected)
 
-        Picker("Timeframe", selection: $timeframe) {
-            ForEach(Timeframe.allCases) { Text($0.rawValue).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .onChange(of: timeframe) { _, _ in inspectionDate = nil }
+        HistoryPicker(timeframe: $timeframe)
+            .onChange(of: timeframe) { _, _ in inspectionDate = nil }
 
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                if selected.isPredicted {
-                    Text("PREDICTED · 6M FORECAST")
-                        .font(.system(.caption2, design: .monospaced).weight(.semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(BugChaserPalette.forecast)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(BugChaserPalette.forecast.opacity(0.14), in: Capsule())
-                } else {
-                    Eyebrow(text: inspectionDate == nil ? "Latest actual tested day" : "Selected actual tested day")
-                }
-                Spacer()
-                Text(SampleDay.label(selected.date)).font(.caption.monospacedDigit())
-            }
-            .foregroundStyle(BugChaserPalette.muted)
-
+        VStack(alignment: .leading, spacing: 5) {
+            let testedDay = inspectionDate == nil ? "Latest test" : "Selected test"
+            ReadingDate(label: selected.isPredicted ? "Forecast" : testedDay, date: selected.date,
+                        forecast: selected.isPredicted)
             switch selected {
             case .actual(_, let detected):
-                Text(detected ? "Detected" : "No detection")
-                    .font(.title2.bold())
+                ReportValue(value: detected ? "Detected" : "No detection")
+                Text("Measles RNA in wastewater")
+                    .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
             case .predicted(let point):
                 let pct = point.percent.formatted(.number.precision(.fractionLength(0...1)))
                 let lo = point.lowerPercent.formatted(.number.precision(.fractionLength(0...1)))
                 let hi = point.upperPercent.formatted(.number.precision(.fractionLength(0...1)))
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("~\(pct)% detection chance")
-                        .font(.title3.bold().monospacedDigit())
-                        .foregroundStyle(BugChaserPalette.forecast)
-                    Text("80% CI: \(lo)%–\(hi)%")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(BugChaserPalette.muted)
-                }
+                ReportValue(value: "≈\(pct)%", forecast: true)
+                Text("Detection probability · 80% range \(lo)%–\(hi)%")
+                    .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
             }
+        }
 
-            if forecast != nil {
-                ForecastLegend(
-                    actualColor: Pathogen.measles.accent,
-                    actualLabel: "Actual tested days",
-                    predictedLabel: "6M detection probability (80% CI)"
-                )
-            }
-
+        VStack(alignment: .leading, spacing: 14) {
             Chart {
                 if let forecast {
-                    RectangleMark(xStart: .value("Forecast start", forecast.anchorDate),
-                                  xEnd: .value("Forecast end", forecast.endDate))
-                        .foregroundStyle(BugChaserPalette.forecastRegion.opacity(0.075))
-
                     let startPct = forecast.recentDetectionRate * 100
                     AreaMark(x: .value("Forecast date", forecast.anchorDate),
                              yStart: .value("Lower CI", startPct),
@@ -363,21 +367,13 @@ private struct MeaslesHistory: View {
                             .symbolSize(34)
                         PointMark(x: .value("Forecast date", point.date),
                                   y: .value("Predicted probability", point.percent))
-                            .foregroundStyle(BugChaserPalette.surface)
+                            .foregroundStyle(BugChaserPalette.canvas)
                             .symbolSize(12)
                     }
 
                     RuleMark(x: .value("Forecast boundary", forecast.anchorDate))
                         .foregroundStyle(BugChaserPalette.forecast.opacity(0.65))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                        .annotation(position: .top, alignment: .trailing, spacing: 4) {
-                            Text("6M forecast")
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(BugChaserPalette.forecast)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(BugChaserPalette.surface.opacity(0.92), in: Capsule())
-                                .overlay { Capsule().strokeBorder(BugChaserPalette.forecast.opacity(0.35), lineWidth: 0.75) }
-                        }
                 }
 
                 ForEach(visibleDays) { day in
@@ -399,7 +395,7 @@ private struct MeaslesHistory: View {
                     AxisGridLine(stroke: StrokeStyle(dash: [2, 4])).foregroundStyle(BugChaserPalette.border)
                     if let v = value.as(Double.self) {
                         AxisValueLabel {
-                            Text(v == 100 ? "Detected (100%)" : (v == 0 ? "No det. (0%)" : "50%"))
+                            Text("\(Int(v))%")
                                 .font(.caption2)
                         }
                     }
@@ -408,7 +404,13 @@ private struct MeaslesHistory: View {
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 4)) { tick in
                     if let date = tick.as(Date.self) {
-                        AxisValueLabel { Text(SampleDay.label(date, year: false)).font(.caption2) }
+                        AxisValueLabel {
+                            if timeframe == .year {
+                                Text(date, format: .dateTime.month(.abbreviated).year(.twoDigits)).font(.caption2)
+                            } else {
+                                Text(SampleDay.label(date, year: false)).font(.caption2)
+                            }
+                        }
                     }
                 }
             }
@@ -416,9 +418,11 @@ private struct MeaslesHistory: View {
             .chartGesture { proxy in
                 DragGesture(minimumDistance: 0).onChanged { proxy.selectXValue(at: $0.location.x) }
             }
-            .frame(height: 175)
+            .environment(\.timeZone, .gmt)
+            .frame(height: 220)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Measles wastewater detection history and 6-month probability forecast")
+            .accessibilityIdentifier("measles.chart")
+            .accessibilityLabel("Measles wastewater detection history\(forecast == nil ? "" : " and 6-month probability forecast")")
             .accessibilityValue({
                 switch selected {
                 case .actual(let date, let detected):
@@ -437,16 +441,14 @@ private struct MeaslesHistory: View {
                 }
             }
 
-            Label("Solid dots are tested days. Dashed line projects 6-month detection probability.", systemImage: "hand.draw")
-                .font(.footnote).foregroundStyle(BugChaserPalette.muted)
-
-            if let forecast {
-                ForecastDisclaimer(methodology: forecast.methodology)
-                    .padding(.top, 2)
+            if self.forecast != nil {
+                ForecastControl(showForecast: $showForecast, actualColor: Pathogen.measles.accent, actualLabel: "Tests")
+                    .onChange(of: showForecast) { _, _ in inspectionDate = nil }
             }
+            Text("Each dot is a tested day. Dots at 100% show detections. Drag to inspect a date.")
+                .font(.footnote).foregroundStyle(BugChaserPalette.muted)
         }
-        .padding(18).modifier(BugChaserPanel())
-
+        Divider()
         VStack(alignment: .leading, spacing: 9) {
             Text("Kern County wastewater").font(.headline)
             if let lastDetection = days.last(where: \.detected) {
@@ -455,9 +457,15 @@ private struct MeaslesHistory: View {
             Text("A detection means at least one reported sample that day tested positive for wild-type measles RNA. A negative result covers only the wastewater tested. Local infections can go undetected.")
                 .foregroundStyle(BugChaserPalette.muted)
             Link("CDC wastewater data for measles", destination: CDCMeaslesClient.source)
+                .foregroundStyle(BugChaserPalette.greenAccent)
             Link("CDPH measles case reports", destination: URL(string: "https://www.cdph.ca.gov/Pages/Measles.aspx")!)
+                .foregroundStyle(BugChaserPalette.greenAccent)
         }
         .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18).modifier(BugChaserPanel())
+
+        if let forecast = self.forecast {
+            Divider()
+            ForecastDisclaimer(methodology: forecast.methodology)
+        }
     }
 }

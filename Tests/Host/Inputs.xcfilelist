@@ -1,0 +1,7 @@
+$(SRCROOT)/Tests/prebuild.sh
+$(BUILD_DIR)/BugChaserHost/$(CONFIGURATION)/BugChaserChecks
+$(SRCROOT)/Resources/cdc_rgnm-fkqb.json
+$(SRCROOT)/Resources/cdc_yewv-3x24.json
+$(SRCROOT)/Resources/kern_measles_cdc.json
+$(SRCROOT)/Resources/kern_valley_fever.json
+$(SRCROOT)/Resources/kern_wastewater_seed.json

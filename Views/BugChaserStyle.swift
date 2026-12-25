@@ -1,24 +1,35 @@
 import Charts
 import SwiftUI
 
-enum BugChaserPalette {
-    // Kern County Brand Standards Guide, p. 5. Keep the banner colors fixed in both appearances.
-    private static let navy: UInt32 = 0x093547
-    private static let lightGreen: UInt32 = 0xACC657
-    static let countyBlue = Color(uiColor: rgb(navy))
-    static let countyGreen = Color(uiColor: rgb(0x80A43F))
-    static let radar = Color(uiColor: rgb(lightGreen))
+extension Pathogen {
+    var accent: Color {
+        switch self {
+        case .measles: BugChaserPalette.adaptive(0xA33156, 0xFC92B5)
+        case .covid19, .rsv, .norovirus: BugChaserPalette.blueAccent
+        case .influenzaA, .influenzaB, .rhinovirus: BugChaserPalette.greenAccent
+        }
+    }
+}
 
-    // Use the darker county green for small text on light surfaces.
-    static let greenAccent = adaptive(0x375C2D, lightGreen)
-    static let blueAccent = adaptive(navy, 0xA3D3E7)
-    static let canvas = adaptive(0xF1F6F8, 0x061922)
-    static let surface = adaptive(0xFFFFFF, 0x102C39)
-    static let ink = adaptive(navy, 0xF0F7FA)
-    static let muted = adaptive(0x506976, 0xB0C7D1)
-    static let border = adaptive(0xD7E4E9, 0x2B4957)
-    static let forecast = adaptive(0x94590D, 0xF2BF6D)
-    static let forecastRegion = adaptive(0xB37820, 0xF2BF6D)
+extension ActivityLevel {
+    var color: Color {
+        switch self {
+        case .low: BugChaserPalette.greenAccent
+        case .moderate: BugChaserPalette.adaptive(0x825F00, 0xEFCA71)
+        case .high: BugChaserPalette.adaptive(0xA64B14, 0xFFAF7B)
+        case .veryHigh: BugChaserPalette.adaptive(0xB33152, 0xFF92AF)
+        }
+    }
+}
+
+enum BugChaserPalette {
+    static let greenAccent = adaptive(0x00745E, 0x6CDAC0)
+    static let blueAccent = adaptive(0x24649D, 0x8CC6FF)
+    static let canvas = adaptive(0xFCFCF9, 0x101616)
+    static let ink = adaptive(0x122B30, 0xF2F6F4)
+    static let muted = adaptive(0x566764, 0xA8B8B7)
+    static let border = adaptive(0xD8DFDB, 0x34413F)
+    static let forecast = adaptive(0x985307, 0xFFBB6D)
 
     private static func rgb(_ hex: UInt32) -> UIColor {
         UIColor(red: CGFloat((hex >> 16) & 255) / 255,
@@ -31,49 +42,123 @@ enum BugChaserPalette {
     }
 }
 
-struct Eyebrow: View {
-    let text: String
+struct ReportTitle: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
     var body: some View {
-        Text(text.uppercased())
-            .font(.system(.caption2, design: .monospaced).weight(.semibold))
-            .tracking(1.1)
+        Text(title)
+            .font(.system(.largeTitle, design: .serif, weight: .bold))
+            .foregroundStyle(BugChaserPalette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-struct BugChaserPanel: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .background(BugChaserPalette.surface, in: RoundedRectangle(cornerRadius: 18))
-            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(BugChaserPalette.border, lineWidth: 1) }
-    }
-}
+struct SectionHeading: View {
+    let title: String
+    init(_ title: String) { self.title = title }
 
-struct ReportIcon: View {
-    let symbol: String
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 16, weight: .medium))
-            .foregroundStyle(BugChaserPalette.greenAccent)
-            .frame(width: 32, height: 32)
-            .background(BugChaserPalette.countyGreen.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
-            .accessibilityHidden(true)
+        Text(title)
+            .font(.title2.bold())
+            .foregroundStyle(BugChaserPalette.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-struct ActivityBadge: View {
+extension Text {
+    func reportName() -> some View {
+        self.font(.headline).foregroundStyle(BugChaserPalette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct ReportRow<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 5, content: content)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.caption.bold()).frame(width: 8)
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .font(.subheadline)
+        .foregroundStyle(BugChaserPalette.muted)
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 15)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct ReportSummary: View {
+    let title: String
+    let result: String
+    var color = BugChaserPalette.ink
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title).reportName()
+                Spacer(minLength: 0)
+                Text(result).font(.headline).foregroundStyle(color)
+            }.fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).reportName()
+                Text(result).font(.headline).foregroundStyle(color)
+            }
+        }
+    }
+}
+
+struct ActivityLabel: View {
     let level: ActivityLevel?
     let example: Bool
+
     var body: some View {
-        let color = level?.color ?? BugChaserPalette.muted
-        HStack(spacing: 5) {
-            Circle().fill(color).frame(width: 6, height: 6)
-            Text((example ? "Example · " : "") + (level?.title ?? "Limited history"))
-                .font(.caption.weight(.semibold))
+        Text((example ? "Example · " : "") + (level?.title ?? "Limited history"))
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(example ? BugChaserPalette.muted : level?.color ?? BugChaserPalette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct HistoryPicker: View {
+    @Binding var timeframe: Timeframe
+
+    var body: some View {
+        Picker("History", selection: $timeframe) {
+            ForEach(Timeframe.allCases) { Text($0.rawValue).tag($0) }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(color)
-        .padding(.horizontal, 9).padding(.vertical, 5)
-        .background(color.opacity(0.12), in: Capsule())
+        .pickerStyle(.segmented)
+    }
+}
+
+struct ReadingDate: View {
+    let label: String
+    let date: Date
+    var forecast = false
+
+    var body: some View {
+        Text("\(label) · \(SampleDay.label(date))")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(forecast ? BugChaserPalette.forecast : BugChaserPalette.muted)
+    }
+}
+
+struct ReportValue: View {
+    let value: String
+    var forecast = false
+
+    var body: some View {
+        Text(value)
+            .font(.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit())
+            .foregroundStyle(forecast ? BugChaserPalette.forecast : BugChaserPalette.ink)
+            .minimumScaleFactor(0.7)
     }
 }
 
@@ -83,11 +168,6 @@ struct SignalPlot: ChartContent {
 
     var body: some ChartContent {
         ForEach(points) { point in
-            AreaMark(x: .value("Sample date", point.date),
-                     y: .value("Copies per million PMMoV", point.perMillion),
-                     series: .value("Series", "ActualArea"))
-                .foregroundStyle(LinearGradient(colors: [color.opacity(0.24), color.opacity(0.015)],
-                                                startPoint: .top, endPoint: .bottom))
             LineMark(x: .value("Sample date", point.date),
                      y: .value("Copies per million PMMoV", point.perMillion),
                      series: .value("Series", "Actual"))
@@ -103,130 +183,104 @@ struct SignalPlot: ChartContent {
 
 struct ForecastSignalPlot: ChartContent {
     let forecast: ConcentrationForecast
-    var showRegionAndBoundary: Bool = true
-    var showConfidenceBand: Bool = true
-
-    private var curvePoints: [(date: Date, value: Double)] {
-        [(forecast.anchorDate, forecast.anchorPerMillion)]
-            + forecast.points.map { ($0.date, $0.perMillion) }
-    }
 
     var body: some ChartContent {
-        if showRegionAndBoundary {
-            RectangleMark(xStart: .value("Forecast start", forecast.anchorDate),
-                          xEnd: .value("Forecast end", forecast.endDate))
-                .foregroundStyle(BugChaserPalette.forecastRegion.opacity(0.075))
-        }
-        if showConfidenceBand {
-            AreaMark(x: .value("Forecast date", forecast.anchorDate),
-                     yStart: .value("Lower bound", forecast.anchorPerMillion),
-                     yEnd: .value("Upper bound", forecast.anchorPerMillion),
+        RuleMark(x: .value("Forecast boundary", forecast.anchorDate))
+            .foregroundStyle(BugChaserPalette.forecast.opacity(0.55))
+            .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        AreaMark(x: .value("Forecast date", forecast.anchorDate),
+                 yStart: .value("Lower bound", forecast.anchorPerMillion),
+                 yEnd: .value("Upper bound", forecast.anchorPerMillion),
+                 series: .value("Series", "ForecastBand"))
+            .foregroundStyle(BugChaserPalette.forecast.opacity(0.15))
+        ForEach(forecast.points) { point in
+            AreaMark(x: .value("Forecast date", point.date),
+                     yStart: .value("Lower bound", point.lowerPerMillion),
+                     yEnd: .value("Upper bound", point.upperPerMillion),
                      series: .value("Series", "ForecastBand"))
-                .foregroundStyle(BugChaserPalette.forecast.opacity(0.18))
-            ForEach(forecast.points) { point in
-                AreaMark(x: .value("Forecast date", point.date),
-                         yStart: .value("Lower bound", point.lowerPerMillion),
-                         yEnd: .value("Upper bound", point.upperPerMillion),
-                         series: .value("Series", "ForecastBand"))
-                    .foregroundStyle(BugChaserPalette.forecast.opacity(0.18))
-            }
+                .foregroundStyle(BugChaserPalette.forecast.opacity(0.15))
         }
-        ForEach(curvePoints, id: \.date) { pt in
+        let curve = [(date: forecast.anchorDate, value: forecast.anchorPerMillion)]
+            + forecast.points.map { (date: $0.date, value: $0.perMillion) }
+        ForEach(curve, id: \.date) { pt in
             LineMark(x: .value("Forecast date", pt.date),
                      y: .value("Predicted concentration", pt.value),
                      series: .value("Series", "Predicted"))
                 .foregroundStyle(BugChaserPalette.forecast)
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [5, 4]))
         }
-        if showRegionAndBoundary {
-            RuleMark(x: .value("Forecast boundary", forecast.anchorDate))
-                .foregroundStyle(BugChaserPalette.forecast.opacity(0.65))
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                .annotation(position: .top, alignment: .trailing, spacing: 4) {
-                    Text("6M forecast")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(BugChaserPalette.forecast)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(BugChaserPalette.surface.opacity(0.92), in: Capsule())
-                        .overlay { Capsule().strokeBorder(BugChaserPalette.forecast.opacity(0.35), lineWidth: 0.75) }
-                }
-        }
     }
 }
 
 struct ForecastLegend: View {
     let actualColor: Color
-    var actualLabel: String = "Actual"
-    var predictedLabel: String = "6M predicted (80% range)"
+    var actualLabel = "Samples"
+    var predictedLabel = "6-month forecast · 80% range"
 
     var body: some View {
-        HStack(spacing: 14) {
-            HStack(spacing: 6) {
-                Capsule()
-                    .fill(actualColor)
-                    .frame(width: 16, height: 3)
-                Text(actualLabel)
-            }
-            HStack(spacing: 6) {
-                HStack(spacing: 2) {
-                    Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2.5)
-                    Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2.5)
-                }
-                .padding(.vertical, 3).padding(.horizontal, 3)
-                .background(BugChaserPalette.forecast.opacity(0.16), in: RoundedRectangle(cornerRadius: 4))
-                Text(predictedLabel)
-            }
-            Spacer(minLength: 0)
+        // Each key gets its own line and can wrap beside the forecast switch.
+        VStack(alignment: .leading, spacing: 6) {
+            actual
+            predicted
         }
-        .font(.caption2.weight(.medium))
+        .fixedSize(horizontal: false, vertical: true)
+        .font(.footnote)
         .foregroundStyle(BugChaserPalette.muted)
-        // The forecast boundary label sits above the chart's plot area.
-        .padding(.bottom, 16)
+    }
+
+    private var actual: some View {
+        HStack(spacing: 6) {
+            Capsule().fill(actualColor).frame(width: 16, height: 3)
+            Text(actualLabel)
+        }
+    }
+
+    private var predicted: some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 3) {
+                Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2)
+                Capsule().fill(BugChaserPalette.forecast).frame(width: 6, height: 2)
+            }
+            Text(predictedLabel)
+        }
     }
 }
 
 struct ForecastDisclaimer: View {
     let methodology: ForecastMethodology
+    var example = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(BugChaserPalette.forecast)
-                Eyebrow(text: "6-Month Forecast Disclaimer")
-                    .foregroundStyle(BugChaserPalette.forecast)
-            }
-            Text("Method: \(methodology.methodName)")
-                .font(.caption.weight(.semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How the forecast works")
+                .font(.headline)
                 .foregroundStyle(BugChaserPalette.ink)
-            Text(methodology.disclaimer)
-                .font(.caption)
-                .foregroundStyle(BugChaserPalette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(methodology.references) { ref in
-                    Link(destination: ref.url) {
-                        HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Image(systemName: "arrow.up.right.square")
-                                .font(.caption2)
-                            Text(ref.title)
-                                .font(.caption.weight(.medium))
+                .accessibilityAddTraits(.isHeader)
+            if example {
+                Text("This six-month forecast uses example values. The shaded band shows the model’s 80% prediction interval.")
+            } else {
+                Text(methodology.disclaimer)
+            }
+            DisclosureGroup("Method and references") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(methodology.methodName).fontWeight(.medium)
+                    ForEach(methodology.references) { ref in
+                        Link(destination: ref.url) {
+                            Label(ref.title, systemImage: "arrow.up.right")
                                 .multilineTextAlignment(.leading)
                         }
+                        .foregroundStyle(BugChaserPalette.greenAccent)
                     }
-                    .foregroundStyle(BugChaserPalette.greenAccent)
                 }
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, 2)
+            .fontWeight(.medium)
+            .foregroundStyle(BugChaserPalette.greenAccent)
         }
+        .font(.subheadline)
+        .foregroundStyle(BugChaserPalette.muted)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(BugChaserPalette.forecastRegion.opacity(0.065), in: RoundedRectangle(cornerRadius: 12))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(BugChaserPalette.forecast.opacity(0.28), lineWidth: 1)
-        }
     }
 }
 
@@ -268,6 +322,7 @@ private struct KernCountyBoundary: Shape {
 }
 
 struct RadarArtwork: View {
+    let refreshing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -285,7 +340,7 @@ struct RadarArtwork: View {
                                          startRadius: radius * 0.65, endRadius: radius))
                     .position(center)
                 Group {
-                    if reduceMotion {
+                    if reduceMotion || !refreshing {
                         sweep(radius: radius, turn: 0.62)
                     } else {
                         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { frame in
@@ -298,9 +353,9 @@ struct RadarArtwork: View {
                 .frame(width: 2 * radius, height: 2 * radius)
                 .frame(width: countyWidth, height: countyWidth * KernCountyBoundary.heightToWidth)
                 .clipShape(county)
-                .background { county.fill(BugChaserPalette.countyGreen.opacity(0.16)) }
+                .background { county.fill(BugChaserPalette.greenAccent.opacity(0.16)) }
                 .overlay {
-                    county.stroke(BugChaserPalette.radar.opacity(0.9),
+                    county.stroke(BugChaserPalette.greenAccent.opacity(0.9),
                                   style: StrokeStyle(lineWidth: 1.25, lineJoin: .round))
                 }
                 .scaleEffect(0.75)
@@ -313,13 +368,13 @@ struct RadarArtwork: View {
 
     private func sweep(radius: CGFloat, turn: Double) -> some View {
         Rectangle()
-            .fill(BugChaserPalette.radar)
+            .fill(BugChaserPalette.greenAccent)
             .colorEffect(ShaderLibrary.radarSweep(.float(radius), .float(turn), .float(reduceMotion ? 0.7 : 0.16)))
     }
 
     private func grid(center: CGPoint, radius: CGFloat) -> some View {
         Canvas { ctx, size in
-            let green = BugChaserPalette.countyGreen
+            let green = BugChaserPalette.greenAccent
             for x in stride(from: CGFloat(0), through: size.width, by: 18) {
                 for y in stride(from: CGFloat(4), through: size.height, by: 18) {
                     ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.3, height: 1.3)),
@@ -339,5 +394,24 @@ struct RadarArtwork: View {
                 ctx.stroke(line, with: .color(green.opacity(0.14)), style: StrokeStyle(lineWidth: 0.7, dash: [3, 4]))
             }
         }
+    }
+}
+
+struct ForecastControl: View {
+    @Binding var showForecast: Bool
+    let actualColor: Color
+    let actualLabel: String
+
+    var body: some View {
+        Toggle(isOn: $showForecast) {
+            if showForecast {
+                ForecastLegend(actualColor: actualColor, actualLabel: actualLabel)
+            } else {
+                Text("Show 6-month forecast").font(.subheadline)
+            }
+        }
+        .tint(BugChaserPalette.greenAccent)
+        .accessibilityIdentifier("history.forecast")
+        .accessibilityLabel("Show 6-month forecast")
     }
 }

@@ -2,55 +2,86 @@ import Charts
 import SwiftData
 import SwiftUI
 
-struct ValleyFeverCard: View {
+struct ValleyFeverRow: View {
     @Query(sort: \ValleyFeverReport.cutoff, order: .reverse) private var reports: [ValleyFeverReport]
 
     var body: some View {
         let forecast = DiseaseForecaster.forecastValleyFever(reports)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                ReportIcon(symbol: "chart.bar.fill")
-                Text("Valley fever").font(.headline.bold())
-                Spacer(minLength: 4)
-                Text("Reported cases")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 9).padding(.vertical, 5)
-                    .background(BugChaserPalette.muted.opacity(0.12), in: Capsule())
-                Image(systemName: "chevron.right").font(.caption2.bold()).foregroundStyle(BugChaserPalette.muted)
-            }
+        ReportRow {
             if let current = reports.first {
-                if let count = current.cases {
-                    Text("\(count) cases year to date")
-                        .font(.subheadline.weight(.semibold))
-                    Text("Preliminary through \(SampleDay.label(current.cutoff))")
-                        .font(.caption).foregroundStyle(BugChaserPalette.muted)
-                } else {
-                    Text("Count unavailable through \(SampleDay.label(current.cutoff))").font(.subheadline)
-                }
+                ReportSummary(title: "Valley fever", result: current.cases.map { "\($0.formatted()) cases" } ?? "Unavailable")
+                Text("Preliminary year to date · \(SampleDay.label(current.cutoff))")
                 if let prior = current.priorYear(in: reports), let count = prior.cases {
                     let year = String(SampleDay.calendar.component(.year, from: prior.cutoff))
-                    Text("\(count) over the same period in \(year)")
-                        .font(.caption).foregroundStyle(BugChaserPalette.muted)
+                    Text("\(count) in the same period in \(year)").font(.footnote)
                 }
                 if let forecast {
-                    Text("6M forecast: ~\(forecast.projectedSixMonthTotal.formatted()) projected cases")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(BugChaserPalette.forecast)
+                    Text("About \(forecast.projectedSixMonthTotal.formatted()) cases forecast over 6 months")
+                        .font(.footnote).foregroundStyle(BugChaserPalette.forecast)
                 }
             } else {
-                Text("No saved Kern County case reports").font(.subheadline).foregroundStyle(BugChaserPalette.muted)
+                Text("Valley fever").reportName()
+                Text("No saved Kern County case reports")
             }
         }
-        .padding(.horizontal, 15).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(BugChaserPanel())
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-        .accessibilityElement(children: .combine)
     }
 }
 
 struct ValleyFeverDetailView: View {
     @Query(sort: \ValleyFeverReport.cutoff, order: .reverse) private var reports: [ValleyFeverReport]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ReportTitle("Valley fever")
+                if let current = reports.first {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ReadingDate(label: "Year to date through", date: current.cutoff)
+                        ReportValue(value: current.cases.map { "\($0.formatted()) cases" } ?? "Count unavailable")
+                        Text("Preliminary count for Kern County").font(.subheadline)
+                            .foregroundStyle(BugChaserPalette.muted)
+                        if let prior = current.priorYear(in: reports),
+                           let change = current.change(from: prior) {
+                            let percent = abs(change).formatted(.percent.precision(.fractionLength(0...1)))
+                            let year = String(SampleDay.calendar.component(.year, from: prior.cutoff))
+                            Text(change == 0 ? "Same count as this period in \(year)." :
+                                    "\(percent) \(change > 0 ? "higher" : "lower") than the same period in \(year).")
+                                .font(.subheadline.weight(.medium))
+                        }
+                    }
+
+                    if let forecast = DiseaseForecaster.forecastValleyFever(reports) {
+                        Divider()
+                        ValleyForecastChart(forecast: forecast)
+                    }
+                    Divider()
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Year-to-date totals").font(.headline)
+                        ForEach(reports) { report in
+                            LabeledContent("Through \(SampleDay.label(report.cutoff))",
+                                           value: report.cases?.formatted() ?? "Unavailable")
+                        }
+                    }
+                    .font(.subheadline)
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("About these reports").font(.headline)
+                    Text("CDPH updates these cumulative counts monthly. They include confirmed, probable, and suspect cases of Valley fever among Kern County residents. Counts may change as reports are reviewed.")
+                    Link("CDPH preliminary Valley fever data", destination: ValleyFeverClient.source)
+                        .foregroundStyle(BugChaserPalette.greenAccent)
+                }
+                .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 21).padding(.top, 8).padding(.bottom, 30).frame(maxWidth: 700).frame(maxWidth: .infinity)
+        }
+        .background(BugChaserPalette.canvas).foregroundStyle(BugChaserPalette.ink)
+        .navigationTitle("Reported cases").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct ValleyForecastChart: View {
+    let forecast: ValleyFeverForecast
     @State private var selectedLabel: String?
 
     private enum SelectionItem: Equatable {
@@ -64,64 +95,15 @@ struct ValleyFeverDetailView: View {
             }
         }
 
-        var isPredicted: Bool {
-            if case .predicted = self { return true }
-            return false
+        var tick: String {
+            switch self {
+            case .actual(let bar): String(bar.year)
+            case .predicted(let point): point.date.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated))
+            }
         }
     }
 
     var body: some View {
-        let forecast = DiseaseForecaster.forecastValleyFever(reports)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("Valley fever").font(.largeTitle.bold())
-                if let current = reports.first {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Eyebrow(text: "Kern County · Reported cases")
-                            .foregroundStyle(BugChaserPalette.muted)
-                        Text(current.cases?.formatted() ?? "Count unavailable")
-                            .font(.largeTitle.bold().monospacedDigit())
-                        Text("Preliminary year-to-date total through \(SampleDay.label(current.cutoff))")
-                            .font(.subheadline)
-                        if let prior = current.priorYear(in: reports),
-                           let change = current.change(from: prior) {
-                            let percent = abs(change).formatted(.percent.precision(.fractionLength(0...1)))
-                            let year = String(SampleDay.calendar.component(.year, from: prior.cutoff))
-                            Text(change == 0 ? "Same count as this period in \(year)." :
-                                    "\(percent) \(change > 0 ? "higher" : "lower") than the same period in \(year).")
-                                .font(.subheadline.weight(.medium))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(18).modifier(BugChaserPanel())
-
-                    if let forecast {
-                        forecastPanel(forecast)
-                    }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Year-to-date totals").font(.headline)
-                        ForEach(reports) { report in
-                            LabeledContent("Through \(SampleDay.label(report.cutoff))",
-                                           value: report.cases?.formatted() ?? "Unavailable")
-                        }
-                    }
-                    .font(.subheadline).padding(18).modifier(BugChaserPanel())
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("About these reports").font(.headline)
-                    Text("CDPH updates these cumulative counts monthly. They include confirmed, probable, and suspect cases of Valley fever among Kern County residents. Counts may change as reports are reviewed.")
-                    Link("CDPH preliminary Valley fever data", destination: ValleyFeverClient.source)
-                }
-                .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18).modifier(BugChaserPanel())
-            }
-            .padding(18).frame(maxWidth: 700).frame(maxWidth: .infinity)
-        }
-        .background(BugChaserPalette.canvas).foregroundStyle(BugChaserPalette.ink)
-        .navigationTitle("Reported cases").navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func forecastPanel(_ forecast: ValleyFeverForecast) -> some View {
         let items: [SelectionItem] = forecast.observedBars.map(SelectionItem.actual)
             + forecast.points.map(SelectionItem.predicted)
         let selected: SelectionItem? = selectedLabel.flatMap { lbl in
@@ -131,67 +113,27 @@ struct ValleyFeverDetailView: View {
         let maxActual = forecast.observedBars.map(\.monthlyAverage).max() ?? 0
         let maxPredicted = forecast.points.map(\.upperCases).max() ?? 0
         let yMax = max(max(maxActual, maxPredicted) * 1.12, 10)
-        let firstForecastLabel = forecast.points.first?.monthLabel
-        let lastForecastLabel = forecast.points.last?.monthLabel
 
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                if let selected, selected.isPredicted {
-                    Text("PREDICTED · 6M FORECAST")
-                        .font(.system(.caption2, design: .monospaced).weight(.semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(BugChaserPalette.forecast)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(BugChaserPalette.forecast.opacity(0.14), in: Capsule())
-                } else {
-                    Eyebrow(text: "Actual YTD monthly pace vs. 6M forecast")
-                }
-                Spacer()
-                if let selected {
-                    Text(selected.label).font(.caption.monospacedDigit())
-                }
-            }
-            .foregroundStyle(BugChaserPalette.muted)
-
+        VStack(alignment: .leading, spacing: 12) {
             if let selected {
-                switch selected {
-                case .actual(let bar):
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(Int(bar.monthlyAverage.rounded()).formatted()) cases/mo")
-                            .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
-                        Text("(\(bar.ytdCases.formatted()) YTD · \(bar.elapsedMonths) mo)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(BugChaserPalette.muted)
-                    }
-                case .predicted(let point):
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("~\(Int(point.predictedCases.rounded()).formatted()) cases")
-                            .font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
-                            .foregroundStyle(BugChaserPalette.forecast)
-                        Text("80% range: \(Int(point.lowerCases.rounded()).formatted())–\(Int(point.upperCases.rounded()).formatted())")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(BugChaserPalette.muted)
+                VStack(alignment: .leading, spacing: 4) {
+                    switch selected {
+                    case .actual(let bar):
+                        Text("Monthly average · \(bar.label)").font(.subheadline.weight(.medium))
+                        Text("\(Int(bar.monthlyAverage.rounded()).formatted()) cases per month")
+                            .font(.title2.bold().monospacedDigit())
+                        Text("\(bar.ytdCases.formatted()) cases in \(bar.elapsedMonths) months")
+                            .font(.footnote.monospacedDigit()).foregroundStyle(BugChaserPalette.muted)
+                    case .predicted(let point):
+                        Text("Forecast · \(point.monthLabel)").font(.subheadline.weight(.medium))
+                        Text("≈\(Int(point.predictedCases.rounded()).formatted()) cases")
+                            .font(.title2.bold().monospacedDigit()).foregroundStyle(BugChaserPalette.forecast)
+                        Text("80% range \(Int(point.lowerCases.rounded()).formatted())–\(Int(point.upperCases.rounded()).formatted())")
+                            .font(.footnote.monospacedDigit()).foregroundStyle(BugChaserPalette.muted)
                     }
                 }
             }
-
-            Text("Projected 6-month total: ~\(forecast.projectedSixMonthTotal.formatted()) cases (80% range: \(forecast.projectedSixMonthLower.formatted())–\(forecast.projectedSixMonthUpper.formatted()))")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(BugChaserPalette.muted)
-
-            ForecastLegend(
-                actualColor: BugChaserPalette.blueAccent,
-                actualLabel: "Actual YTD avg/mo",
-                predictedLabel: "6M predicted/mo (80% range)"
-            )
-
             Chart {
-                if let firstForecastLabel, let lastForecastLabel {
-                    RectangleMark(xStart: .value("Forecast start", firstForecastLabel),
-                                  xEnd: .value("Forecast end", lastForecastLabel))
-                        .foregroundStyle(BugChaserPalette.forecastRegion.opacity(0.08))
-                }
-
                 ForEach(forecast.observedBars) { bar in
                     BarMark(x: .value("Period", bar.label),
                             y: .value("Cases per month", bar.monthlyAverage))
@@ -220,22 +162,8 @@ struct ValleyFeverDetailView: View {
                         .symbolSize(selected?.label == point.monthLabel ? 64 : 40)
                     PointMark(x: .value("Period", point.monthLabel),
                               y: .value("Predicted cases", point.predictedCases))
-                        .foregroundStyle(BugChaserPalette.surface)
+                        .foregroundStyle(BugChaserPalette.canvas)
                         .symbolSize(selected?.label == point.monthLabel ? 24 : 14)
-                }
-
-                if let firstForecastLabel {
-                    RuleMark(x: .value("Forecast boundary", firstForecastLabel))
-                        .foregroundStyle(BugChaserPalette.forecast.opacity(0.55))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                        .annotation(position: .top, alignment: .trailing, spacing: 4) {
-                            Text("6M forecast")
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(BugChaserPalette.forecast)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(BugChaserPalette.surface.opacity(0.92), in: Capsule())
-                                .overlay { Capsule().strokeBorder(BugChaserPalette.forecast.opacity(0.35), lineWidth: 0.75) }
-                        }
                 }
             }
             .chartYScale(domain: 0...yMax)
@@ -247,11 +175,9 @@ struct ValleyFeverDetailView: View {
             }
             .chartXAxis {
                 AxisMarks { value in
-                    if let label = value.as(String.self) {
-                        AxisValueLabel {
-                            Text(label)
-                                .font(.system(size: 9))
-                                .lineLimit(1)
+                    if let label = value.as(String.self), let item = items.first(where: { $0.label == label }) {
+                        AxisValueLabel(collisionResolution: .greedy) {
+                            Text(item.tick).font(.caption2).lineLimit(1)
                         }
                     }
                 }
@@ -263,6 +189,7 @@ struct ValleyFeverDetailView: View {
             }
             .frame(height: 220)
             .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("valley.chart")
             .accessibilityLabel("Valley fever actual YTD monthly pace and 6-month seasonal case forecast")
             .accessibilityValue({
                 guard let selected else { return "" }
@@ -273,13 +200,22 @@ struct ValleyFeverDetailView: View {
                     return "Predicted \(point.monthLabel), \(Int(point.predictedCases.rounded())) cases"
                 }
             }())
+            .accessibilityAdjustableAction { direction in
+                guard let selected, let index = items.firstIndex(of: selected) else { return }
+                switch direction {
+                case .increment: selectedLabel = items[min(index + 1, items.count - 1)].label
+                case .decrement: selectedLabel = items[max(0, index - 1)].label
+                @unknown default: break
+                }
+            }
 
-            Label("Solid bars show actual YTD averages. Dashed curve projects monthly seasonal cases.", systemImage: "hand.draw")
+            ForecastLegend(actualColor: BugChaserPalette.blueAccent, actualLabel: "YTD average")
+            Text("Drag to compare monthly averages with the next six months of projected cases.")
                 .font(.footnote).foregroundStyle(BugChaserPalette.muted)
-
+            Text("About \(forecast.projectedSixMonthTotal.formatted()) cases are projected over six months, with an 80% range of \(forecast.projectedSixMonthLower.formatted())–\(forecast.projectedSixMonthUpper.formatted()).")
+                .font(.subheadline)
+            Divider().padding(.vertical, 8)
             ForecastDisclaimer(methodology: forecast.methodology)
-                .padding(.top, 2)
         }
-        .padding(18).modifier(BugChaserPanel())
     }
 }

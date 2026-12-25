@@ -10,34 +10,32 @@ struct DashboardView: View {
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showingInfo = false
+    @State private var preview: TrendPreview = .quarter
 
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
                 if widthClass == .regular && !typeSize.isAccessibilitySize {
+                    let columnWidth = min(460, geometry.size.width * 0.48)
                     let overview = ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 26) {
                             countyHeader
-                            sectionTitle("Local surveillance")
                             localReports
                             regionalReports
                             syncFooter
                         }
-                        .padding(16)
+                        .padding(22)
                     }
                     let trends = ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            sectionTitle("Respiratory trends")
-                            respiratoryReports
-                        }
-                        .padding(16)
+                        trendsSection(stacked: useStackedRows(width: geometry.size.width - columnWidth))
+                            .padding(22)
                     }
                     if #available(iOS 27.1, *), !geometry.reservedRegions(kind: .division).isEmpty {
                         ArrangementView { overview } secondary: { trends }
                             .arrangementViewStyle(.split)
                     } else {
                         HStack(alignment: .top, spacing: 0) {
-                            overview.frame(width: min(460, geometry.size.width * 0.48))
+                            overview.frame(width: columnWidth)
                             Divider()
                             trends
                         }
@@ -45,20 +43,16 @@ struct DashboardView: View {
                     }
                 } else {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
+                        LazyVStack(alignment: .leading, spacing: 26) {
                             countyHeader
-                            sectionTitle("Local surveillance").padding(.top, 10)
-                            let columns = typeSize.isAccessibilitySize
-                                ? [GridItem(.flexible())]
-                                : [GridItem(.adaptive(minimum: 262), spacing: 12, alignment: .top)]
-                            LazyVGrid(columns: columns, spacing: 12) {
-                                localReports
-                                respiratoryReports
-                            }
+                            trendsSection(stacked: useStackedRows(width: geometry.size.width))
+                            localReports
                             regionalReports
                             syncFooter
                         }
-                        .padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 24)
+                        .padding(.horizontal, 21).padding(.top, 8).padding(.bottom, 24)
+                        .frame(maxWidth: 650)
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }
@@ -68,12 +62,10 @@ struct DashboardView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    HStack(spacing: 7) {
-                        Image(systemName: "scope")
-                            .font(.body.bold()).foregroundStyle(BugChaserPalette.countyGreen)
-                        Text("Bug Chaser").font(.headline.weight(.bold))
-                    }
-                    .foregroundStyle(BugChaserPalette.ink)
+                    Label("Bug Chaser", systemImage: "scope")
+                        .labelStyle(.titleAndIcon)
+                        .font(.headline)
+                        .foregroundStyle(BugChaserPalette.greenAccent)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingInfo = true } label: { Image(systemName: "info.circle") }
@@ -89,177 +81,277 @@ struct DashboardView: View {
         .tint(BugChaserPalette.greenAccent)
     }
 
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder private var localReports: some View {
-        pathogenLink(.measles)
-        NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverCard() }
-            .buttonStyle(.plain)
-        if records.contains(where: { $0.pathogen == .norovirus && !$0.isExample }) {
-            pathogenLink(.norovirus)
-        }
-    }
-
-    @ViewBuilder private var respiratoryReports: some View {
-        ForEach([Pathogen.covid19, .influenzaA, .influenzaB, .rsv]) { pathogen in pathogenLink(pathogen) }
-        if records.contains(where: { $0.pathogen == .rhinovirus && !$0.isExample }) {
-            pathogenLink(.rhinovirus)
-        }
-    }
-
-    @ViewBuilder private var regionalReports: some View {
-        sectionTitle("Regional lab trends").padding(.top, 10)
-        ForEach(CDCRegionalFeed.allCases) { feed in
-            NavigationLink(value: feed) { RegionalTrendCard(feed: feed) }
-                .buttonStyle(.plain)
-        }
-    }
-
-    @ViewBuilder private var syncFooter: some View {
-        if let message = service.message {
-            Text(message).font(.footnote).foregroundStyle(BugChaserPalette.muted)
-        }
-        Button { showingInfo = true } label: {
-            Label("CDPH & CDC surveillance data", systemImage: "chart.bar.doc.horizontal")
-                .font(.footnote.weight(.medium)).foregroundStyle(BugChaserPalette.muted)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-    }
-
-    private func pathogenLink(_ pathogen: Pathogen) -> some View {
-        NavigationLink(value: pathogen) {
-            PathogenCard(series: PathogenSeries(pathogen, records: records),
-                         measlesDay: pathogen == .measles ? measlesDays.last : nil)
-        }
-        .buttonStyle(.plain)
-    }
-
     private var countyHeader: some View {
         let latest = [records.last(where: { !$0.isExample })?.sampleDate, measlesDays.last?.date].compactMap { $0 }.max()
-        return VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    countyTitle.fixedSize(horizontal: true, vertical: false)
-                    RadarArtwork().frame(minWidth: 86, maxWidth: .infinity).frame(height: 72)
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    countyTitle
-                    RadarArtwork().frame(width: 148, height: 78)
+        return VStack(alignment: .leading, spacing: 5) {
+            ReportTitle("Kern County")
+            Text(latest.map { "Latest wastewater sample · \(SampleDay.label($0))" } ?? "Awaiting wastewater samples")
+                .font(.subheadline)
+                .foregroundStyle(BugChaserPalette.muted)
+            Group {
+                if service.isRefreshing {
+                    Text("Refreshing…")
+                } else if service.lastRefreshFailed {
+                    Text("Some reports couldn’t refresh. Showing saved data.")
+                        .foregroundStyle(BugChaserPalette.forecast)
+                        .accessibilityIdentifier("dashboard.refreshFailed")
+                } else {
+                    Text("Saved on this device")
                 }
             }
-            Text(latest.map { "Latest wastewater sample · \(SampleDay.label($0))" } ?? "Awaiting wastewater samples")
-                .font(.subheadline).foregroundStyle(.white.opacity(0.88))
-            Label(service.isRefreshing ? "Refreshing" : "Cached on device",
-                  systemImage: service.isRefreshing ? "arrow.triangle.2.circlepath" : "internaldrive")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(BugChaserPalette.countyBlue)
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(BugChaserPalette.countyGreen, in: Capsule())
-                .padding(.top, 5)
+            .font(.footnote)
+            .foregroundStyle(BugChaserPalette.muted)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .background(BugChaserPalette.countyBlue)
-        .clipShape(RoundedRectangle(cornerRadius: 21))
     }
 
-    private var countyTitle: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: "dot.radiowaves.left.and.right").font(.caption)
-                Eyebrow(text: "Local illness radar")
+    private func useStackedRows(width: CGFloat) -> Bool {
+        typeSize >= .xxLarge || width < (typeSize == .xLarge ? 392 : 375)
+    }
+
+    private func trendsSection(stacked: Bool) -> some View {
+        let pathogens: [Pathogen] = [Pathogen.covid19, .influenzaA, .influenzaB, .rsv] +
+            [Pathogen.norovirus, .rhinovirus].filter { pathogen in
+                records.contains(where: { $0.pathogen == pathogen && !$0.isExample })
             }
-            .foregroundStyle(BugChaserPalette.radar)
-            Text("Kern County")
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(.white)
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionHeading("Wastewater")
+            if preview == .forecast {
+                Text("Each chart shows 90 days of samples and a dashed six-month forecast. Shading marks the 80% range.")
+                    .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+                    .padding(.top, 8)
+            }
+            if stacked {
+                previewMenu
+            } else {
+                TrendColumns {
+                    Text("Activity")
+                } plot: {
+                    previewMenu
+                } trailing: {
+                    Text("14-day change")
+                }
+                .font(.footnote)
+                .foregroundStyle(BugChaserPalette.muted)
+                .padding(.trailing, 16)
+            }
+            Divider()
+            ForEach(pathogens) { pathogen in
+                NavigationLink(value: pathogen) {
+                    PathogenRow(series: PathogenSeries(pathogen, records: records), preview: preview, stacked: stacked)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dashboard.\(pathogen.rawValue)")
+                Divider()
+            }
+        }
+    }
+
+    private var previewMenu: some View {
+        Menu {
+            Picker("Chart preview", selection: $preview) {
+                ForEach(TrendPreview.allCases, id: \.self) { Text($0.rawValue) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(preview.rawValue)
+                Image(systemName: "chevron.down").font(.caption2.bold())
+            }
+            .font(.footnote.weight(.semibold))
+            .frame(minHeight: 44)
+            .foregroundStyle(BugChaserPalette.greenAccent)
+        }
+        .accessibilityIdentifier("dashboard.preview")
+        .accessibilityLabel("Chart preview")
+        .accessibilityValue(preview.rawValue)
+    }
+
+    private var localReports: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeading("Local reports").padding(.bottom, 5)
+            NavigationLink(value: Pathogen.measles) {
+                ReportRow {
+                    if let latest = measlesDays.last {
+                        ReportSummary(title: "Measles", result: latest.resultLabel,
+                                      color: latest.detected ? Pathogen.measles.accent : BugChaserPalette.ink)
+                        Text("Wastewater test · \(SampleDay.label(latest.date))")
+                            .font(.body)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text("Measles").reportName()
+                        Text(records.contains(where: { $0.pathogen == .measles })
+                             ? "View local wastewater samples" : "No local wastewater data")
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("dashboard.measles")
+            Divider()
+            NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverRow() }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dashboard.valleyFever")
+            Divider()
+        }
+    }
+
+    private var regionalReports: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeading("Regional lab trends").padding(.bottom, 5)
+            ForEach(CDCRegionalFeed.allCases) { feed in
+                NavigationLink(value: feed) { RegionalTrendRow(feed: feed) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("dashboard.\(feed.rawValue)")
+                Divider()
+            }
+        }
+    }
+
+    private var syncFooter: some View {
+        VStack(spacing: 8) {
+            if let message = service.message {
+                Text(message).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+            }
+            Button { showingInfo = true } label: {
+                Label("CDPH & CDC data and sync", systemImage: "info.circle")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(BugChaserPalette.greenAccent)
+                    .frame(minHeight: 44)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private enum TrendPreview: String, CaseIterable {
+    case month = "30 days", quarter = "90 days", year = "1 year", forecast = "Forecast"
+
+    var timeframe: Timeframe {
+        switch self {
+        case .month: .month
+        case .year: .year
+        case .quarter, .forecast: .quarter
         }
     }
 }
 
-private struct PathogenCard: View {
-    let series: PathogenSeries
-    let measlesDay: MeaslesDay?
+private struct TrendColumns<Leading: View, Plot: View, Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var leading: () -> Leading
+    @ViewBuilder var plot: () -> Plot
+    @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        let p = series.pathogen
-        VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 9) {
-                    title
-                    Spacer(minLength: 8)
-                    badge
-                    Image(systemName: "chevron.right").font(.caption2.bold()).foregroundStyle(BugChaserPalette.muted)
-                }
-                VStack(alignment: .leading, spacing: 7) { title; badge }
-            }
-            if let measlesDay {
-                Text("CDC · Latest tested day · \(SampleDay.label(measlesDay.date))")
-                    .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
-            } else if series.points.isEmpty {
-                Text("No local wastewater data")
-                    .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
-            } else {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Label(series.summary.trendLabel, systemImage: series.summary.direction?.symbol ?? "minus")
-                            .font(.subheadline.weight(.semibold))
-                        Text(series.isExample ? "No local samples" : "14-day change")
-                            .font(.caption).foregroundStyle(BugChaserPalette.muted)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 3)
-                    if let end = series.points.last?.date, !typeSize.isAccessibilitySize {
-                        let points = TrendAnalyzer.filter(series.points, timeframe: .quarter, ending: end)
-                        let forecast = DiseaseForecaster.forecastWastewater(series.points)
-                        let domainEnd = forecast?.endDate ?? end
-                        let maxVal = max(points.map(\.perMillion).max() ?? 0,
-                                         forecast?.points.map(\.upperPerMillion).max() ?? 0,
-                                         0.01)
-                        Chart {
-                            if let forecast {
-                                ForecastSignalPlot(forecast: forecast, showRegionAndBoundary: false, showConfidenceBand: true)
-                                RuleMark(x: .value("Now", end))
-                                    .foregroundStyle(BugChaserPalette.forecast.opacity(0.45))
-                                    .lineStyle(StrokeStyle(lineWidth: 0.75, dash: [2, 2]))
-                            }
-                            SignalPlot(points: points, color: p.accent)
-                        }
-                            .chartXAxis(.hidden).chartYAxis(.hidden).chartLegend(.hidden)
-                            .chartXScale(domain: Timeframe.quarter.start(ending: end)...domainEnd)
-                            .chartYScale(domain: 0...maxVal)
-                            .frame(maxWidth: 165).frame(height: 35)
-                            .accessibilityHidden(true)
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 15).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(BugChaserPanel())
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var title: some View {
         HStack(spacing: 8) {
-            ReportIcon(symbol: series.pathogen.symbol)
-            Text(series.pathogen.name).font(.headline.weight(.bold)).fixedSize()
+            leading().frame(width: typeSize == .xLarge ? 122 : 110, alignment: .leading)
+            plot().frame(maxWidth: .infinity)
+            trailing().frame(width: typeSize == .xLarge ? 108 : 96, alignment: .trailing)
+        }
+    }
+}
+
+private struct PathogenRow: View {
+    let series: PathogenSeries
+    let preview: TrendPreview
+    let stacked: Bool
+
+    var body: some View {
+        ReportRow {
+            if let last = series.points.last {
+                if stacked {
+                    identity
+                    Text("\(series.summary.trendLabel) over 14 days").foregroundStyle(BugChaserPalette.ink)
+                    plot(ending: last.date).padding(.top, 8)
+                } else {
+                    TrendColumns {
+                        identity
+                    } plot: {
+                        plot(ending: last.date)
+                    } trailing: {
+                        change
+                    }
+                }
+            } else {
+                Text(series.pathogen.name).reportName()
+                Text("No local wastewater data")
+            }
         }
     }
 
-    @ViewBuilder private var badge: some View {
-        if let measlesDay {
-            Text(measlesDay.resultLabel)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(measlesDay.detected ? Pathogen.measles.accent : BugChaserPalette.ink)
-                .padding(.horizontal, 9).padding(.vertical, 5)
-                .background((measlesDay.detected ? Pathogen.measles.accent : BugChaserPalette.muted).opacity(0.12), in: Capsule())
-        } else if !series.points.isEmpty {
-            ActivityBadge(level: series.summary.activity, example: series.isExample)
+    private var identity: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(series.pathogen.name).reportName()
+            ActivityLabel(level: series.summary.activity, example: series.isExample)
+        }
+    }
+
+    private var change: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            if let change = series.summary.percentChange {
+                Text(change / 100, format: .percent.precision(.fractionLength(0)).sign(strategy: .always(includingZero: false)))
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(BugChaserPalette.ink)
+                    .accessibilityLabel("\(series.summary.trendLabel) over 14 days")
+            }
+            Text(series.summary.direction?.title ?? "Awaiting samples")
+                .font(.subheadline)
+                .multilineTextAlignment(.trailing)
+                .accessibilityHidden(series.summary.percentChange != nil)
+        }
+    }
+
+    @ViewBuilder private func plot(ending end: Date) -> some View {
+        let points = TrendAnalyzer.filter(series.points, timeframe: preview.timeframe, ending: end)
+        let color = series.isExample ? BugChaserPalette.muted : series.summary.activity?.color ?? series.pathogen.accent
+        let start = preview.timeframe.start(ending: end)
+        if preview == .forecast {
+            ForecastPreview(points: series.points, observed: points, start: start, color: color)
+        } else {
+            // One path per series keeps long histories cheap during fast scrolling.
+            let normalized = TrendAnalyzer.sparkline(points, start: start, end: end)
+            Canvas { context, size in
+                let width = max(size.width - 6, 0)
+                let locations = normalized.map { point in
+                    CGPoint(x: 3 + point.x * width, y: 4 + point.y * (size.height - 8))
+                }
+                guard let tip = locations.last else { return }
+                var line = Path()
+                line.addLines(locations)
+                context.stroke(line, with: .color(color),
+                               style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
+                context.fill(Path(ellipseIn: CGRect(x: tip.x - 3, y: tip.y - 3, width: 6, height: 6)),
+                             with: .color(color))
+            }
+            .frame(height: 40)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct ForecastPreview: View {
+    let points: [DailyPoint]
+    let observed: [DailyPoint]
+    let start: Date
+    let color: Color
+    @State private var forecast: ConcentrationForecast?
+
+    var body: some View {
+        Group {
+            if let forecast {
+                Chart {
+                    SignalPlot(points: observed, color: color)
+                    ForecastSignalPlot(forecast: forecast)
+                }
+                .chartXAxis(.hidden).chartYAxis(.hidden).chartLegend(.hidden)
+                .chartXScale(domain: start...forecast.endDate)
+                .accessibilityHidden(true)
+            } else {
+                Text("No forecast").font(.footnote)
+            }
+        }
+        .frame(height: 40)
+        .task(id: points) {
+            let result = await Task.detached(priority: .userInitiated) { [points] in
+                DiseaseForecaster.forecastWastewater(points)
+            }.value
+            if !Task.isCancelled { forecast = result }
         }
     }
 }

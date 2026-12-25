@@ -19,11 +19,13 @@
   <img src="Website/assets/measles_detail.png" width="29%" alt="Measles wastewater testing days and estimated detection probability">
 </p>
 
+The screenshots and video tour use synthetic data to illustrate the controls. Check the sample and sync dates in the app for the latest reports.
+
 ## What the dashboard measures
 
-Open a card to inspect the dates, units, and method behind its chart. Wastewater and regional lab charts offer 30 days, 90 days, and one year of history.
+Use the **90 days** menu to change how much wastewater history appears in the dashboard or preview six-month forecasts. The change column always compares two 14-day windows. Tap a row to inspect individual values, dates, units and methods. In wastewater and measles charts, turn the forecast off to see the selected history at full width.
 
-| Cards | What to look for | Public source |
+| Reports | What to look for | Public source |
 | --- | --- | --- |
 | COVID-19, influenza A, influenza B, RSV | Viral copies per million copies of PMMoV, a wastewater marker used to compare samples | [California wastewater surveillance](https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california) |
 | Measles | Days when participating sites tested wastewater and whether they detected measles | [CDC wastewater data for measles](https://data.cdc.gov/d/akvg-8vrb) |
@@ -31,7 +33,7 @@ Open a card to inspect the dates, units, and method behind its chart. Wastewater
 | Norovirus | Three-week moving average of positive lab test percentages in the Western U.S. | [CDC NREVSS enteric viruses](https://data.cdc.gov/d/yewv-3x24) |
 | Rhinovirus / enterovirus | Weekly percentage of tests positive for either virus in HHS Region 9, which includes California | [CDC NREVSS respiratory viruses](https://data.cdc.gov/d/rgnm-fkqb) |
 
-**Regional lab trends** show the share of tests that were positive at participating labs. CDC combines rhinovirus and enterovirus, so the series cannot isolate rhinovirus. Each feed includes 53 weeks of bundled reports and refreshes independently. The app keeps these percentages separate from Kern County activity levels and forecasts. If CDPH publishes usable local wastewater readings for norovirus GII or rhinovirus, they appear under local surveillance.
+**Regional lab trends** show the share of tests that were positive at participating labs. CDC combines rhinovirus and enterovirus, so the series cannot isolate rhinovirus. Each feed includes 53 weeks of bundled reports and refreshes independently. The app keeps these percentages separate from Kern County activity levels and forecasts. If CDPH publishes usable local wastewater readings for norovirus GII or rhinovirus, they appear under **Wastewater**.
 
 **High and falling can both be true.** For wastewater concentrations, activity ranks the latest seven-day average against earlier weeks in Kern County. Direction compares the latest 14 days with the previous 14. A decrease greater than 15% earns a **Falling** label even when the current level is historically high. The app skips days without samples.
 
@@ -53,6 +55,40 @@ xcodebuild -project "Bug Chaser.xcodeproj" -scheme "Bug Chaser" \
 ```
 
 The app uses SwiftUI for the [dashboard](Views/DashboardView.swift), Swift Charts for [sample history](Views/PathogenDetailView.swift), and Metal for the [radar effect](Views/RadarSweep.metal). The [data service](Services/SurveillanceDataService.swift) filters California wastewater records to Kern County and combines samples by site and day.
+
+## Run the checks
+
+### Full review
+
+Run [`Tests/verify.sh`](Tests/verify.sh) from the project root with a single iPhone Simulator booted. With multiple devices, pass the desired Simulator UDID as the first argument. The command runs the prebuild tests, builds for Release testing, runs the UI, accessibility and performance tests, then checks the metrics in the new Xcode result bundle. Tested with Xcode 27 and Python 3.
+
+The review checks the offline dashboard’s controls, contrast and enlarged text, then measures the synthetic dashboard. It also verifies chart names, values and navigation across historical samples and projections.
+
+The iPhone 17 Simulator workload uses 480 wastewater samples, 52 measles test days, 3 yearly Valley fever reports and 106 regional test results. The Simulator limits are 8 seconds to usable content and 9 seconds for the first and each repeated fast swipe pair, including XCTest waits. The check also requires at least two recorded measurements of each metric. Peak physical memory must stay at or below 84 MB and scroll plus deceleration at or below 1.35 seconds. These regression limits depend on the fixture and device. Screen-reader review and physical-device profiling remain separate.
+
+### Individual checks
+
+Every app build depends on the macOS command-line target **BugChaserChecks**. A sandboxed build phase runs all [unit tests](Tests/BugChaserTests.swift) and 100,100 [randomized cases](Tests/Host/FunctionalFuzz.swift) before compiling app sources. Xcode can reuse the current test executable, but always runs both suites. A failure stops the build and reports the failing case and seed.
+
+Run the same checks without building the app using `Tests/prebuild.sh`. Replay a seed with `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Each run covers 25,000 UTC dates, 55,000 chart filters, sparkline positions and selections, 19,000 weighted summaries, 1,000 grouped series, and 100 SwiftData updates including stale and empty snapshots. The unit tests use bundled resources and stubbed responses. The generated cases use synthetic values and in-memory storage.
+
+Use **⌘U** on an iPhone Simulator to run the app-hosted tests and the [UI tests](Tests/BugChaserUITests.swift). The UI test launch argument `-BugChaserUITests` selects synthetic, in-memory reports and an offline URL session. The tests measure repeated fast dashboard scrolling, randomize report order, dashboard previews, chart ranges and drag positions (seed `20261224`), and check recovery after a failed refresh. They audit the dashboard and an influenza detail screen, confirm that preview settings survive back navigation, and verify that relaunch restores the default 90-day view. For an optimized scrolling comparison run the following with the same iPhone Simulator before and after the change.
+
+```sh
+xcodebuild -project "Bug Chaser.xcodeproj" -scheme "Bug Chaser" -configuration Release \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO \
+  ENABLE_TESTABILITY=YES -only-testing:BugChaserUITests/BugChaserUITests/testDashboardScrolling test
+```
+
+### Product page
+
+On a Mac with Google Chrome and a Python 3.12 virtual environment, follow the [browser test setup](Tests/check_web.py) and run `python Tests/check_web.py`. The checks serve `Website/` on loopback and exercise the video, appearance switch, tour, keyboard navigation, reduced motion and enlarged text in phone and desktop layouts. The local limits are 2.5 seconds for startup, 32 MiB of sampled JavaScript heap and 500 ms for a scroll response. The browser measurements exclude native video memory. Use `--seed 20261224` to repeat the default navigation order.
+
+To check the app and product page in one run, set `SIM_UDID` to a booted iPhone Simulator identifier and run this command with the browser test environment activated.
+
+```sh
+Tests/verify.sh "$SIM_UDID" && python Tests/check_web.py
+```
 
 ## License
 

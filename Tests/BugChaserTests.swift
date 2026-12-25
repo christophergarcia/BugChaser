@@ -1,7 +1,9 @@
 import Foundation
 import SwiftData
 import XCTest
+#if !HOST_TESTS
 @testable import BugChaser
+#endif
 
 @MainActor
 final class BugChaserTests: XCTestCase {
@@ -14,6 +16,17 @@ final class BugChaserTests: XCTestCase {
 
     private func twoWindows(old: Double, new: Double) -> [DailyPoint] {
         (0..<28).map { i in DailyPoint(date: SampleDay.offset(i - 27, from: anchor), value: i < 14 ? old : new) }
+    }
+
+    func testSparklineUsesElapsedTimeAndStableZeroBaseline() {
+        let start = SampleDay.offset(-4, from: anchor)
+        let first = DailyPoint(date: start, value: 0)
+        let peak = DailyPoint(date: SampleDay.offset(-1, from: anchor), value: 1)
+        let last = DailyPoint(date: anchor, value: 0.5)
+        XCTAssertEqual(TrendAnalyzer.sparkline([first, peak, last], start: start, end: anchor),
+                       [CGPoint(x: 0, y: 1), CGPoint(x: 0.75, y: 0), CGPoint(x: 1, y: 0.5)])
+        XCTAssertEqual(TrendAnalyzer.sparkline([first], start: start, end: anchor), [CGPoint(x: 0, y: 1)])
+        XCTAssertTrue(TrendAnalyzer.sparkline([last], start: anchor, end: anchor).isEmpty)
     }
 
     func testSeedCovers120CalendarDaysForBundledPathogens() throws {
