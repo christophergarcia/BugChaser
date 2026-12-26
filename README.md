@@ -80,9 +80,9 @@ Use a booted iPhone Simulator and the [browser test environment](Tests/check_web
 Tests/verify.sh --push "$SIM_UDID" && python Tests/check_web.py --push
 ```
 
-The push check runs the unit tests and [102,100 randomized cases](Tests/Host/FunctionalFuzz.swift) once on the host, then builds the app with the usual unit checks. The Simulator runs app-hosted tests and [functional and accessibility tests](Tests/BugChaserUITests.swift) including fast swipes, chart navigation, enlarged text, contrast and offline recovery. The browser exercises the product page and reports timings. Performance limits apply at release.
+The push check runs the unit tests and [10,225 randomized cases](Tests/Host/FunctionalFuzz.swift) once on the host, then builds the app with the usual unit checks. The Simulator runs app-hosted tests and core [functional and accessibility tests](Tests/BugChaserUITests.swift) covering offline first-launch sync, report filtering, detail chart navigation, enlarged text and contrast. The browser exercises the product page in mobile light and desktop dark layouts and reports timings. Performance limits apply at release.
 
-To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Supplying a seed compiles the additional fuzz harness. Each pass covers 25,000 UTC dates, 55,000 chart filters, sparkline positions and selections, 19,000 weighted summaries, 1,000 grouped series, 1,000 report and detection breakdowns by site and date, 1,000 first-launch and retry sequences, and 100 SwiftData updates including stale and empty snapshots.
+To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Supplying a seed compiles the additional fuzz harness. Each pass covers 2,500 UTC dates, 5,500 chart filters, sparkline positions and selections, 1,900 weighted summaries, 100 grouped series, 100 report and detection breakdowns by site and date, 100 first-launch and retry sequences, and 25 SwiftData updates including stale and empty snapshots.
 
 ### Before release
 
@@ -90,21 +90,15 @@ To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply anot
 Tests/verify.sh "$SIM_UDID" && python Tests/check_web.py
 ```
 
-The release check includes the push suite, both Simulator performance tests, validation of the new Xcode result bundle and local browser performance limits. Tested with Xcode 27 and Python 3.
+The release check includes the push suite, the Simulator performance budget test, validation of the new Xcode result bundle and local browser performance limits. Tested with Xcode 27 and Python 3.
 
-The iPhone 17 Simulator workload uses 480 wastewater samples, 52 measles test days, 3 yearly Valley fever reports and 106 regional test results. The Simulator limits are 8 seconds to usable content, 2.5 seconds to select a disease in the legend and 9 seconds for the first and each repeated fast swipe pair, including XCTest waits. Both the standard fast swipe and a 3,200-point-per-second swipe run in both directions. The latter checks that the footer and then the county heading are reachable in one gesture each. This keeps the end-to-end measurement comparable when a longer dashboard allows a standard swipe to coast to a stop before reaching the edge. The check requires at least two measurements. Peak physical memory must stay at or below 84 MB and end-to-end scrolling plus deceleration at or below 1.35 seconds per swipe. These regression limits depend on the fixture and device. Screen-reader review and physical-device profiling remain separate.
+The iPhone 17 Simulator workload uses 480 wastewater samples, 52 measles test days, 3 yearly Valley fever reports and 106 regional test results. The Simulator limits are 8 seconds to usable content, 2.5 seconds to select a disease in the legend and 9 seconds for the first and each repeated fast swipe pair, including XCTest waits. The 3,200-point-per-second swipe runs in both directions and checks that the footer and then the county heading are reachable in one gesture each. The check requires at least two measurements. Peak physical memory must stay at or below 84 MB and end-to-end scrolling plus deceleration at or below 1.35 seconds per swipe. These regression limits depend on the fixture and device. Screen-reader review and physical-device profiling remain separate.
 
-Use **⌘U** on an iPhone Simulator to run the app-hosted tests and the [UI tests](Tests/BugChaserUITests.swift). The UI test launch argument `-BugChaserUITests` selects previously synced, synthetic in-memory reports and an offline URL session. Adding `-BugChaserFirstLaunch` starts without sync dates so the startup and performance tests exercise automatic refresh while offline. The tests measure repeated fast dashboard scrolling, randomize report order, dashboard previews, chart ranges and drag positions (seed `20261224`), and check recovery after a failed refresh. They check pie selection, filter totals and wastewater detections, audit the dashboard and an influenza detail screen, confirm that preview settings survive back navigation, and verify that relaunch restores the default 90-day view. For an optimized scrolling comparison run the following with the same iPhone Simulator before and after the change.
-
-```sh
-xcodebuild -project "Bug Chaser.xcodeproj" -scheme "Bug Chaser" -configuration Release \
-  -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO \
-  ENABLE_TESTABILITY=YES -only-testing:BugChaserUITests/BugChaserUITests/testDashboardScrolling test
-```
+Use **⌘U** on an iPhone Simulator to run the app-hosted tests and the [UI tests](Tests/BugChaserUITests.swift). The UI test launch argument `-BugChaserUITests` selects previously synced, synthetic in-memory reports and an offline URL session. Adding `-BugChaserFirstLaunch` starts without sync dates so startup and performance tests exercise automatic refresh while offline. The tests verify offline first-launch fallback, report selection, detail chart timeframes and scrubbing, wastewater source and detection filters, accessibility audits at standard and large text sizes, and release performance budgets.
 
 ### Product page
 
-On a Mac with Google Chrome and a Python 3.12 virtual environment, follow the [browser test setup](Tests/check_web.py) and run `python Tests/check_web.py`. The checks serve `Website/` on loopback and exercise the video, appearance switch, tour, keyboard navigation, reduced motion and enlarged text in phone and desktop layouts. The local limits are 2.5 seconds for startup, 32 MiB of sampled JavaScript heap and 500 ms for a scroll response. The browser measurements exclude native video memory. Use `--seed 20261224` to repeat the default navigation order.
+On a Mac with Google Chrome and a Python 3.12 virtual environment, follow the [browser test setup](Tests/check_web.py) and run `python Tests/check_web.py`. The checks serve `Website/` on loopback and exercise the video, appearance switch, tour, keyboard navigation, reduced motion and enlarged text in phone (light) and desktop (dark) layouts. The local limits are 2.5 seconds for startup, 32 MiB of sampled JavaScript heap and 500 ms for a scroll response. The browser measurements exclude native video memory. Use `--seed 20261224` to repeat the default navigation order.
 
 ## License
 

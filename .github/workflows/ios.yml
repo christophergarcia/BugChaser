@@ -6,7 +6,7 @@ permissions:
 jobs:
   verify:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:

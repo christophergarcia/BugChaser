@@ -16,7 +16,7 @@ compile_checks() {
     frameworks="$platform/Developer/Library/Frameworks"
     runtime="$platform/Developer/usr/lib"
 
-    xcrun --sdk macosx swiftc -swift-version 5 -warnings-as-errors -D HOST_TESTS \
+    xcrun --sdk macosx swiftc -swift-version 5 -warnings-as-errors -Onone -whole-module-optimization -D HOST_TESTS \
         -sdk "$SDKROOT" -target "$(uname -m)-apple-macosx14.0" \
         -module-cache-path "$work/modules" -F "$frameworks" -I "$runtime" -L "$runtime" \
         -Xlinker -rpath -Xlinker "$frameworks" -Xlinker -rpath -Xlinker "$runtime" \

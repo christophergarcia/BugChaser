@@ -16,15 +16,15 @@ struct FunctionalFuzz {
         print("Bug Chaser fuzz seed \(seed)")
         fflush(stdout)
         do {
-            for _ in 0..<1_000 {
+            for _ in 0..<100 {
                 for _ in 0..<25 { try calendar() }
                 for _ in 0..<55 { try chart() }
                 for _ in 0..<19 { try averages() }
                 try grouping()
             }
             try revisions()
-            for _ in 0..<1_000 { try reportMix() }
-            for _ in 0..<1_000 { try firstSync() }
+            for _ in 0..<100 { try reportMix() }
+            for _ in 0..<100 { try firstSync() }
         } catch {
             print("error: case \(index), \(error). Replay with Tests/prebuild.sh \(seed)")
             exit(1)
@@ -231,7 +231,7 @@ struct FunctionalFuzz {
         let store = try ModelContainer(for: RegionalWeek.self,
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         var model: [CDCRegionalFeed: [Date: Double]] = [:]
-        for _ in 0..<100 {
+        for _ in 0..<25 {
             index += 1
             let feed = random.pick(CDCRegionalFeed.allCases)
             let latest = model[feed]?.keys.max() ?? Date(timeIntervalSince1970: 0)

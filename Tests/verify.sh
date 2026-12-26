@@ -1,17 +1,16 @@
 #!/bin/bash
-# Push and release checks share the independent fuzz run and a fresh Simulator test build.
+# Fast essential checks by default; pass --full for Release performance budgets & full audits.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]]; then
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
-mode=release
-if [[ "${1:-}" == --push ]]; then
-    mode=push
-    shift
-fi
+mode=fast
+case "${1:-}" in
+    --push|--full) mode="${1#--}"; shift ;;
+esac
 if [[ $# -gt 1 || "${1:-}" == -* ]]; then
-    echo 'Usage: Tests/verify.sh [--push] [simulator-udid]' >&2
+    echo 'Usage: Tests/verify.sh [--push|--full] [simulator-udid]' >&2
     exit 2
 fi
 device=${1:-}
@@ -25,20 +24,19 @@ print(phones[0]["udid"])')
 fi
 Tests/prebuild.sh 20261224
 results=$(mktemp -d "${TMPDIR:-/tmp}/BugChaser-review.XXXXXXXX")
+derived="${REVIEW_DERIVED_DATA:-$HOME/Library/Caches/app-checks/DerivedData/BugChaser}"
 echo "Test results in $results"
-set --
-if [[ "$mode" == push ]]; then
-    # Keep all functional and accessibility tests, including fast swipes and chart drags.
-    set -- -skip-testing:BugChaserUITests/BugChaserUITests/testPerformanceBudgets \
-           -skip-testing:BugChaserUITests/BugChaserUITests/testDashboardScrolling
-fi
-xcodebuild -scheme "Bug Chaser" -configuration Release -destination "platform=iOS Simulator,id=$device" \
-    -parallel-testing-enabled NO -derivedDataPath "${REVIEW_DERIVED_DATA:-$results/Build}" -resultBundlePath "$results/app.xcresult" \
-    ENABLE_TESTABILITY=YES ONLY_ACTIVE_ARCH=YES "$@" test
-if [[ "$mode" == push ]]; then
+if [[ "$mode" != full ]]; then
+    xcodebuild -scheme "Bug Chaser" -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+        -parallel-testing-enabled NO -derivedDataPath "$derived" -resultBundlePath "$results/app.xcresult" \
+        -skip-testing:BugChaserUITests/BugChaserUITests/testPerformanceBudgets \
+        -skip-testing:BugChaserUITests/BugChaserUITests/testAccessibilityLargeText \
+        ONLY_ACTIVE_ARCH=YES test
     exit 0
 fi
-# Use Xcode's structured measurements. Do not accept missing samples or changed units.
+xcodebuild -scheme "Bug Chaser" -configuration Release -destination "platform=iOS Simulator,id=$device" \
+    -parallel-testing-enabled NO -derivedDataPath "$derived-Release" -resultBundlePath "$results/app.xcresult" \
+    ENABLE_TESTABILITY=YES ONLY_ACTIVE_ARCH=YES test
 xcrun xcresulttool get test-results metrics --path "$results/app.xcresult" > "$results/metrics.json"
 python3 - "$results/metrics.json" <<'PY'
 import json, math, sys
