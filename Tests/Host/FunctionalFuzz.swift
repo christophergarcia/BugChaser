@@ -23,6 +23,8 @@ struct FunctionalFuzz {
                 try grouping()
             }
             try revisions()
+            for _ in 0..<1_000 { try reportMix() }
+            for _ in 0..<1_000 { try firstSync() }
         } catch {
             print("error: case \(index), \(error). Replay with Tests/prebuild.sh \(seed)")
             exit(1)
@@ -36,6 +38,28 @@ struct FunctionalFuzz {
 
     private func check(_ passed: Bool, _ detail: @autoclosure () -> String) throws {
         if !passed { throw Failure(description: detail()) }
+    }
+
+    // Simulate four launches, each with a different subset of reachable feeds.
+    private mutating func firstSync() throws {
+        index += 1
+        let feeds = CDCRegionalFeed.allCases
+        var pending = Set(0..<(3 + feeds.count))
+        var dates = [Int: Date]()
+        for launch in 0...3 {
+            let regional = Dictionary(uniqueKeysWithValues: feeds.enumerated().compactMap { i, feed in
+                dates[i + 3].map { (feed, $0) }
+            })
+            let plan = SurveillanceDataService.RefreshPlan(wastewater: dates[0], measles: dates[1],
+                                                          valleyFever: dates[2], regional: regional)
+            let flags = [plan.wastewater, plan.measles, plan.valleyFever] + feeds.map(plan.regional.contains)
+            try check(Set(flags.indices.filter { flags[$0] }) == pending && plan.isEmpty == pending.isEmpty,
+                      "first sync launch=\(launch), dates=\(dates), requested=\(flags)")
+            for feed in pending.sorted() where random.int(0...1) == 1 {
+                dates[feed] = Date(timeIntervalSince1970: Double(random.int(0...2_000_000_000)))
+                pending.remove(feed)
+            }
+        }
     }
 
     // Exercise UTC day boundaries independently of the user's time zone and calendar.
@@ -143,6 +167,64 @@ struct FunctionalFuzz {
         }
         try check(actual.points == expected && actual.isExample == (!groups.isEmpty && !hasObserved),
                   "grouping series=\(series) groups=\(groups) points=\(actual.points)")
+    }
+
+    // Keep the last real day fixed so the oracle can use integer ages, including
+    // the leap day on the way back from March 1, 2024.
+    private mutating func reportMix() throws {
+        index += 1
+        let anchor = SampleDay.parse("2024-03-01")!
+        let period = random.pick(ReportMix.Period.allCases)
+        let length: Int
+        switch period {
+        case .month: length = 30
+        case .quarter: length = 90
+        case .year: length = 366
+        case .all: length = .max
+        }
+        let scope: ReportMix.Scope = random.pick([.wastewater, .site("East")])
+        let series: [Pathogen] = [.covid19, .influenzaA, .influenzaB, .rsv]
+        var reports = Set<Int>(), detections = Set<Int>()
+        var rows: [SurveillanceRecord] = []
+        for i in 0..<random.int(1...24) {
+            let age = i == 0 ? 0 : random.pick([0, 1, 29, 30, 89, 90, 365, 366, random.int(0...420)])
+            let kind = random.int(0...3)
+            let site = i == 0 ? "East" : random.pick(["East", "West"])
+            let example = i > 0 && random.int(0...3) == 0
+            let detected = random.int(0...1) == 1
+            rows.append(SurveillanceRecord(Sample(pathogen: series[kind],
+                                                  sampleDate: anchor.addingTimeInterval(Double(-age * 86_400)),
+                                                  normalizedConcentration: detected ? 1 : 0,
+                                                  sewershed: site, isExample: example)))
+            guard !example, age < length, scope == .wastewater || site == "East" else { continue }
+            let key = age * series.count + kind
+            reports.insert(key)
+            if detected { detections.insert(key) }
+        }
+        rows.shuffle(using: &random)
+        let input = ReportMix.Input(records: rows)
+        let position = random.int(0...(reports.count - 1))
+        let fraction = Double(random.int(0...99)) / 100
+        for detectedOnly in [false, true] {
+            let mix = ReportMix(input: input, scope: scope, period: period, detectionsOnly: detectedOnly)
+            let sectors = (detectedOnly ? detections : reports).map { $0 % series.count }.sorted()
+            let detail = "scope=\(scope) period=\(period) detectedOnly=\(detectedOnly) reports=\(reports) detections=\(detections)"
+            try check(mix.total == sectors.count && mix.end == anchor &&
+                      mix.slices.reduce(0) { $0 + $1.reportDays } == reports.count, "mix totals \(detail) got=\(mix)")
+            if sectors.isEmpty {
+                try check(mix.slice(at: 0) == nil && mix.slices.allSatisfy { $0.share == 0 }, "empty mix \(detail)")
+                continue
+            }
+            let offset = position % sectors.count
+            let selected = mix.slice(at: Double(offset) + fraction)
+            let expected = sectors[offset]
+            let reported = reports.filter { $0 % series.count == expected }.count
+            let positive = detections.filter { $0 % series.count == expected }.count
+            let count = detectedOnly ? positive : reported
+            try check(selected?.series.rawValue == series[expected].rawValue && selected?.reportDays == reported &&
+                      selected?.count == count && selected?.share == Double(count) / Double(sectors.count) &&
+                      selected?.detections == positive, "mix \(detail) offset=\(offset) fraction=\(fraction) got=\(mix)")
+        }
     }
 
     private mutating func revisions() throws {

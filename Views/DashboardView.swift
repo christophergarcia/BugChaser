@@ -15,45 +15,42 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                if widthClass == .regular && !typeSize.isAccessibilitySize {
-                    let columnWidth = min(460, geometry.size.width * 0.48)
-                    let overview = ScrollView {
-                        VStack(alignment: .leading, spacing: 26) {
-                            countyHeader
-                            localReports
-                            regionalReports
-                            syncFooter
+                let regular = widthClass == .regular
+                let split = regular && !typeSize.isAccessibilitySize
+                let columnWidth = min(460, geometry.size.width * 0.48)
+                // Keep the card and its selection alive when enlarged text stacks the columns.
+                let overview = ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 26) {
+                        sampleStatus
+                        ReportMixCard()
+                        if !split {
+                            trendsSection(stacked: useStackedRows(width: geometry.size.width))
                         }
+                        localReports
+                        regionalReports
+                        syncFooter
+                    }
+                    .padding(.horizontal, regular ? 22 : 21)
+                    .padding(.top, regular ? 22 : 8).padding(.bottom, 24)
+                    .frame(maxWidth: split ? .infinity : 650)
+                    .frame(maxWidth: .infinity)
+                }
+                let trends = ScrollView {
+                    trendsSection(stacked: useStackedRows(width: geometry.size.width - columnWidth))
                         .padding(22)
-                    }
-                    let trends = ScrollView {
-                        trendsSection(stacked: useStackedRows(width: geometry.size.width - columnWidth))
-                            .padding(22)
-                    }
-                    if #available(iOS 27.1, *), !geometry.reservedRegions(kind: .division).isEmpty {
-                        ArrangementView { overview } secondary: { trends }
-                            .arrangementViewStyle(.split)
-                    } else {
-                        HStack(alignment: .top, spacing: 0) {
-                            overview.frame(width: columnWidth)
+                }
+                if #available(iOS 27.1, *), split, !geometry.reservedRegions(kind: .division).isEmpty {
+                    ArrangementView { overview } secondary: { trends }
+                        .arrangementViewStyle(.split)
+                } else {
+                    HStack(alignment: .top, spacing: 0) {
+                        overview.frame(width: split ? columnWidth : nil)
+                        if split {
                             Divider()
                             trends
                         }
-                        .frame(maxWidth: 1100).frame(maxWidth: .infinity)
                     }
-                } else {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 26) {
-                            countyHeader
-                            trendsSection(stacked: useStackedRows(width: geometry.size.width))
-                            localReports
-                            regionalReports
-                            syncFooter
-                        }
-                        .padding(.horizontal, 21).padding(.top, 8).padding(.bottom, 24)
-                        .frame(maxWidth: 650)
-                        .frame(maxWidth: .infinity)
-                    }
+                    .frame(maxWidth: 1100).frame(maxWidth: .infinity)
                 }
             }
             .background(BugChaserPalette.canvas)
@@ -62,10 +59,7 @@ struct DashboardView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Label("Bug Chaser", systemImage: "scope")
-                        .labelStyle(.titleAndIcon)
-                        .font(.headline)
-                        .foregroundStyle(BugChaserPalette.greenAccent)
+                    dashboardTitle
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingInfo = true } label: { Image(systemName: "info.circle") }
@@ -81,13 +75,36 @@ struct DashboardView: View {
         .tint(BugChaserPalette.greenAccent)
     }
 
-    private var countyHeader: some View {
+    private var dashboardTitle: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "scope")
+                .font(.system(size: 21, weight: .medium))
+                .accessibilityHidden(true)
+            Text("Bug Chaser")
+                .font(.headline)
+                .accessibilityIdentifier("dashboard.appName")
+            Rectangle()
+                .fill(BugChaserPalette.border)
+                .frame(width: 1, height: 18)
+                .accessibilityHidden(true)
+            Text("Kern County")
+                .font(.system(.headline, design: .serif, weight: .bold))
+                .foregroundStyle(BugChaserPalette.ink)
+                .accessibilityIdentifier("dashboard.county")
+        }
+        .foregroundStyle(BugChaserPalette.greenAccent)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var sampleStatus: some View {
         let latest = [records.last(where: { !$0.isExample })?.sampleDate, measlesDays.last?.date].compactMap { $0 }.max()
         return VStack(alignment: .leading, spacing: 5) {
-            ReportTitle("Kern County")
             Text(latest.map { "Latest wastewater sample · \(SampleDay.label($0))" } ?? "Awaiting wastewater samples")
                 .font(.subheadline)
                 .foregroundStyle(BugChaserPalette.muted)
+                .accessibilityIdentifier("dashboard.sampleDate")
             Group {
                 if service.isRefreshing {
                     Text("Refreshing…")
@@ -288,13 +305,16 @@ private struct PathogenRow: View {
                 Text(change / 100, format: .percent.precision(.fractionLength(0)).sign(strategy: .always(includingZero: false)))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(BugChaserPalette.ink)
-                    .accessibilityLabel("\(series.summary.trendLabel) over 14 days")
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(series.summary.direction?.title ?? "Awaiting samples")
                 .font(.subheadline)
                 .multilineTextAlignment(.trailing)
-                .accessibilityHidden(series.summary.percentChange != nil)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(series.summary.percentChange == nil
+                            ? series.summary.trendLabel : "\(series.summary.trendLabel) over 14 days")
     }
 
     @ViewBuilder private func plot(ending end: Date) -> some View {

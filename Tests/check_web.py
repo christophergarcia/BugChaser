@@ -17,6 +17,7 @@ Chrome emulation and axe do not replace hardware and screen reader checks.
 
 import argparse
 import random
+import re
 import sys
 from contextlib import contextmanager
 from functools import partial
@@ -71,6 +72,40 @@ def audit(page):
         raise AssertionError(report.generate_report())
 
 
+def check_copy(page):
+    # The page and link previews should make sense without playing the demo.
+    county = re.compile("Kern County", re.IGNORECASE)
+    expect(page.get_by_role("heading", level=1, name=county)).to_be_visible()
+    expect(page).to_have_title(county)
+    expect(page.locator('meta[property="og:title"]')).to_have_attribute("content", page.title())
+    description = page.locator('meta[name="description"]')
+    expect(description).to_have_attribute("content", re.compile("wastewater", re.IGNORECASE))
+    expect(page.locator('meta[property="og:description"]')).to_have_attribute(
+        "content", description.get_attribute("content"))
+    expect(page.get_by_role("link", name="How it works", exact=True)).to_have_attribute("href", "#tour")
+    for section in (".hero", "#tour"):
+        note = page.locator(f"{section} .demo-note")
+        expect(note).to_be_visible()
+        expect(note).to_contain_text("example data")
+    expect(description).to_have_attribute("content", re.compile("reports by disease", re.IGNORECASE))
+    overview = page.locator("#overview-tab")
+    expect(overview).to_have_accessible_name(re.compile("Reports by disease"))
+    expect(overview).to_have_attribute("data-alt", re.compile("all sources over 90 days"))
+    expect(overview.locator(".tour-detail")).to_contain_text("report count, share and latest date")
+    expect(page.locator("#sync-tab .tour-detail")).to_contain_text("first launch")
+    expect(page.locator("#signals").get_by_role("heading")).to_contain_text(
+        ["Kern County", "Regional lab results"])
+    guide = page.locator("#methodology")
+    for label in ("more days with reports", "Negative tests count", "Source", "Period",
+                  "Detection days only", "14 days", "80%", "Example"):
+        expect(guide).to_contain_text(label)
+    expect(page.locator("#privacy")).to_contain_text("offline")
+    sources = page.locator("#sources")
+    expect(sources.get_by_role("link")).to_have_count(4)
+    expect(sources).to_contain_text("CC BY")
+    expect(page.get_by_role("contentinfo")).to_contain_text("personal risk")
+
+
 def check_layout(page, scale):
     # Test root text enlargement separately from phone viewport emulation.
     page.evaluate("scale => document.documentElement.style.fontSize = scale", scale)
@@ -81,6 +116,8 @@ def check_layout(page, scale):
         for (const e of document.querySelectorAll('h1,h2,h3,p,button,a,li,small,strong')) {
             const r = e.getBoundingClientRect();
             if (!r.width || !r.height) continue;
+            if (e.matches('a,button') && (r.width < 44 || r.height < 44))
+                issues.push('Small target ' + e.outerHTML.slice(0,60));
             if (r.left < -1 || r.right > width + 1 ||
                 (e.clientWidth && e.scrollWidth > e.clientWidth + 2) ||
                 (getComputedStyle(e).overflowY !== "visible" &&
@@ -91,7 +128,7 @@ def check_layout(page, scale):
         return issues;
     }""", page.viewport_size["width"])
     if issues:
-        raise AssertionError(f"Overflow at {scale} text: {issues}")
+        raise AssertionError(f"Layout at {scale} text: {issues}")
 
 
 def scroll_latency(page):
@@ -173,6 +210,8 @@ def selected(page, tab, theme):
     filename = tab.get_attribute("data-" + theme) or tab.get_attribute("data-src")
     expect(shot).to_have_attribute("src", filename)
     expect(shot).to_have_attribute("alt", tab.get_attribute("data-alt"))
+    if page.locator(".tour-caption").is_visible():
+        expect(page.locator(".tour-caption")).to_have_text(tab.locator(".tour-detail").text_content())
     shot.evaluate("img => img.decode()")
 
 
@@ -205,6 +244,7 @@ def exercise(page, rng, theme, phone):
         expect(button).to_have_attribute("aria-pressed", "true")
         movie = page.locator(".demo-layer.active video")
         playing(page, movie, f"demo-{mode}.mp4")
+        expect(movie).to_have_attribute("aria-label", re.compile("flu A in Reports by disease"))
         expect(toggle).to_have_accessible_name("Pause demo")
         toggle.press("Space")
         expect(toggle).to_have_accessible_name("Play demo")
@@ -246,6 +286,7 @@ def stills(page, theme):
     still.scroll_into_view_if_needed()
     still.evaluate("img => img.decode()")
     assert still.evaluate("img => img.naturalWidth > 0 && img.alt.length > 10")
+    expect(still).to_have_accessible_name(re.compile("90 days of example reports by disease"))
     assert still.get_attribute("src").endswith(f"_{theme}.png")
     expect(page.locator("#demo-toggle")).to_have_accessible_name("Play demo")
     assert page.locator("video").evaluate_all("movies => movies.every(video => video.paused)")
@@ -270,6 +311,7 @@ def run(browser, url, options, width, height, theme):
     heap = [cdp.send("Runtime.getHeapUsage")["usedSize"]]
     scrolls = scroll_latency(page)
     check_layout(page, "100%")
+    check_copy(page)
     page.keyboard.press("Tab")
     expect(page.locator("a:focus, button:focus")).to_have_count(1)
     anchors(page, rng)
@@ -288,6 +330,9 @@ def run(browser, url, options, width, height, theme):
     stills(page, theme)
     check_layout(page, "200%")
     audit(page)
+    # Check long tour labels on narrow phones and the capped header on wide displays.
+    page.set_viewport_size({"width": 320, "height": 568} if phone else {"width": 1920, "height": 1080})
+    check_layout(page, "200%")
     if errors:
         raise AssertionError(errors)
     page.close()

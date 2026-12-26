@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 import XCTest
 #if !HOST_TESTS
@@ -16,6 +17,140 @@ final class BugChaserTests: XCTestCase {
 
     private func twoWindows(old: Double, new: Double) -> [DailyPoint] {
         (0..<28).map { i in DailyPoint(date: SampleDay.offset(i - 27, from: anchor), value: i < 14 ? old : new) }
+    }
+
+    func testReportMixUsesOneRealReportPerSeriesAndDay() {
+        let earlier = SampleDay.offset(-1, from: anchor)
+        let later = SampleDay.offset(1, from: anchor)
+        let input = ReportMix.Input(
+            records: [
+                mixRecord(.covid19, 0, site: "East", value: 0),
+                mixRecord(.covid19, 0, site: "West"),
+                mixRecord(.influenzaA, -1, site: "East"),
+                mixRecord(.influenzaB, 12, site: "Illustration", example: true),
+                mixRecord(.rsv, -1, site: "West"),
+                mixRecord(.measles, -1, site: "West", value: 0)
+            ],
+            measlesDays: [MeaslesDay(date: earlier, detected: true), MeaslesDay(date: anchor, detected: false)],
+            valleyReports: [ValleyFeverReport(.init(cutoff: earlier, cases: 14_000)),
+                            ValleyFeverReport(.init(cutoff: later, cases: nil))],
+            regionalWeeks: [RegionalWeek(feed: .norovirus, date: later, percent: 100),
+                            RegionalWeek(feed: .rhinovirusEnterovirus, date: anchor, percent: 0)])
+        let all = ReportMix(input: input)
+        XCTAssertEqual(all.end, later)
+        XCTAssertEqual(all.sites, ["East", "West"])
+        XCTAssertEqual(all.slices.map(\.series), [.covid19, .influenzaA, .influenzaB, .rsv, .measles,
+                                                 .valleyFever, .norovirus, .rhinovirusEnterovirus])
+        XCTAssertEqual(all.slices.map(\.count), [1, 1, 0, 1, 2, 1, 1, 1])
+        XCTAssertEqual(all.total, 8)
+        XCTAssertEqual(all.slices.filter(\.exampleOnly).map(\.series), [.influenzaB])
+        XCTAssertTrue(all.slices.allSatisfy { $0.detections == nil })
+        XCTAssertEqual(all.slice(at: 2)?.series, .rsv)
+        XCTAssertEqual(all.slice(at: 3)?.share, 0.25)
+        XCTAssertEqual(all.slice(at: 4.999)?.latest, anchor)
+        XCTAssertNil(all.slice(at: 8))
+        XCTAssertNil(all.slice(at: -1))
+        XCTAssertNil(all.slice(at: .nan))
+
+        let county = ReportMix(input: input, scope: .kern)
+        XCTAssertEqual(county.end, anchor)
+        XCTAssertEqual(county.total, 6)
+        let local = ReportMix(input: input, scope: .wastewater)
+        XCTAssertEqual(local.slices.map(\.detections), [1, 1, nil, 1, 1])
+        let east = ReportMix(input: input, scope: .site("East"))
+        XCTAssertEqual(east.slices.map(\.series), [.covid19, .influenzaA])
+        XCTAssertEqual(east.slices.map(\.detections), [0, 1])
+        let regional = ReportMix(input: input, scope: .regional)
+        XCTAssertEqual(regional.slices.map(\.series), [.norovirus, .rhinovirusEnterovirus])
+        XCTAssertEqual(regional.total, 2)
+    }
+
+    func testReportMixFiltersUnsupportedRowsAndKeepsLocalAndRegionalVirusesSeparate() {
+        let other = mixRecord(.covid19, 1, site: "Elsewhere")
+        other.county = "Other"
+        let invalid = ReportMix.Input(
+            records: [other, mixRecord(.rsv, 1, value: .infinity), mixRecord(.influenzaA, 1, value: -1),
+                      mixRecord(.covid19, 1, site: " "), mixRecord(.influenzaB, 1, example: true)],
+            valleyReports: [ValleyFeverReport(.init(cutoff: anchor, cases: -1))],
+            regionalWeeks: [RegionalWeek(feed: .norovirus, date: anchor, percent: 101)])
+        let empty = ReportMix(input: invalid)
+        XCTAssertTrue(empty.sites.isEmpty)
+        XCTAssertNil(empty.start)
+        XCTAssertNil(empty.end)
+        XCTAssertNil(empty.slice(at: 0))
+        XCTAssertEqual(empty.total, 0)
+        XCTAssertTrue(empty.slices.allSatisfy { $0.count == 0 && $0.share == 0 && $0.latest == nil })
+
+        let input = ReportMix.Input(
+            records: [mixRecord(.norovirus, 0), mixRecord(.rhinovirus, 0), mixRecord(.influenzaB, 0),
+                      mixRecord(.influenzaB, 1, example: true)],
+            regionalWeeks: CDCRegionalFeed.allCases.map { RegionalWeek(feed: $0, date: anchor, percent: 3) })
+        let all = ReportMix(input: input)
+        XCTAssertEqual(all.slices.filter { $0.count > 0 }.map(\.series),
+                       [.influenzaB, .norovirus, .rhinovirusEnterovirus, .norovirusGII, .rhinovirus])
+        XCTAssertFalse(all.slices.contains(where: \.exampleOnly))
+        XCTAssertEqual(all.total, 5)
+    }
+
+    func testDetectionMixKeepsDatesAndTestedDaysAcrossSitesAndModes() {
+        let input = ReportMix.Input(
+            records: [
+                mixRecord(.covid19, -1, site: "West"),
+                mixRecord(.covid19, -1, site: "East", value: 0),
+                mixRecord(.covid19, 0, site: "East", value: 0),
+                mixRecord(.rsv, 0, site: "East", value: 0),
+                mixRecord(.rsv, -30, site: "East")
+            ],
+            measlesDays: [MeaslesDay(date: anchor, detected: false),
+                          MeaslesDay(date: SampleDay.offset(-2, from: anchor), detected: true)])
+        let all = ReportMix(input: input, scope: .wastewater, period: .month)
+        let detected = ReportMix(input: input, scope: .wastewater, period: .month, detectionsOnly: true)
+        XCTAssertTrue(detected.detectionsOnly)
+        XCTAssertEqual(detected.start, all.start)
+        XCTAssertEqual(detected.end, anchor)
+        XCTAssertEqual(detected.slices.map(\.latest), all.slices.map(\.latest))
+        XCTAssertEqual(detected.slices.map(\.reportDays), all.slices.map(\.count))
+        XCTAssertEqual(detected.slices.map(\.count), [1, 0, 0, 0, 1])
+        XCTAssertEqual(detected.total, 2)
+        XCTAssertEqual(detected.slice(at: 0)?.share, 0.5)
+        XCTAssertEqual(detected.slice(at: 0)?.latest, anchor)
+        XCTAssertEqual(detected.slice(at: 1)?.series, .measles)
+
+        let east = ReportMix(input: input, scope: .site("East"), period: .month, detectionsOnly: true)
+        XCTAssertTrue(east.detectionsOnly)
+        XCTAssertNil(east.slice(at: 0))
+        XCTAssertEqual(east.total, 0)
+        XCTAssertEqual(east.slices.map(\.reportDays), [2, 1])
+        XCTAssertTrue(east.slices.allSatisfy { $0.detections == 0 && $0.share == 0 && $0.latest == anchor })
+        XCTAssertEqual(ReportMix(input: input, scope: .site("East"), period: .month).total, 3)
+        XCTAssertEqual(ReportMix(input: input, scope: .site("West"), detectionsOnly: true).total, 1)
+        for scope in [ReportMix.Scope.all, .regional, .kern] {
+            XCTAssertEqual(ReportMix(input: input, scope: scope, detectionsOnly: true),
+                           ReportMix(input: input, scope: scope))
+        }
+    }
+
+    func testReportMixUsesInclusiveUTCDaysAndScopeSpecificHistory() {
+        let times = [0, -29, -30, -89, -90, -365, -366]
+        let records = times.map { mixRecord(.covid19, $0) }
+        let duplicate = mixRecord(.covid19, 0, site: "West")
+        duplicate.sampleDate = anchor.addingTimeInterval(86_399)
+        let input = ReportMix.Input(records: records + [duplicate, mixRecord(.rsv, -400, site: "North")])
+        XCTAssertEqual(ReportMix(input: input, period: .month).total, 2)
+        XCTAssertEqual(ReportMix(input: input, period: .quarter).total, 4)
+        XCTAssertEqual(ReportMix(input: input, period: .year).total, 6)
+        XCTAssertEqual(ReportMix(input: input, period: .all).total, 8)
+        XCTAssertEqual(ReportMix(input: input, period: .all).start, SampleDay.offset(-400, from: anchor))
+        let north = ReportMix(input: input, scope: .site("North"))
+        XCTAssertEqual(north.end, SampleDay.offset(-400, from: anchor))
+        XCTAssertEqual(north.total, 1)
+        XCTAssertEqual(north.sites, ["East", "North", "West"])
+    }
+
+    private func mixRecord(_ pathogen: Pathogen, _ offset: Int, site: String = "East",
+                           value: Double = 1, example: Bool = false) -> SurveillanceRecord {
+        SurveillanceRecord(Sample(pathogen: pathogen, sampleDate: SampleDay.offset(offset, from: anchor),
+                                  normalizedConcentration: value, sewershed: site, isExample: example))
     }
 
     func testSparklineUsesElapsedTimeAndStableZeroBaseline() {
@@ -139,6 +274,61 @@ final class BugChaserTests: XCTestCase {
         try SurveillanceDataService.seedIfEmpty(context)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<SurveillanceRecord>()), records.count)
         XCTAssertEqual(first.normalizedConcentration, 42)
+    }
+
+    func testFirstLaunchSyncPersistsAllFeedsAndStillAllowsManualRefresh() async throws {
+        let container = try store()
+        let context = container.mainContext
+        let suite = "FirstSync-\(UUID())"
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { prefs.removePersistentDomain(forName: suite) }
+        let portal = client(mode: "success", requestLog: suite)
+        let service = SurveillanceDataService(defaults: prefs, client: portal)
+        await service.syncOnFirstLaunch(into: context)
+        XCTAssertFalse(service.isRefreshing)
+        XCTAssertFalse(service.lastRefreshFailed)
+        let first = PortalStub.takeRequests(for: suite)
+        XCTAssertFalse(first.isEmpty)
+
+        let reopened = SurveillanceDataService(defaults: prefs, client: portal)
+        XCTAssertNotNil(reopened.lastSyncedDate)
+        XCTAssertNotNil(reopened.measlesSyncedDate)
+        XCTAssertNotNil(reopened.valleyFeverSyncedDate)
+        XCTAssertEqual(Set(reopened.regionalSyncedDates.keys), Set(CDCRegionalFeed.allCases))
+        await reopened.syncOnFirstLaunch(into: context)
+        XCTAssertTrue(PortalStub.takeRequests(for: suite).isEmpty)
+        try await reopened.refresh(into: context)
+        XCTAssertEqual(Set(PortalStub.takeRequests(for: suite)), Set(first))
+    }
+
+    func testFirstLaunchKeepsFailedFeedAndRetriesOnlyThatFeedOnRelaunch() async throws {
+        let container = try store()
+        let context = container.mainContext
+        let suite = "FirstSync-\(UUID())"
+        let prefs = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { prefs.removePersistentDomain(forName: suite) }
+        let feed = CDCRegionalFeed.norovirus
+        try feed.save([anchor: 4.2], into: context)
+        let service = SurveillanceDataService(defaults: prefs, client: client(mode: "norovirusUnavailable", requestLog: suite))
+        await service.syncOnFirstLaunch(into: context)
+        XCTAssertTrue(service.lastRefreshFailed)
+        XCTAssertFalse(service.isRefreshing)
+        XCTAssertNil(service.regionalSyncedDates[feed])
+        XCTAssertEqual(try context.fetch(feed.descriptor()).map(\.percent), [4.2])
+        XCTAssertTrue(PortalStub.takeRequests(for: suite).contains(feed.query))
+        await service.syncOnFirstLaunch(into: context)
+        XCTAssertTrue(PortalStub.takeRequests(for: suite).isEmpty, "Reappearing must not repeat a failed sync")
+
+        let reopened = SurveillanceDataService(defaults: prefs, client: client(mode: "success", requestLog: suite))
+        XCTAssertNil(reopened.regionalSyncedDates[feed])
+        await reopened.syncOnFirstLaunch(into: context)
+        XCTAssertEqual(PortalStub.takeRequests(for: suite), [feed.query])
+        XCTAssertFalse(reopened.lastRefreshFailed)
+        XCTAssertNotNil(reopened.regionalSyncedDates[feed])
+        XCTAssertEqual(try context.fetch(feed.descriptor()).map(\.percent), [7.21])
+        XCTAssertEqual(reopened.lastSyncedDate, service.lastSyncedDate)
+        XCTAssertEqual(reopened.measlesSyncedDate, service.measlesSyncedDate)
+        XCTAssertEqual(reopened.valleyFeverSyncedDate, service.valleyFeverSyncedDate)
     }
 
     func testTrendDirectionsAndInclusiveBoundaries() throws {
@@ -317,10 +507,11 @@ final class BugChaserTests: XCTestCase {
         XCTAssertNotNil(service.lastSyncedDate)
     }
 
-    private func client(mode: String) -> CDPHClient {
+    private func client(mode: String, requestLog: String? = nil) -> CDPHClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [PortalStub.self]
         config.httpAdditionalHeaders = ["X-Response-Mode": mode]
+        if let requestLog { config.httpAdditionalHeaders?["X-Request-Log"] = requestLog }
         return CDPHClient(session: URLSession(configuration: config), pageSize: 2)
     }
 
@@ -479,10 +670,19 @@ final class BugChaserTests: XCTestCase {
 
 // The fixture checks the outgoing Kern filter, advances pages, and returns the real portal schema.
 private final class PortalStub: URLProtocol {
+    private static let requests = OSAllocatedUnfairLock(initialState: [String: [URL]]())
+
+    static func takeRequests(for suite: String) -> [URL] {
+        requests.withLock { $0.removeValue(forKey: suite) ?? [] }
+    }
+
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if let suite = request.value(forHTTPHeaderField: "X-Request-Log"), let url = request.url {
+            Self.requests.withLock { $0[suite, default: []].append(url) }
+        }
         if let url = request.url, let feed = CDCRegionalFeed.allCases.first(where: { $0.query.path == url.path }) {
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             let isNoro = feed == .norovirus

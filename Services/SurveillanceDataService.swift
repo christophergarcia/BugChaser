@@ -174,11 +174,12 @@ final class SurveillanceDataService {
     private(set) var isRefreshing = false
     private(set) var message: String?
     private(set) var lastRefreshFailed = false
+    @ObservationIgnored private var attemptedLaunchSync = false
     private let defaults: UserDefaults
     private let client: CDPHClient
-    private static let syncKey = "lastSyncedDate"
-    private static let valleyFeverSyncKey = "valleyFeverLastSyncedDate"
-    private static let measlesSyncKey = "cdcMeaslesLastSyncedDate"
+    static let syncKey = "lastSyncedDate"
+    static let valleyFeverSyncKey = "valleyFeverLastSyncedDate"
+    static let measlesSyncKey = "cdcMeaslesLastSyncedDate"
 
     init(defaults: UserDefaults = .standard, client: CDPHClient = CDPHClient()) {
         self.defaults = defaults
@@ -246,42 +247,72 @@ final class SurveillanceDataService {
         }
     }
 
-    func refresh(into context: ModelContext) async throws {
-        guard !isRefreshing else { return }
+    struct RefreshPlan: Sendable {
+        let wastewater: Bool
+        let measles: Bool
+        let valleyFever: Bool
+        let regional: Set<CDCRegionalFeed>
+
+        init(wastewater: Date? = nil, measles: Date? = nil, valleyFever: Date? = nil,
+             regional: [CDCRegionalFeed: Date] = [:]) {
+            self.wastewater = wastewater == nil
+            self.measles = measles == nil
+            self.valleyFever = valleyFever == nil
+            self.regional = Set(CDCRegionalFeed.allCases.filter { regional[$0] == nil })
+        }
+
+        var isEmpty: Bool { !wastewater && !measles && !valleyFever && regional.isEmpty }
+    }
+
+    func syncOnFirstLaunch(into context: ModelContext) async {
+        // One attempt across windows. Only successful saves have a date, so a
+        // later launch can retry missing feeds without downloading the others.
+        guard !attemptedLaunchSync, !Task.isCancelled else { return }
+        attemptedLaunchSync = true
+        let pending = RefreshPlan(wastewater: lastSyncedDate, measles: measlesSyncedDate,
+                                  valleyFever: valleyFeverSyncedDate, regional: regionalSyncedDates)
+        try? await refresh(into: context, plan: pending)
+    }
+
+    func refresh(into context: ModelContext, plan: RefreshPlan = RefreshPlan()) async throws {
+        guard !plan.isEmpty, !isRefreshing else { return }
         isRefreshing = true
         message = nil
         defer { isRefreshing = false }
-        async let cdphSamples = client.fetch()
-        async let cdcDays = CDCMeaslesClient.fetch(session: client.session)
-        async let valleyFever = ValleyFeverClient.fetch(session: client.session)
-        async let norovirus = refreshRegional(.norovirus, into: context)
-        async let rhinovirus = refreshRegional(.rhinovirusEnterovirus, into: context)
+        async let cdphSamples = plan.wastewater ? client.fetch() : nil
+        async let cdcDays = plan.measles ? CDCMeaslesClient.fetch(session: client.session) : nil
+        async let valleyFever = plan.valleyFever ? ValleyFeverClient.fetch(session: client.session) : nil
+        async let norovirus = refreshRegional(.norovirus, into: context, plan: plan)
+        async let rhinovirus = refreshRegional(.rhinovirusEnterovirus, into: context, plan: plan)
         var failures: [(source: String, error: Error)] = []
         do {
-            let samples = try await cdphSamples
-            try Task.checkCancellation()
-            try Self.upsert(samples, into: context)
-            let now = Date()
-            defaults.set(now, forKey: Self.syncKey)
-            lastSyncedDate = now
+            if let samples = try await cdphSamples {
+                try Task.checkCancellation()
+                try Self.upsert(samples, into: context)
+                let now = Date()
+                defaults.set(now, forKey: Self.syncKey)
+                lastSyncedDate = now
+            }
         } catch { failures.append(("CDPH wastewater", error)) }
 
         do {
-            let days = try await cdcDays
-            try Task.checkCancellation()
-            try CDCMeaslesClient.save(days, into: context)
-            let now = Date()
-            defaults.set(now, forKey: Self.measlesSyncKey)
-            measlesSyncedDate = now
+            if let days = try await cdcDays {
+                try Task.checkCancellation()
+                try CDCMeaslesClient.save(days, into: context)
+                let now = Date()
+                defaults.set(now, forKey: Self.measlesSyncKey)
+                measlesSyncedDate = now
+            }
         } catch { failures.append(("CDC measles", error)) }
 
         do {
-            let reports = try await valleyFever
-            try Task.checkCancellation()
-            try ValleyFeverClient.save(reports, into: context)
-            let now = Date()
-            defaults.set(now, forKey: Self.valleyFeverSyncKey)
-            valleyFeverSyncedDate = now
+            if let reports = try await valleyFever {
+                try Task.checkCancellation()
+                try ValleyFeverClient.save(reports, into: context)
+                let now = Date()
+                defaults.set(now, forKey: Self.valleyFeverSyncKey)
+                valleyFeverSyncedDate = now
+            }
         } catch { failures.append(("CDPH Valley fever", error)) }
 
         do { try await norovirus } catch { failures.append(("CDC norovirus", error)) }
@@ -297,7 +328,8 @@ final class SurveillanceDataService {
         message = "Refresh complete. The latest available reports are saved."
     }
 
-    private func refreshRegional(_ feed: CDCRegionalFeed, into context: ModelContext) async throws {
+    private func refreshRegional(_ feed: CDCRegionalFeed, into context: ModelContext, plan: RefreshPlan) async throws {
+        guard plan.regional.contains(feed) else { return }
         let weeks = try await feed.fetch(session: client.session)
         try Task.checkCancellation()
         try feed.save(weeks, into: context)

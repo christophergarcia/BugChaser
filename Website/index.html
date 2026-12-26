@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bug Chaser — Kern County wastewater trends for iPhone &amp; iPad</title>
-  <meta name="description" content="Compare Kern County wastewater samples over 30 days, 90 days or a year. Preview six-month forecasts, Valley fever reports and regional lab trends on iPhone and iPad." />
+  <title>Bug Chaser — Illness trends in Kern County</title>
+  <meta name="description" content="Follow flu, COVID-19 and RSV in Kern County wastewater. Browse reports by disease, date range and sampling site with Bug Chaser, free for iPhone and iPad." />
   <link rel="canonical" href="https://cmgarcia.com/bugchaser" />
   <link rel="icon" type="image/png" href="/bugchaser/assets/icon-256.png" />
   <link rel="apple-touch-icon" href="/bugchaser/assets/icon-512.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cmgarcia.com/bugchaser" />
-  <meta property="og:title" content="Bug Chaser — Kern County wastewater trends" />
-  <meta property="og:description" content="Switch from sample history to six-month forecasts and explore local reports alongside regional CDC lab results." />
+  <meta property="og:title" content="Bug Chaser — Illness trends in Kern County" />
+  <meta property="og:description" content="Follow flu, COVID-19 and RSV in Kern County wastewater. Browse reports by disease, date range and sampling site with Bug Chaser, free for iPhone and iPad." />
   <meta property="og:image" content="https://cmgarcia.com/bugchaser/assets/icon-512.png" />
   <meta name="theme-color" content="#093547" />
   <style>
@@ -23,41 +23,30 @@
       --radar: #ACC657;
       --blue-accent: var(--county-blue);
       --green-accent: #375C2D;
-      --measles: #9D4569;
       --canvas: #F1F6F8;
       --surface: #FFFFFF;
       --surface-alt: #E8F1F5;
       --ink: var(--county-blue);
       --muted: #506976;
       --border: #D7E4E9;
-      --forecast: #94590D;
-      --forecast-bg: rgba(179, 120, 32, 0.07);
-      --forecast-border: rgba(148, 89, 13, 0.28);
-      --shadow-sm: 0 2px 10px rgba(9, 53, 71, 0.05);
       --shadow-md: 0 14px 36px rgba(9, 53, 71, 0.10);
       --shadow-phone: 0 24px 50px -12px rgba(3, 20, 30, 0.34), 0 5px 12px rgba(3, 20, 30, 0.16);
       --ease: cubic-bezier(.2, .75, .25, 1);
       --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --radius-md: 16px;
-      --radius-sm: 11px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
         --blue-accent: #A3D3E7;
         --green-accent: var(--radar);
-        --measles: #F4A3C4;
         --canvas: #061922;
         --surface: #102C39;
         --surface-alt: #0C222D;
         --ink: #F0F7FA;
         --muted: #B0C7D1;
         --border: #2B4957;
-        --forecast: #F2BF6D;
-        --forecast-bg: rgba(242, 191, 109, 0.10);
-        --forecast-border: rgba(242, 191, 109, 0.28);
-        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
         --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.36);
         --shadow-phone: 0 32px 72px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
       }
@@ -108,12 +97,12 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      container-type: inline-size;
       background: var(--canvas);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
+      container-type: inline-size;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -142,19 +131,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
     }
 
-    .brand-tag {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--green-accent);
-      background: color-mix(in srgb, var(--county-green) 18%, transparent);
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-left: 2px;
-    }
-
     .nav-links {
       display: flex;
       align-items: center;
@@ -164,6 +140,11 @@
     }
 
     .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
       color: var(--muted);
       transition: color 0.16s ease;
     }
@@ -182,13 +163,10 @@
     .nav-back:hover {
       color: var(--ink) !important;
     }
-    .topbar .brand { white-space: nowrap; }
+    .topbar .brand { white-space: nowrap; min-height: 44px; }
     .nav-back svg { display: none; }
     .nav-links .nav-github {
-      display: inline-flex;
-      align-items: center;
       gap: 7px;
-      min-height: 36px;
       padding: 6px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -202,21 +180,8 @@
     .nav-links .nav-github:hover { border-color: var(--green-accent); text-decoration: none; }
     .nav-github:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-    /* Eyebrows & Section Headings */
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-      color: var(--green-accent);
-    }
-
     .section {
-      padding: 84px 0;
+      padding: clamp(48px, 6vw, 78px) 0;
     }
 
     .section-alt {
@@ -225,22 +190,11 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .section-header {
-      max-width: 720px;
-      margin-bottom: 42px;
-    }
-
-    .section-header h2 {
-      margin: 10px 0 12px;
-      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
-      line-height: 1.14;
-      letter-spacing: -0.025em;
-    }
-
-    .section-header p {
+    h2 {
       margin: 0;
-      font-size: 1.05rem;
-      color: var(--muted);
+      font-size: clamp(1.85rem, 3vw, 2.6rem);
+      line-height: 1.15;
+      letter-spacing: -.035em;
     }
 
     /* The hero keeps its own dark background in both appearances. */
@@ -266,16 +220,17 @@
       z-index: 1;
     }
 
-    .hero .eyebrow {
-      gap: 11px;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       color: var(--radar);
-      font-size: .82rem;
-      letter-spacing: .13em;
+      font-weight: 600;
     }
 
     .hero h1 {
       margin: 20px 0 24px;
-      font-size: clamp(3.5rem, 5.8vw, 5.25rem);
+      font-size: clamp(3.2rem, 5.6vw, 4.7rem);
       font-weight: 700;
       line-height: 1.02;
       letter-spacing: -.032em;
@@ -296,30 +251,11 @@
       text-wrap: pretty;
     }
 
-    .hero-actions, .hero-facts {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .hero-actions {
-      gap: 14px;
-      margin: 32px 0 24px;
-    }
-
     .hero-facts {
-      gap: 8px 21px;
-      font-size: .89rem;
+      margin: 0;
       color: #C4DCE6;
+      font-size: .94rem;
     }
-
-    .hero-facts span {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .hero-facts svg { color: var(--radar); }
 
     .hero :focus-visible { outline-color: #fff; }
 
@@ -333,25 +269,18 @@
       border-radius: 999px;
       font-weight: 650;
       font-size: 1rem;
-      color: #fff;
-      border: 1px solid #FFFFFF59;
-      transition: transform .22s var(--ease), background .22s ease, border-color .22s ease;
+      margin: 28px 0 16px;
+      background: var(--radar);
+      color: var(--county-blue);
+      transition: transform .22s var(--ease), background .22s ease;
     }
 
     .btn:hover {
-      background: #FFFFFF12;
-      border-color: #FFFFFF99;
+      background: #BDD874;
       transform: translateY(-2px);
       text-decoration: none;
     }
 
-    .btn-primary {
-      background: var(--radar);
-      color: var(--county-blue);
-      border-color: transparent;
-    }
-
-    .btn-primary:hover { background: #BDD874; border-color: transparent; }
     .btn svg { transition: transform .25s var(--ease); }
     .btn:hover svg { transform: translateX(3px); }
     .btn:active, .playback:active { transform: scale(.97); }
@@ -476,7 +405,8 @@
     [hidden] { display: none !important; }
 
     .preview-controls { gap: 12px; }
-    .demo-note { margin: -8px 0 0; font-size: .85rem; color: #D7E4E9; text-align: center; }
+    .demo-note { margin: -8px 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+    .hero .demo-note { color: #D7E4E9; }
 
     .theme-toggle, .playback {
       padding: 3px;
@@ -519,34 +449,6 @@
     .playback.playing .pause { display: block; }
     .playback circle { stroke: var(--radar); }
 
-    /* Surveillance highlights */
-    .radar-strip {
-      padding-block: 44px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 32px;
-    }
-
-    .radar-metric-label {
-      font: 600 .72rem var(--mono);
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: var(--green-accent);
-    }
-
-    .radar-metric-value {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -.025em;
-      margin: 7px 0 4px;
-    }
-
-    .radar-metric-desc {
-      font-size: .93rem;
-      color: var(--muted);
-      margin: 0;
-    }
-
     /* Interactive app tour */
     .tour-heading {
       display: flex;
@@ -554,13 +456,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      margin: 8px 0 24px;
-    }
-
-    .tour-heading h2 {
-      font-size: clamp(1.85rem, 3vw, 2.6rem);
-      letter-spacing: -.035em;
-      margin: 0;
+      margin-bottom: 24px;
     }
 
     #tour-toggle {
@@ -660,241 +556,57 @@
 
     @keyframes tour-progress { from { transform: scaleX(0); } }
 
-    /* Pathogen Ledger (editorial 2-col hairline list) */
-    .pathogen-grid {
+    /* Reports, chart guide and sources */
+    .columns {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 48px;
+      gap: 36px 7%;
+    }
+
+    .columns p, .example {
+      max-width: 58ch;
+      margin: 1em 0 0;
+      font-size: 1.05rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .columns h3 {
+      margin: 24px 0 0;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
+      font-size: 1.25rem;
+      line-height: 1.3;
+      letter-spacing: -.015em;
     }
 
-    .card {
-      padding: 26px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .section strong { color: var(--ink); }
 
-    .card-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .pathogen-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.12rem;
-      letter-spacing: -0.015em;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .source-chip {
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: var(--muted);
-      max-width: 52ch;
-    }
-
-    .card-meta {
-      margin-top: 2px;
-      font-size: 0.84rem;
-      color: var(--green-accent);
-      font-weight: 500;
-    }
-
-    /* Methodology / Reading Signals Grid */
-    .guide-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 40px 48px;
-    }
-
-    .guide-card {
-      border-top: 2px solid var(--border);
+    .example {
+      max-width: none;
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
       padding-top: 20px;
     }
 
-    .guide-card h3 {
-      margin: 6px 0 10px;
-      font-size: 1.18rem;
-      letter-spacing: -0.018em;
+    #sources ul {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
     }
 
-    .guide-card p {
-      margin: 0 0 12px;
-      font-size: 0.95rem;
-      color: var(--muted);
-      max-width: 54ch;
-    }
-    .guide-card p:last-child {
-      margin-bottom: 0;
-    }
-
-    .band-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .band-chip {
-      padding: 8px 6px;
-      border-top: 3px solid transparent;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-align: left;
-    }
-    .band-chip span {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      font-weight: 500;
-      margin-top: 2px;
-      color: var(--muted);
-    }
-    .band-low { border-top-color: var(--county-green); color: var(--green-accent); }
-    .band-mod { border-top-color: #B47E19; color: #815709; }
-    .band-high { border-top-color: #C25E28; color: #9A481F; }
-    .band-vhigh { border-top-color: #A83E59; color: #9C354F; }
-
-    @media (prefers-color-scheme: dark) {
-      .band-mod { border-top-color: #EAD084; color: #EAD084; }
-      .band-high { border-top-color: #FFB68F; color: #FFB68F; }
-      .band-vhigh { border-top-color: #FFACC1; color: #FFACC1; }
-    }
-
-    /* Forecast Callout */
-    .forecast-panel {
-      margin-top: 52px;
-      padding-top: 32px;
-      border-top: 1px solid var(--forecast-border);
-    }
-
-    .forecast-panel .eyebrow {
-      color: var(--forecast);
-    }
-
-    .forecast-panel h3 {
-      margin: 8px 0 10px;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-
-    .forecast-models {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 32px;
-      margin-top: 24px;
-    }
-
-    .model-box {
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .model-box h4 {
-      margin: 0 0 4px;
-      font-size: 1rem;
-      letter-spacing: -0.01em;
-    }
-
-    .model-code {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--forecast);
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .model-box p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    /* Native Craft Details (open hairline grid, no icon boxes) */
-    .craft-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 32px;
-      border-top: 1px solid var(--border);
-      padding-top: 28px;
-    }
-
-    .craft-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.02rem;
-      letter-spacing: -0.01em;
-    }
-
-    .craft-card p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    /* Data Sources & Footer */
-    .sources-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 36px;
-      border-top: 1px solid var(--border);
-      padding-top: 28px;
-    }
-
-    .source-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .source-card h3 {
-      margin: 0;
-      font-size: 1.08rem;
-      letter-spacing: -0.015em;
-    }
-
-    .source-card p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .source-card a {
-      margin-top: auto;
-      padding-top: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
+    #sources a {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      min-height: 44px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
-    .disclaimer {
-      margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 0.88rem;
-      color: var(--muted);
-      max-width: 74ch;
-    }
+    #sources a:hover { color: var(--ink); }
+
+    #sources p { font-size: .94rem; }
 
     footer {
       border-top: 1px solid var(--border);
@@ -911,9 +623,19 @@
       gap: 16px;
     }
 
+    .footer-inner p {
+      width: 100%;
+      margin: 0 0 12px;
+    }
+
+    .footer-inner a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
     /* Responsive */
     @media (max-width: 1119px) {
-      .brand-tag { display: none; }
       .nav-links { gap: 16px; }
     }
 
@@ -921,22 +643,16 @@
       .nav-links { gap: 12px; text-align: center; line-height: 1.3; }
       .nav-back { padding: 8px; border-left: 0; }
       .nav-back svg { display: block; }
-      .nav-back span, .github-prefix { display: none; }
+      .nav-back span { display: none; }
       .nav-links .nav-github { padding-inline: 12px; gap: 6px; }
       .hero-grid, .tour-layout { gap: 24px; }
-      .hero-actions { gap: 10px; }
       .btn { font-size: .95rem; padding-inline: 18px; min-height: 48px; }
       .tour-step { padding: 14px; gap: 4px 12px; }
-      .radar-strip, .forecast-models, .craft-grid, .sources-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .band-bar { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (min-width: 761px) and (max-width: 880px) {
       .nav-links { font-size: .82rem; }
       .hero h1 { font-size: clamp(3rem, 6.45vw, 3.5rem); }
-      .hero-facts { gap: 8px 14px; font-size: .8rem; }
       .tour-heading h2 { font-size: 1.62rem; }
       .scope { width: 75vw; }
     }
@@ -945,21 +661,17 @@
       .nav-links a[href^="#"] { display: none; }
       .topbar-inner { padding-inline: 16px; gap: 8px; }
       .topbar .brand { gap: 8px; }
-      .brand-tag { display: inline; }
-      .section { padding: 56px 0; }
       .hero-grid, .tour-layout { grid-template-columns: minmax(0, 1fr); }
-      .hero-grid { gap: 36px; padding-block: 46px 32px; }
+      .hero-grid { gap: 32px; padding-block: 36px 32px; }
+      .eyebrow { font-size: .94rem; }
+      .btn { margin: 22px 0 12px; }
       .hero-copy { text-align: center; }
       .hero h1 { font-size: clamp(2.8rem, 11vw, 4rem); margin: 14px 0 18px; }
       .hero-lead { margin-inline: auto; font-size: 1.05rem; }
-      .hero-actions, .hero-facts { justify-content: center; }
-      .hero-actions { margin: 24px 0 18px; }
-      .hero-facts { gap: 8px 14px; font-size: .81rem; }
-      .hero-facts span { gap: 4px; }
       .iphone-frame { width: min(100%, 284px); }
       .scope { width: 660px; }
-      .tour-layout { gap: 14px; }
-      .tour-heading { margin: 6px 0 16px; }
+      .tour-layout { gap: 14px; container-type: inline-size; }
+      .tour-heading { margin-bottom: 16px; }
       .tour-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .tour-step { display: flex; justify-content: center; padding: 10px 6px; min-height: 48px; text-align: center; border-radius: 12px; }
       .tour-step[aria-selected="true"] { transform: none; }
@@ -968,37 +680,30 @@
       .tour-caption { display: block; margin: 0; min-height: 4.5em; text-align: center; max-width: 470px; text-wrap: pretty; }
     }
 
+    @container (max-width: 12rem) {
+      .tour-steps { grid-template-columns: minmax(0, 1fr); }
+    }
+
     @media (max-width: 680px) {
-      .pathogen-grid, .guide-grid, .forecast-models, .craft-grid, .sources-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .columns { grid-template-columns: minmax(0, 1fr); }
+      #methodology .columns { row-gap: 0; }
     }
 
     @media (max-width: 510px) {
       .container { padding-inline: 18px; }
-      .brand-tag { display: none; }
-      .hero-facts { font-size: .76rem; gap: 6px 10px; }
-      .hero-facts svg { width: 14px; }
-      .tour-heading h2 { font-size: 1.57rem; }
+      h2 { font-size: 1.75rem; }
       #tour-toggle { min-width: 112px; padding-inline: 10px; gap: 3px; font-size: .84rem; }
-      .radar-strip { grid-template-columns: minmax(0, 1fr); padding-block: 34px; gap: 24px; }
-      .radar-metric-value { margin: 3px 0; font-size: 1.25rem; }
     }
 
     @media (max-width: 380px) {
       .brand { font-size: 1rem; }
       .nav-links { gap: 6px; }
-      .hero-actions { gap: 8px; }
       .btn { font-size: .87rem; padding-inline: 10px; gap: 5px; }
-      .hero-facts svg { display: none; }
-      .hero-facts span + span::before { content: "·"; color: var(--radar); }
-      .hero-facts { gap: 5px; }
       .tour-heading { gap: 6px; }
-      .tour-heading h2 { font-size: 1.28rem; }
+      .eyebrow svg { display: none; }
       #tour-toggle { min-width: 103px; padding-inline: 7px; }
       .tour-caption { font-size: .9rem; }
       .tour-step strong { font-size: .82rem; }
-      .card, .guide-card, .forecast-panel { padding: 16px; }
     }
 
     /* Leave room for enlarged navigation text even on wide screens. */
@@ -1024,25 +729,26 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="/bugchaser">
-        <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="Bug Chaser app icon" width="34" height="34" />
+        <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="" width="34" height="34" />
         <span>Bug Chaser</span>
       </a>
       <nav class="nav-links" aria-label="Product navigation">
-        <a href="#tour">App Tour</a>
-        <a href="#signals">Monitored Signals</a>
-        <a href="#methodology">How to Read It</a>
-        <a href="#sources">Data Sources</a>
+        <a href="#tour">Tour</a>
+        <a href="#signals">Reports</a>
+        <a href="#methodology">Chart guide</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#sources">Sources</a>
         <a class="nav-back" href="/" aria-label="cmgarcia.com home">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
             <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/>
           </svg>
           <span>cmgarcia.com</span>
         </a>
-        <a class="nav-github" href="https://github.com/christophergarcia/BugChaser" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub, Bug Chaser (opens in a new tab)">
+        <a class="nav-github" href="https://github.com/christophergarcia/BugChaser" target="_blank" rel="noopener noreferrer" aria-label="Bug Chaser on GitHub (opens in a new tab)">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
             <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
           </svg>
-          <span><span class="github-prefix">View on </span>GitHub</span>
+          <span>GitHub</span>
         </a>
       </nav>
     </div>
@@ -1058,41 +764,17 @@
               <circle cx="12" cy="12" r="2" fill="currentColor"/>
               <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2m14.2 0a10 10 0 0 0 0-14.2"/>
             </svg>
-            Wastewater and lab reports
+            Free and open source for iPhone and iPad
           </div>
-          <h1>Track illness trends in <span>Kern County.</span></h1>
-          <p class="hero-lead">
-            See how wastewater readings changed over the past two weeks. Compare sample history with six-month forecasts, then explore county reports and regional lab results on your iPhone or iPad.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#tour">
-              Explore the app
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 12h16m-7-7 7 7-7 7"/>
-              </svg>
-            </a>
-            <a class="btn" href="#methodology">How it works</a>
-          </div>
-          <div class="hero-facts">
-            <span>
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
-              </svg>
-              Free to use
-            </span>
-            <span>
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-                <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>
-              </svg>
-              No ads or tracking
-            </span>
-            <span>
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M12 3v12m-5-5 5 5 5-5"/>
-              </svg>
-              Works offline
-            </span>
-          </div>
+          <h1>Illness trends in <span>Kern County</span></h1>
+          <p class="hero-lead">See how often local sites report flu, COVID‑19 and RSV. Tap a disease to see whether levels in wastewater are rising, falling or holding steady.</p>
+          <a class="btn" href="#tour">
+            How it works
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+          </a>
+          <p class="hero-facts">iOS and iPadOS 17 or later</p>
         </div>
 
         <div class="phone-stage">
@@ -1102,14 +784,14 @@
             </div>
             <div class="iphone-screen">
               <div class="demo-layer active" data-mode="light">
-                <img src="/bugchaser/assets/dashboard_light.png" alt="Light mode dashboard with example wastewater trends and 14-day changes" fetchpriority="high" />
+                <img src="/bugchaser/assets/dashboard_light.png" alt="Light mode dashboard showing 90 days of example reports by disease" fetchpriority="high" />
                 <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
-                  aria-label="Example data. Preview forecasts on the dashboard, hide and restore the influenza A forecast, then drag to inspect a projection."></video>
+                  aria-label="Selecting flu A in Reports by disease, opening its chart and dragging across the example readings"></video>
               </div>
               <div class="demo-layer" data-mode="dark" aria-hidden="true">
-                <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Dark mode dashboard with example wastewater trends and 14-day changes" />
+                <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Dark mode dashboard showing 90 days of example reports by disease" />
                 <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
-                  aria-label="Example data. Preview forecasts on the dashboard, hide and restore the influenza A forecast, then drag to inspect a projection."></video>
+                  aria-label="Selecting flu A in Reports by disease, opening its chart and dragging across the example readings"></video>
               </div>
             </div>
           </div>
@@ -1137,41 +819,17 @@
               </button>
             </div>
           </div>
-          <p class="demo-note">The demo and tour use example data.</p>
+          <p class="demo-note">This demo uses example data.</p>
         </div>
       </div>
     </section>
-
-    <div class="container radar-strip" role="group" aria-label="Surveillance highlights">
-      <div>
-        <div class="radar-metric-label">Community sampling</div>
-        <div class="radar-metric-value">Wastewater</div>
-        <p class="radar-metric-desc">Local samples capture signs of illness even when people don’t get tested.</p>
-      </div>
-      <div>
-        <div class="radar-metric-label">Comparing samples</div>
-        <div class="radar-metric-value">PMMoV ratio</div>
-        <p class="radar-metric-desc">A marker in wastewater helps account for changes in flow between sampling days.</p>
-      </div>
-      <div>
-        <div class="radar-metric-label">Looking ahead</div>
-        <div class="radar-metric-value">6-month forecasts</div>
-        <p class="radar-metric-desc">Forecasts include an 80% uncertainty interval when enough data is available.</p>
-      </div>
-      <div>
-        <div class="radar-metric-label">Public sources</div>
-        <div class="radar-metric-value">CDPH &amp; CDC</div>
-        <p class="radar-metric-desc">Check the original wastewater data, Valley fever reports and regional lab results.</p>
-      </div>
-    </div>
 
     <!-- Interactive app tour -->
     <section id="tour" class="section section-alt">
       <div class="container tour-layout">
         <div>
-          <div class="eyebrow">App tour · Example data</div>
           <div class="tour-heading">
-            <h2>Inside Bug Chaser</h2>
+            <h2>App tour</h2>
             <button id="tour-toggle" type="button" class="playback" aria-controls="tour-panel" hidden>
               <svg width="20" height="20" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
                 <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
@@ -1183,45 +841,45 @@
           <div class="tour-steps" role="tablist" aria-label="Bug Chaser screens" aria-orientation="vertical">
             <button type="button" class="tour-step" id="overview-tab" role="tab" aria-selected="true" aria-controls="tour-panel"
               data-light="/bugchaser/assets/dashboard_light.png" data-dark="/bugchaser/assets/dashboard_dark.png"
-              data-alt="Example dashboard with 90-day wastewater charts, activity levels and 14-day changes">
+              data-alt="Example pie chart of reports by disease across all sources over 90 days">
               <span class="tour-step-num" aria-hidden="true">01</span>
-              <strong>Dashboard</strong>
-              <span class="tour-detail">Choose 30 days, 90 days, a year or Forecast. The change column always compares two 14-day periods.</span>
+              <strong>Reports by disease</strong>
+              <span class="tour-detail">Tap a slice or a name to see the report count, share and latest date. Tap the details to open the full chart.</span>
             </button>
             <button type="button" class="tour-step" id="trends-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/influenza_detail.png" data-dark="/bugchaser/assets/influenza_detail_dark.png"
-              data-alt="Influenza A chart with a 90-day sample history, a dashed projection and a forecast switch">
+              data-alt="Flu A readings with a dashed forecast line and a switch to hide it">
               <span class="tour-step-num" aria-hidden="true">02</span>
-              <strong>Respiratory trends</strong>
-              <span class="tour-detail">Drag to inspect a value. Switch off the six-month forecast to give samples the full chart width.</span>
+              <strong>Influenza A</strong>
+              <span class="tour-detail">Drag across the chart to see a reading and its date. You can hide the forecast to focus on past samples.</span>
             </button>
             <button type="button" class="tour-step" id="measles-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/measles_detail.png" data-dark="/bugchaser/assets/measles_detail_dark.png"
-              data-alt="Measles wastewater test results and a six-month projection of detection probability">
+              data-alt="Measles tests and the chance of detecting measles in future wastewater samples">
               <span class="tour-step-num" aria-hidden="true">03</span>
-              <strong>Measles watch</strong>
-              <span class="tour-detail">Solid dots show measles test results in local wastewater. The dashed line shows the estimated chance of detection.</span>
+              <strong>Measles</strong>
+              <span class="tour-detail">Each dot shows whether a wastewater test found measles that day.</span>
             </button>
             <button type="button" class="tour-step" id="norovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/norovirus.png" data-dark="/bugchaser/assets/norovirus_dark.png"
-              data-alt="One year of weekly norovirus positivity averages in the Western U.S.">
+              data-alt="A year of norovirus test results from labs in the Western U.S.">
               <span class="tour-step-num" aria-hidden="true">04</span>
               <strong>Norovirus</strong>
-              <span class="tour-detail">Follow the three-week moving average of positive test percentages at labs in the Western U.S.</span>
+              <span class="tour-detail">See the share of positive tests in the Western U.S., averaged over three weeks.</span>
             </button>
             <button type="button" class="tour-step" id="rhinovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/rhinovirus.png" data-dark="/bugchaser/assets/rhinovirus_dark.png"
-              data-alt="30 days of weekly test positivity for rhinovirus or enterovirus in HHS Region 9">
+              data-alt="A month of weekly results for rhinovirus and enterovirus in HHS Region 9">
               <span class="tour-step-num" aria-hidden="true">05</span>
               <strong>Rhinovirus / enterovirus</strong>
-              <span class="tour-detail">See weekly test results for HHS Region 9, which includes California. CDC reports both viruses together.</span>
+              <span class="tour-detail">The CDC reports one percentage for both viruses combined.</span>
             </button>
             <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
-              data-alt="Data and sync sheet showing five feeds before their first refresh">
+              data-alt="Last sync dates for five public data sources">
               <span class="tour-step-num" aria-hidden="true">06</span>
               <strong>Data &amp; sync</strong>
-              <span class="tour-detail">Check when each feed last synced. Refresh all five together or keep using saved reports offline.</span>
+              <span class="tour-detail">Bug Chaser checks all five sources on first launch. The latest sample can be older than the sync date.</span>
             </button>
           </div>
         </div>
@@ -1229,238 +887,76 @@
           <p class="tour-caption"></p>
           <div class="iphone-frame">
             <div class="iphone-screen">
-              <img id="tour-shot" src="/bugchaser/assets/dashboard_light.png" alt="Example dashboard with 90-day wastewater charts, activity levels and 14-day changes" loading="lazy" />
+              <img id="tour-shot" src="/bugchaser/assets/dashboard_light.png" alt="Example pie chart of reports by disease across all sources over 90 days" loading="lazy" />
             </div>
           </div>
+          <p class="demo-note">This tour uses example data.</p>
         </div>
       </div>
     </section>
 
-    <!-- Monitored Signals -->
     <section id="signals" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div class="eyebrow">Monitored Signals</div>
-          <h2>Local reports and regional lab trends.</h2>
-          <p>Check Kern County’s wastewater samples and preliminary Valley fever counts. Two separate charts show the share of positive tests at labs across the region.</p>
+      <div class="container columns">
+        <div>
+          <h2>Kern County reports</h2>
+          <p>Compare 30 days, 90 days or a year of wastewater readings for flu A and B, COVID‑19 and RSV. See when local tests detected measles in wastewater.</p>
+          <p>For Valley fever, compare this year’s preliminary case count with the same period last year.</p>
         </div>
-
-        <div class="pathogen-grid">
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--measles);"></span>Measles</span>
-              <span class="source-chip">CDC NWSS</span>
-            </div>
-            <p>Tracks positive and non-detect wastewater sample days for sites serving Kern County, paired with a recency-weighted 6-month detection probability forecast.</p>
-            <div class="card-meta">Tested days · Detection probability</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>Valley Fever</span>
-              <span class="source-chip">CDPH Monthly</span>
-            </div>
-            <p>Displays preliminary year-to-date case counts among Kern County residents, compares pace against the same cutoff last year, and projects 6-month seasonal totals.</p>
-            <div class="card-meta">Reported YTD cases · YoY pace</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>COVID-19</span>
-              <span class="source-chip">Cal-SuWers</span>
-            </div>
-            <p>Monitors daily PMMoV-normalized SARS-CoV-2 concentrations averaged across reporting Kern sewersheds with 14-day trend momentum and percentile activity bands.</p>
-            <div class="card-meta">Copies / 1M PMMoV · 14-day delta</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza A</span>
-              <span class="source-chip">Cal-SuWers</span>
-            </div>
-            <p>Compare flu A samples over 30 days, 90 days or a year. Drag across the chart to inspect a sample date and its reading.</p>
-            <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Influenza B</span>
-              <span class="source-chip">Cal-SuWers</span>
-            </div>
-            <p>The bundled flu B series uses illustrative values labeled <strong>Example</strong>. The chart switches to local measurements when they become available.</p>
-            <div class="card-meta">Copies / 1M PMMoV · Activity band</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>RSV</span>
-              <span class="source-chip">Cal-SuWers</span>
-            </div>
-            <p>Follows respiratory syncytial virus circulation across Kern County sewersheds to give families and caregivers clear seasonal context throughout fall and winter.</p>
-            <div class="card-meta">Copies / 1M PMMoV · 6M ETS forecast</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--blue-accent);"></span>Norovirus</span>
-              <span class="source-chip">CDC NREVSS</span>
-            </div>
-            <p>Follow the percentage of norovirus tests that came back positive at participating labs in the Western U.S.</p>
-            <div class="card-meta">Western U.S. · 3-week moving average</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="pathogen-title"><span class="dot" style="background: var(--green-accent);"></span>Rhinovirus / enterovirus</span>
-              <span class="source-chip">CDC NREVSS</span>
-            </div>
-            <p>CDC combines these two viruses in one weekly result for the region that includes California. The data can’t show the share due to rhinovirus alone.</p>
-            <div class="card-meta">HHS Region 9 · Weekly test positivity</div>
-          </article>
+        <div>
+          <h2>Regional lab results</h2>
+          <p>These charts show the percentage of positive tests at labs across a region. They can’t tell you how many people in Kern County are sick.</p>
+          <p>Norovirus results cover the Western U.S. Rhinovirus and enterovirus results cover HHS Region 9, which includes California.</p>
         </div>
       </div>
     </section>
 
-    <!-- Informative Guide: How to Read the Signals -->
     <section id="methodology" class="section section-alt">
       <div class="container">
-        <div class="section-header">
-          <div class="eyebrow">Methodology</div>
-          <h2>How the charts are calculated.</h2>
-          <p>Every label, percentage, and forecast line follows explicit rules documented inside the app.</p>
-        </div>
-
-        <div class="guide-grid">
-          <div class="guide-card">
-            <div class="eyebrow">01 · Community Sampling</div>
-            <h3>What wastewater samples can tell us</h3>
-            <p>People shed viral fragments into wastewater even when symptoms are mild or they test at home. Sampling shared community sewersheds captures shifts in circulation without relying on lab-test reporting habits.</p>
-            <p>Because participation varies by sewershed, Bug Chaser averages normalized site readings per sample day and clearly notes that local trends can vary across Kern County.</p>
+        <h2>Reading the charts</h2>
+        <div class="columns">
+          <div>
+            <h3>What does a larger slice mean?</h3>
+            <p>In <strong>Reports by disease</strong>, a larger slice means more days with reports. It can’t tell you how many people were sick.</p>
+            <p>Each disease counts once per day, even if several sites report it. Negative tests count. Examples, forecasts and withheld counts stay out of the total.</p>
           </div>
-
-          <div class="guide-card">
-            <div class="eyebrow">02 · Apples-to-Apples Scaling</div>
-            <h3>PMMoV normalization explained</h3>
-            <p>The amount of water in a sample can change with rainfall and other conditions. Bug Chaser compares each respiratory virus reading with a marker in the same sample, <strong>PMMoV</strong> (pepper mild mottle virus).</p>
-            <p>Charts show <strong>viral copies per million PMMoV copies</strong>. Differences in sampling and lab methods can still affect comparisons.</p>
+          <div>
+            <h3>Which reports can I see?</h3>
+            <p>Use <strong>Source</strong> to choose Kern County, regional labs, wastewater or a sampling site. Set <strong>Period</strong> to 30 days, 90 days, a year or all saved history. The range ends on that source’s latest report.</p>
+            <p>For wastewater, turn on <strong>Detection days only</strong> to count days with a reading above zero or a positive measles test.</p>
+            <p>Opening a disease shows the countywide chart. It has its own date range, separate from the filters on the dashboard.</p>
           </div>
-
-          <div class="guide-card">
-            <div class="eyebrow">03 · Directional Momentum</div>
-            <h3>14-day trend classification</h3>
-            <p>Bug Chaser compares the average wastewater concentration over the latest 14 days with the average from the previous 14 days.</p>
-            <p>Changes above <strong>+15%</strong> are labeled <strong>Rising</strong>, changes below <strong>−15%</strong> are <strong>Falling</strong>, and values in between are <strong>Steady</strong>. Unsampled calendar days never inject artificial zeros.</p>
+          <div>
+            <h3>How can flu be high and falling?</h3>
+            <p>Say the seven-day average for flu is higher than 8 out of 10 past weeks in Kern County. That’s <strong>High</strong>.</p>
+            <p>The same chart can show <strong>Falling</strong> if the latest 14-day average dropped more than 15% from the previous 14 days.</p>
           </div>
-
-          <div class="guide-card">
-            <div class="eyebrow">04 · Local Historical Context</div>
-            <h3>Kern-specific percentile activity bands</h3>
-            <p>Bug Chaser ranks the latest seven-day average against earlier wastewater readings for the same virus. A chart labeled “Example” uses illustrative values for this comparison.</p>
-            <div class="band-bar" aria-label="Activity percentile thresholds">
-              <div class="band-chip band-low">Low<span>&lt; 40th pct</span></div>
-              <div class="band-chip band-mod">Moderate<span>40th–74th</span></div>
-              <div class="band-chip band-high">High<span>75th–89th</span></div>
-              <div class="band-chip band-vhigh">Very High<span>≥ 90th pct</span></div>
-            </div>
+          <div>
+            <h3>Six-month forecasts</h3>
+            <p>The dashed line shows Bug Chaser’s estimate for the next six months. The shading shows the 80% uncertainty range.</p>
+            <p>For measles, the line shows the chance of finding the virus in a wastewater sample.</p>
+            <p>Regional lab charts show reported results only.</p>
           </div>
         </div>
-
-        <div class="forecast-panel">
-          <div class="eyebrow">Six-month forecasts</div>
-          <h3>How Bug Chaser estimates the next six months.</h3>
-          <p style="margin: 0; color: var(--muted); max-width: 72ch; font-size: 0.95rem;">
-            Each forecast includes an <strong>80% uncertainty interval</strong>. For wastewater and measles, turn off the forecast to see just the samples. Regional lab charts show reported results only.
-          </p>
-          <div class="forecast-models">
-            <div class="model-box">
-              <h4>Respiratory Wastewater</h4>
-              <span class="model-code">Log-Scale ETS(A,Ad,N)</span>
-              <p>Damped-trend exponential smoothing fitted on log-transformed historical Kern concentrations to project 6-month trajectories without runaway extrapolation.</p>
-            </div>
-            <div class="model-box">
-              <h4>Measles Detection</h4>
-              <span class="model-code">Empirical Bayes Beta-Binomial</span>
-              <p>Recency-weighted Beta-Binomial model over CDC NWSS tested days estimating 6-month wastewater detection probability with an 80% credible interval.</p>
-            </div>
-            <div class="model-box">
-              <h4>Valley Fever Cases</h4>
-              <span class="model-code">Poisson Seasonal Rate Model</span>
-              <p>Uses Kern County’s year-to-date totals, historical trends and a seasonal pattern to estimate monthly cases for the next six months.</p>
-            </div>
-          </div>
-        </div>
+        <p class="example">Charts marked <strong>Example</strong> use simulated data. The flu B chart switches to local readings when they become available.</p>
       </div>
     </section>
 
-    <!-- Native Craft & Privacy -->
     <section class="section">
-      <div class="container">
-        <div class="section-header">
-          <div class="eyebrow">Built Native for Apple Platforms</div>
-          <h2>Fast, private, and ready offline.</h2>
-          <p>Crafted in SwiftUI, Swift Charts, SwiftData, and Metal with zero third-party ad SDKs or analytics trackers.</p>
+      <div class="container columns">
+        <div id="privacy">
+          <h2>Privacy</h2>
+          <p>You don’t need an account. Bug Chaser has no ads or tracking.</p>
+          <p>Saved reports stay on your device for offline reading. If a source is unavailable on first launch, Bug Chaser tries it again the next time you open the app. Pull down on the dashboard to refresh all sources.</p>
         </div>
-
-        <div class="craft-grid">
-          <div class="craft-card">
-            <h3>Offline-first history</h3>
-            <p>Bundled Kern County reports and 53 weeks of regional lab results let you explore the charts before your first refresh.</p>
-          </div>
-
-          <div class="craft-card">
-            <h3>iPhone &amp; iPad layouts</h3>
-            <p>Adapts from a single-column phone feed to a wider two-column arrangement on iPad.</p>
-          </div>
-
-          <div class="craft-card">
-            <h3>Adjustable charts</h3>
-            <p>Use VoiceOver to step through chart values. The dashboard adapts to larger text, and Reduce Motion stops the radar animation during refresh.</p>
-          </div>
-
-          <div class="craft-card">
-            <h3>Free, no tracking</h3>
-            <p>No subscriptions, ads, sign-in, or analytics. Bug Chaser only fetches public government datasets when you refresh.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Official Data Sources -->
-    <section id="sources" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="eyebrow">Open Public Health Feeds</div>
-          <h2>Grounded in verifiable public data.</h2>
-          <p>California and federal agencies publish the underlying reports. Bug Chaser calculates its own forecasts and labels illustrative data “Example.”</p>
-        </div>
-
-        <div class="sources-grid">
-          <div class="source-card">
-            <h3>CDPH Cal-SuWers Network</h3>
-            <p>California Department of Public Health wastewater records filtered to Kern County, normalized by PMMoV, and averaged by site and sample day (CC BY).</p>
-            <a href="https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california" target="_blank" rel="noopener noreferrer">Open California dataset &#8599;</a>
-          </div>
-
-          <div class="source-card">
-            <h3>CDC NWSS Measles Feed</h3>
-            <p>National Wastewater Surveillance System submissions tracking measles wastewater testing days for sewersheds serving Kern County.</p>
-            <a href="https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Data-for-Measles/akvg-8vrb" target="_blank" rel="noopener noreferrer">Open CDC NWSS Dataset &#8599;</a>
-          </div>
-
-          <div class="source-card">
-            <h3>CDPH Valley Fever Reports</h3>
-            <p>Preliminary year-to-date case counts by county, including Kern. Check the reporting cutoff when comparing years.</p>
-            <a href="https://www.cdph.ca.gov/cid/dcdc/valleyfeverprovisionaldashboard/" target="_blank" rel="noopener noreferrer">Open CDPH Dashboard &#8599;</a>
-          </div>
-          <div class="source-card">
-            <h3>CDC Regional Lab Reports</h3>
-            <p>Participating labs report test results each week. These regional figures can’t tell us how many people in Kern County are sick.</p>
-            <a href="https://www.cdc.gov/nrevss/php/dashboard/index.html" target="_blank" rel="noopener noreferrer">Open CDC NREVSS Dashboard &#8599;</a>
-          </div>
-        </div>
-
-        <div class="disclaimer">
-          <strong>Informational awareness only:</strong> Bug Chaser summarizes public surveillance datasets and statistical projections for community awareness. It does not provide medical advice, diagnose illness, or estimate individual risk. Always consult a qualified healthcare professional for medical guidance.
+        <div id="sources">
+          <h2>Data sources</h2>
+          <ul>
+            <li><a href="https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california" target="_blank" rel="noopener noreferrer">California wastewater samples</a></li>
+            <li><a href="https://www.cdph.ca.gov/cid/dcdc/valleyfeverprovisionaldashboard/" target="_blank" rel="noopener noreferrer">California Valley fever reports</a></li>
+            <li><a href="https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Data-for-Measles/akvg-8vrb" target="_blank" rel="noopener noreferrer">CDC measles wastewater tests</a></li>
+            <li><a href="https://www.cdc.gov/nrevss/php/dashboard/index.html" target="_blank" rel="noopener noreferrer">CDC regional lab results</a></li>
+          </ul>
+          <p>The California Department of Public Health publishes Cal-SuWers data under CC BY. Bug Chaser adjusts Kern County readings using a wastewater marker (PMMoV) and averages them by site and sample day.</p>
         </div>
       </div>
     </section>
@@ -1468,6 +964,7 @@
 
   <footer>
     <div class="container footer-inner">
+      <p>Bug Chaser shows community trends. It can’t diagnose illness, estimate your personal risk or give medical advice.</p>
       <div class="brand" style="font-size: 0.94rem;">
         <img class="brand-icon" src="/bugchaser/assets/icon-256.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px;" />
         <span>Bug Chaser · Kern County reports</span>

@@ -13,6 +13,7 @@ struct BugChaserApp: App {
                 DashboardView()
                     .modelContainer(container)
                     .environment(service)
+                    .task { await service.syncOnFirstLaunch(into: container.mainContext) }
             case .failure(let error):
                 ContentUnavailableView {
                     Label("Saved history unavailable", systemImage: "externaldrive.badge.exclamationmark")
@@ -42,7 +43,16 @@ enum LocalStore {
         if testing {
             let config = URLSessionConfiguration.ephemeral
             config.protocolClasses = [OfflineProtocol.self]
-            return SurveillanceDataService(defaults: UserDefaults(suiteName: "BugChaserTests-\(UUID())")!,
+            let defaults = UserDefaults(suiteName: "BugChaserTests-\(UUID())")!
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-BugChaserUITests") && !args.contains("-BugChaserFirstLaunch") {
+                // The regular dashboard fixture represents a previously synced installation.
+                let keys = [SurveillanceDataService.syncKey, SurveillanceDataService.measlesSyncKey,
+                            SurveillanceDataService.valleyFeverSyncKey] + CDCRegionalFeed.allCases.map(\.syncKey)
+                let saved = SampleDay.parse("2024-03-01")!
+                defaults.register(defaults: Dictionary(uniqueKeysWithValues: keys.map { ($0, saved) }))
+            }
+            return SurveillanceDataService(defaults: defaults,
                                            client: CDPHClient(session: URLSession(configuration: config)))
         }
         #endif
