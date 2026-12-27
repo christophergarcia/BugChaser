@@ -17,24 +17,15 @@ struct DataInfoSheet: View {
                             RadarArtwork(refreshing: service.isRefreshing)
                                 .frame(width: 78, height: 52)
                         }
-                        LabeledContent("CDPH wastewater") {
-                            Text(service.lastSyncedDate?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
-                        }
-                        .font(.subheadline)
-                        LabeledContent("CDC measles") {
-                            Text(service.measlesSyncedDate?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
-                        }
-                        .font(.subheadline)
-                        LabeledContent("Valley fever cases") {
-                            Text(service.valleyFeverSyncedDate?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
-                        }
-                        .font(.subheadline)
-                        ForEach(CDCRegionalFeed.allCases) { feed in
-                            LabeledContent(feed.name) {
-                                Text(service.regionalSyncedDates[feed]?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
+                        VStack(alignment: .leading, spacing: 18) {
+                            syncRow("CDPH wastewater", date: service.lastSyncedDate)
+                            syncRow("CDC measles", date: service.measlesSyncedDate)
+                            syncRow("Valley fever cases", date: service.valleyFeverSyncedDate)
+                            ForEach(CDCRegionalFeed.allCases) { feed in
+                                syncRow(feed.name, date: service.regionalSyncedDates[feed])
                             }
-                            .font(.subheadline)
                         }
+                        .reportCard()
                         Text("Bundled history and saved reports are available offline.")
                             .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                         Button {
@@ -102,6 +93,17 @@ struct DataInfoSheet: View {
         }
         .tint(BugChaserPalette.greenAccent)
         .presentationDragIndicator(.visible)
+    }
+
+    private func syncRow(_ source: String, date: Date?) -> some View {
+        let timestamp = date?.formatted(date: .abbreviated, time: .shortened) ?? "Never"
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(source).font(.footnote.weight(.semibold))
+            Text(timestamp).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(source), \(timestamp)")
+        .accessibilityIdentifier("sync.\(source)")
     }
 
     private func infoSection<Content: View>(_ title: String,

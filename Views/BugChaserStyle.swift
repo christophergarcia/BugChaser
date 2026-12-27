@@ -42,6 +42,16 @@ enum BugChaserPalette {
     }
 }
 
+extension View {
+    func reportCard() -> some View {
+        self
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(BugChaserPalette.adaptive(0xFFFFFF, 0x192321), in: RoundedRectangle(cornerRadius: 22))
+            .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(BugChaserPalette.border) }
+    }
+}
+
 struct ReportTitle: View {
     let title: String
     init(_ title: String) { self.title = title }

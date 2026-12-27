@@ -93,9 +93,7 @@ struct ReportMixCard: View {
                     .frame(maxWidth: .infinity, minHeight: 320)
             }
         }
-        .padding(16)
-        .background(BugChaserPalette.adaptive(0xFFFFFF, 0x192321), in: RoundedRectangle(cornerRadius: 22))
-        .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(BugChaserPalette.border) }
+        .reportCard()
         .onChange(of: scope) { _, newScope in
             if !newScope.showsDetections { detectionsOnly = false }
         }

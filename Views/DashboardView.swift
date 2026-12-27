@@ -9,6 +9,7 @@ struct DashboardView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
     @State private var showingInfo = false
     @State private var preview: TrendPreview = .quarter
 
@@ -21,8 +22,10 @@ struct DashboardView: View {
                 // Keep the card and its selection alive when enlarged text stacks the columns.
                 let overview = ScrollView {
                     LazyVStack(alignment: .leading, spacing: 26) {
-                        sampleStatus
                         ReportMixCard()
+                            // Let the rounded edge extend five pixels past the visible W.
+                            .padding(.leading, split ? 0 : 2.0 / 3.0)
+                            .offset(x: split ? 0 : -5 / displayScale)
                         if !split {
                             trendsSection(stacked: useStackedRows(width: geometry.size.width))
                         }
@@ -100,25 +103,23 @@ struct DashboardView: View {
 
     private var sampleStatus: some View {
         let latest = [records.last(where: { !$0.isExample })?.sampleDate, measlesDays.last?.date].compactMap { $0 }.max()
-        return VStack(alignment: .leading, spacing: 5) {
+        return VStack(spacing: 5) {
             Text(latest.map { "Latest wastewater sample · \(SampleDay.label($0))" } ?? "Awaiting wastewater samples")
                 .font(.subheadline)
-                .foregroundStyle(BugChaserPalette.muted)
                 .accessibilityIdentifier("dashboard.sampleDate")
             Group {
                 if service.isRefreshing {
                     Text("Refreshing…")
                 } else if service.lastRefreshFailed {
                     Text("Some reports couldn’t refresh. Showing saved data.")
-                        .foregroundStyle(BugChaserPalette.forecast)
                         .accessibilityIdentifier("dashboard.refreshFailed")
                 } else {
                     Text("Saved on this device")
                 }
             }
             .font(.footnote)
-            .foregroundStyle(BugChaserPalette.muted)
         }
+        .multilineTextAlignment(.center)
     }
 
     private func useStackedRows(width: CGFloat) -> Bool {
@@ -225,14 +226,16 @@ struct DashboardView: View {
     private var syncFooter: some View {
         VStack(spacing: 8) {
             if let message = service.message {
-                Text(message).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+                Text(message).font(.footnote)
             }
             Button { showingInfo = true } label: {
                 Label("CDPH & CDC data and sync", systemImage: "info.circle")
                     .font(.subheadline.weight(.medium)).foregroundStyle(BugChaserPalette.greenAccent)
                     .frame(minHeight: 44)
             }
+            sampleStatus
         }
+        .foregroundStyle(BugChaserPalette.adaptive(0x637470, 0x879895))
         .frame(maxWidth: .infinity)
     }
 }

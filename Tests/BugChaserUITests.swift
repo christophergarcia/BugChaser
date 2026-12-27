@@ -50,15 +50,45 @@ final class BugChaserUITests: XCTestCase {
         app.launchArguments.append("-BugChaserFirstLaunch")
         app.launch()
 
-        // First-launch offline sync preserves bundled data and surfaces the failure state.
-        let status = app.staticTexts["dashboard.refreshFailed"]
-        XCTAssertTrue(status.waitForExistence(timeout: 8))
-        XCTAssertTrue(status.label.contains("Showing saved data"))
         assertDashboardHeader(in: app)
 
         let chart = app.descendants(matching: .any)["mix.chart"]
         XCTAssertEqual(chart.label, "Reports by disease")
         expectReports(310, on: chart)
+        let heading = app.staticTexts["Wastewater"].frame
+        if heading.minY > chart.frame.maxY && app.frame.contains(heading) {
+            // Compare the actual stroke and glyph, since their layout frames omit optical spacing.
+            let screenshot = app.screenshot().image
+            let image = try XCTUnwrap(screenshot.cgImage)
+            let scale = CGFloat(image.width) / app.frame.width
+            func firstInk(in rect: CGRect) throws -> Int {
+                let crop = try XCTUnwrap(image.cropping(to: rect.applying(.init(scaleX: scale, y: scale)).integral))
+                let bitmap = try XCTUnwrap(CGContext(data: nil, width: crop.width, height: crop.height,
+                    bitsPerComponent: 8, bytesPerRow: crop.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                bitmap.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+                let pixels = try XCTUnwrap(bitmap.data).assumingMemoryBound(to: UInt8.self)
+                for x in 1..<crop.width {
+                    for y in 0..<crop.height {
+                        let row = y * crop.width * 4 + 1
+                        if abs(Int(pixels[row + x * 4]) - Int(pixels[row])) > 15 { return x }
+                    }
+                }
+                XCTFail("No visible edge in screenshot")
+                return -1
+            }
+            let strip = CGRect(x: heading.minX - 6, y: heading.minY, width: 18, height: heading.height)
+            let border = try firstInk(in: strip.offsetBy(dx: 0, dy: chart.frame.midY - strip.midY))
+            XCTAssertEqual(border, try firstInk(in: strip) - 5)
+        }
+        // On short displays the audit samples only the top pixels of the first trend.
+        let trend = app.staticTexts["-17%"].firstMatch
+        if trend.exists && trend.frame.maxY > app.frame.maxY && trend.frame.minY < app.frame.maxY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.8))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -80)),
+                        withVelocity: .slow, thenHoldForDuration: 0.3)
+            XCTAssertTrue(app.frame.contains(trend.frame))
+        }
         try app.performAccessibilityAudit(for: [.textClipped, .contrast, .sufficientElementDescription, .hitRegion])
 
         // Exercise Reports by disease selection and drill into detail chart.
@@ -80,7 +110,8 @@ final class BugChaserUITests: XCTestCase {
         historyChart.coordinate(withNormalizedOffset: CGVector(dx: 0.30, dy: 0.5))
             .press(forDuration: 0.1, thenDragTo: historyChart.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
         XCTAssertTrue((historyChart.value as? String)?.hasPrefix("Predicted") == true)
-        app.navigationBars.buttons.firstMatch.tap()
+        let back = app.buttons["BackButton"]
+        if back.exists { back.tap() } else { app.navigationBars.buttons.firstMatch.tap() }
 
         // Source filter and Detection days toggle.
         let source = app.buttons["mix.source"]
@@ -110,22 +141,93 @@ final class BugChaserUITests: XCTestCase {
     }
 
     @MainActor
+    func testLastSyncedRows() throws {
+        for largeText in [false, true] {
+            let app = reviewApp(largeText: largeText)
+            if !largeText { app.launchArguments.append("-BugChaserFirstLaunch") }
+            app.launch()
+            app.buttons["Data and sync information"].tap()
+            let first = app.otherElements["sync.CDPH wastewater"]
+            XCTAssertTrue(first.waitForExistence(timeout: 5))
+            var previous: CGRect?
+            for name in ["CDPH wastewater", "CDC measles", "Valley fever cases", "Norovirus", "Rhinovirus / enterovirus"] {
+                let row = app.otherElements["sync.\(name)"]
+                let prefix = "\(name), "
+                XCTAssertTrue(row.label.hasPrefix(prefix))
+                let stamp = row.label.dropFirst(prefix.count)
+                XCTAssertFalse(stamp.isEmpty)
+                XCTAssertEqual(stamp == "Never", !largeText)
+                let frame = row.frame
+                XCTAssertGreaterThan(frame.height, 30)
+                if !largeText { XCTAssertLessThan(frame.height, 39) }
+                if let previous {
+                    XCTAssertEqual(frame.minX, previous.minX, accuracy: 1)
+                    XCTAssertGreaterThanOrEqual(frame.minY - previous.maxY, 16)
+                }
+                previous = frame
+            }
+            try app.performAccessibilityAudit(for: [.textClipped, .contrast, .sufficientElementDescription]) { issue in
+                // The system glass toolbar button is outside the source list under test.
+                issue.auditType == .contrast && issue.element?.label == "Done"
+            }
+            let list = app.scrollViews.firstMatch
+            for _ in 0..<2 {
+                list.swipeUp(velocity: .fast)
+                XCTAssertFalse(first.isHittable)
+                list.swipeDown(velocity: .fast)
+                XCTAssertTrue(first.isHittable)
+            }
+            app.buttons["Done"].tap()
+        }
+    }
+
+    @MainActor
     func testAccessibilityLargeText() throws {
         let app = reviewApp(largeText: true)
         app.launch()
         XCTAssertTrue(app.buttons["mix.source"].waitForExistence(timeout: 8))
         assertDashboardHeader(in: app)
 
-        let text = app.staticTexts["dashboard.sampleDate"]
-        XCTAssertTrue(text.exists)
-        XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(text.frame))
-        XCTAssertFalse(text.label.contains("…"))
-
         let covid = app.buttons["mix.legend.covid19"]
         revealBelow(covid, in: app)
         XCTAssertGreaterThanOrEqual(covid.frame.height, 44)
         XCTAssertFalse(covid.label.contains("…"))
         try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription, .hitRegion])
+
+        try checkSampleFooter(in: app)
+    }
+
+    @MainActor
+    func testSampleFooter() throws {
+        let app = reviewApp()
+        app.launchArguments.append("-BugChaserFirstLaunch")
+        app.launch()
+        XCTAssertTrue(app.buttons["mix.source"].waitForExistence(timeout: 8))
+        try checkSampleFooter(in: app)
+        // First-launch offline sync preserves bundled data and surfaces the failure state.
+        let status = app.staticTexts["dashboard.refreshFailed"]
+        XCTAssertTrue(status.waitForExistence(timeout: 8))
+        XCTAssertTrue(status.label.contains("Showing saved data"))
+        XCTAssertGreaterThanOrEqual(status.frame.minY, app.staticTexts["dashboard.sampleDate"].frame.maxY)
+    }
+
+    @MainActor
+    private func checkSampleFooter(in app: XCUIApplication) throws {
+        let list = app.scrollViews.firstMatch
+        let text = app.staticTexts["dashboard.sampleDate"]
+        for _ in 0..<8 {
+            list.swipeUp(velocity: XCUIGestureVelocity(rawValue: 3_200))
+            if text.exists && text.isHittable { break }
+        }
+        XCTAssertTrue(text.isHittable)
+        XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(text.frame))
+        XCTAssertFalse(text.label.contains("…"))
+
+        let sync = app.buttons["CDPH & CDC data and sync"]
+        XCTAssertTrue(sync.isHittable)
+        XCTAssertGreaterThanOrEqual(text.frame.minY, sync.frame.maxY)
+        XCTAssertTrue(text.label.hasPrefix("Latest wastewater sample"))
+        try app.performAccessibilityAudit(for: [.textClipped, .contrast])
     }
 
     @MainActor
@@ -139,7 +241,6 @@ final class BugChaserUITests: XCTestCase {
         let launch = ProcessInfo.processInfo.systemUptime - start
         print("Launch to content including XCTest overhead: \(launch) s")
         XCTAssertLessThan(launch, 8)
-        XCTAssertTrue(app.staticTexts["dashboard.refreshFailed"].waitForExistence(timeout: 4))
         let list = app.scrollViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 4))
         let options = XCTMeasureOptions()
@@ -153,8 +254,9 @@ final class BugChaserUITests: XCTestCase {
             let began = ProcessInfo.processInfo.systemUptime
             list.swipeUp(velocity: fling)
             XCTAssertTrue(app.buttons["CDPH & CDC data and sync"].isHittable)
-            list.swipeDown(velocity: fling)
             XCTAssertTrue(app.staticTexts["dashboard.sampleDate"].isHittable)
+            list.swipeDown(velocity: fling)
+            XCTAssertTrue(app.buttons["mix.source"].isHittable)
             let elapsed = ProcessInfo.processInfo.systemUptime - began
             print("Scroll round \(round) including XCTest waits: \(elapsed) s")
             XCTAssertLessThan(elapsed, 9)
