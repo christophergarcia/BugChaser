@@ -25,6 +25,7 @@ struct FunctionalFuzz {
             try revisions()
             for _ in 0..<100 { try reportMix() }
             for _ in 0..<100 { try firstSync() }
+            for _ in 0..<90_000 { try history() }
         } catch {
             print("error: case \(index), \(error). Replay with Tests/prebuild.sh \(seed)")
             exit(1)
@@ -63,6 +64,24 @@ struct FunctionalFuzz {
     }
 
     // Exercise UTC day boundaries independently of the user's time zone and calendar.
+    private mutating func history() throws {
+        index += 1
+        let now = Date(timeIntervalSince1970: Double(random.int(10_000...30_000) * 86400))
+        let age = random.int(-5...65)
+        let latest = now.addingTimeInterval(Double(-age * 86400))
+        let monthly = random.int(0...1) == 1
+        let state = ReportAge(latest, monthly: monthly, now: now)
+        try check(state.days == age && state.isOlder == (age > (monthly ? 45 : 14)),
+                  "age=\(age) monthly=\(monthly) now=\(now)")
+        let distance = random.int(360...368)
+        let value = Double(random.int(0...100))
+        let rows = [DailyPoint(date: latest.addingTimeInterval(Double(-distance * 86400)), value: value),
+                    DailyPoint(date: latest, value: 35)]
+        let result = YearComparison(rows, measure: .positivity)
+        try check(result?.recent.value == 35 && result?.prior?.value == (distance == 364 ? value : nil),
+                  "weekly rows=\(rows)")
+    }
+
     private mutating func calendar() throws {
         index += 1
         let day = random.int(-40_000...55_000)

@@ -64,6 +64,12 @@ struct RegionalTrendDetail: View {
                         .onChange(of: timeframe) { _, _ in selectedDate = nil }
                     let start = timeframe.start(ending: latest.date)
                     history(weeks.filter { $0.date >= start }, latest: latest, start: start)
+                    let points = weeks.map { DailyPoint(date: $0.date, value: $0.percent) }
+                    if let comparison = YearComparison(points, measure: .positivity) {
+                        HistoryReport(title: feed.name, region: "\(feed.region) · \(feed.measure)",
+                                      source: "CDC · NREVSS regional lab surveillance", comparison: comparison,
+                                      points: points.filter { $0.date >= start })
+                    }
                 } else {
                     ContentUnavailableView("No regional reports", systemImage: "chart.bar")
                 }
@@ -127,10 +133,7 @@ struct RegionalTrendDetail: View {
                 AxisGridLine()
                 AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent.percent)
             } }
-            .chartXSelection(value: $selectedDate)
-            .chartGesture { proxy in
-                DragGesture(minimumDistance: 0).onChanged { proxy.selectXValue(at: $0.location.x) }
-            }
+            .historySelection($selectedDate)
             .environment(\.timeZone, .gmt)
             .frame(height: 235)
             .padding(.top, 12)

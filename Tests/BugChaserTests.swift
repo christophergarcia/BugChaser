@@ -766,3 +766,48 @@ private final class PortalStub: URLProtocol {
     }
     override func stopLoading() {}
 }
+
+extension BugChaserTests {
+    func testYearComparisonWindowsAndWeights() throws {
+        let end = SampleDay.parse("2024-02-29")!
+        let prior = SampleDay.parse("2023-02-28")!
+        let points = [
+            DailyPoint(date: SampleDay.offset(-7, from: prior), value: 99),
+            DailyPoint(date: prior, value: 0),
+            DailyPoint(date: SampleDay.offset(-7, from: end), value: 99),
+            DailyPoint(date: SampleDay.offset(-6, from: end), value: 2, sampleCount: 3),
+            DailyPoint(date: end, value: 6)
+        ]
+        let comparison = try XCTUnwrap(YearComparison(points, measure: .concentration))
+        XCTAssertEqual(comparison.recent.value, 3)
+        XCTAssertEqual(comparison.prior?.date, prior)
+        XCTAssertEqual(comparison.prior?.value, 0)
+        XCTAssertEqual(comparison.difference, "Up from zero")
+        XCTAssertNil(YearComparison([], measure: .detections))
+        let gap = try XCTUnwrap(YearComparison([DailyPoint(date: end, value: 0)], measure: .detections))
+        XCTAssertNil(gap.prior)
+        XCTAssertEqual(gap.formatted(gap.recent), "0 of 1")
+    }
+
+    func testWeeklyAndSuppressedComparisons() throws {
+        let points = [DailyPoint(date: SampleDay.offset(-364, from: anchor), value: 8),
+                      DailyPoint(date: anchor, value: 12)]
+        let weekly = try XCTUnwrap(YearComparison(points, measure: .positivity))
+        XCTAssertEqual(weekly.prior?.value, 8)
+        XCTAssertTrue(weekly.difference?.contains("percentage points") == true)
+        let current = ValleyFeverReport(.init(cutoff: anchor, cases: 12))
+        let previous = ValleyFeverReport(.init(cutoff: SampleDay.parse("2023-03-01")!, cases: nil))
+        XCTAssertNil(YearComparison(current: current, reports: [previous])?.prior)
+        XCTAssertNil(YearComparison(current: previous, reports: []))
+    }
+
+    func testReportAgeUsesObservationDay() {
+        for limit in [14, 45] {
+            XCTAssertFalse(ReportAge(SampleDay.offset(-limit, from: anchor), monthly: limit == 45, now: anchor).isOlder)
+            XCTAssertTrue(ReportAge(SampleDay.offset(-limit - 1, from: anchor), monthly: limit == 45, now: anchor).isOlder)
+        }
+        XCTAssertEqual(ReportAge(nil).label, "No reports")
+        XCTAssertEqual(ReportAge(anchor, now: anchor.addingTimeInterval(86399)).days, 0)
+        XCTAssertEqual(ReportAge(anchor, now: SampleDay.offset(-1, from: anchor)).label, "Future date")
+    }
+}

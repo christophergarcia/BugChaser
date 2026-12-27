@@ -50,6 +50,14 @@ struct ValleyFeverDetailView: View {
                         }
                     }
 
+                    if let comparison = YearComparison(current: current, reports: reports) {
+                        let observations = reports.reversed().compactMap { report in
+                            report.cases.map { DailyPoint(date: report.cutoff, value: Double($0)) }
+                        }
+                        HistoryReport(title: "Valley fever", region: "Kern County",
+                                      source: "CDPH · Preliminary Valley fever reports", comparison: comparison,
+                                      points: observations)
+                    }
                     if let forecast = DiseaseForecaster.forecastValleyFever(reports) {
                         Divider()
                         ValleyForecastChart(forecast: forecast)
@@ -182,11 +190,7 @@ private struct ValleyForecastChart: View {
                     }
                 }
             }
-            .chartXSelection(value: $selectedLabel)
-            .chartGesture { proxy in
-                DragGesture(minimumDistance: 0)
-                    .onChanged { proxy.selectXValue(at: $0.location.x) }
-            }
+            .historySelection($selectedLabel)
             .frame(height: 220)
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("valley.chart")

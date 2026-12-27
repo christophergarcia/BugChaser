@@ -425,3 +425,27 @@ struct ForecastControl: View {
         .accessibilityLabel("Show 6-month forecast")
     }
 }
+
+// Leave vertical scrolling to the enclosing scroll view, including over the plot.
+extension View {
+    func historySelection<Value: Plottable>(_ selection: Binding<Value?>) -> some View {
+        chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let plot = proxy.plotFrame {
+                    let frame = geometry[plot]
+                    let select: (CGPoint) -> Void = { location in
+                        let x = min(max(0, location.x - frame.minX), frame.width)
+                        if let value = proxy.value(atX: x, as: Value.self) { selection.wrappedValue = value }
+                    }
+                    Color.clear.contentShape(Rectangle())
+                        .simultaneousGesture(SpatialTapGesture().onEnded { select($0.location) })
+                        .simultaneousGesture(DragGesture(minimumDistance: 36).onChanged { drag in
+                            if abs(drag.translation.width) > abs(drag.translation.height) {
+                                select(drag.location)
+                            }
+                        })
+                }
+            }
+        }
+    }
+}

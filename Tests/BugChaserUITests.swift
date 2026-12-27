@@ -141,6 +141,53 @@ final class BugChaserUITests: XCTestCase {
     }
 
     @MainActor
+    private func previewReport(in app: XCUIApplication, expectedTitle: String) throws {
+        let open = app.buttons["report.preview"]
+        revealBelow(open, in: app)
+        let start = ProcessInfo.processInfo.systemUptime
+        open.tap()
+        let image = app.images["report.image"]
+        XCTAssertTrue(image.waitForExistence(timeout: 5))
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
+        print("Report preview including XCTest waits: \(elapsed) s")
+        XCTAssertLessThan(elapsed, 5)
+        XCTAssertTrue(image.label.contains(expectedTitle))
+        XCTAssertGreaterThan(image.frame.height, 150)
+        XCTAssertTrue(app.buttons["report.share"].isHittable)
+        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
+        let close = app.buttons["Close"]
+        XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 3))
+        close.tap()
+        XCTAssertTrue(image.waitForNonExistence(timeout: 4))
+    }
+
+    @MainActor
+    func testReportPreviews() throws {
+        let app = reviewApp()
+        app.launch()
+        XCTAssertTrue(app.buttons["mix.source"].waitForExistence(timeout: 8))
+        try previewReport(in: app, expectedTitle: "Reports by disease")
+        var rng = SeededRandom(20261227)
+        let series = [("covid19", "COVID-19"), ("norovirus", "Norovirus"),
+                      ("measles", "Measles"), ("valleyFever", "Valley fever")]
+        for (key, title) in series.shuffled(using: &rng) {
+            let item = app.buttons["mix.legend.\(key)"]
+            item.tap()
+            app.buttons["mix.detail"].tap()
+            let heading = app.staticTexts["This time last year"]
+            revealBelow(heading, in: app)
+            if key == "covid19" || key == "measles" {
+                XCTAssertTrue(app.staticTexts["comparison.missing"].exists)
+            } else {
+                XCTAssertFalse(app.staticTexts["comparison.missing"].exists)
+            }
+            try previewReport(in: app, expectedTitle: title)
+            let back = app.buttons["BackButton"]
+            if back.exists { back.tap() } else { app.navigationBars.buttons.firstMatch.tap() }
+        }
+    }
+
+    @MainActor
     func testLastSyncedRows() throws {
         for largeText in [false, true] {
             let app = reviewApp(largeText: largeText)
@@ -156,7 +203,8 @@ final class BugChaserUITests: XCTestCase {
                 XCTAssertTrue(row.label.hasPrefix(prefix))
                 let stamp = row.label.dropFirst(prefix.count)
                 XCTAssertFalse(stamp.isEmpty)
-                XCTAssertEqual(stamp == "Never", !largeText)
+                XCTAssertEqual(stamp.hasPrefix("Never,"), !largeText)
+                XCTAssertTrue(stamp.contains("days old"))
                 let frame = row.frame
                 XCTAssertGreaterThan(frame.height, 30)
                 if !largeText { XCTAssertLessThan(frame.height, 39) }

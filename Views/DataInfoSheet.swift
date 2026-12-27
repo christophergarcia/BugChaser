@@ -6,6 +6,12 @@ struct DataInfoSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(SurveillanceDataService.self) private var service
 
+    @Query(sort: \SurveillanceRecord.sampleDate, order: .reverse) private var samples: [SurveillanceRecord]
+    @Query(sort: \MeaslesDay.date, order: .reverse) private var tests: [MeaslesDay]
+    @Query(sort: \ValleyFeverReport.cutoff, order: .reverse) private var cases: [ValleyFeverReport]
+    @Query(sort: \RegionalWeek.date, order: .reverse) private var weeks: [RegionalWeek]
+    @Environment(\.dynamicTypeSize) private var textSize
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -18,15 +24,19 @@ struct DataInfoSheet: View {
                                 .frame(width: 78, height: 52)
                         }
                         VStack(alignment: .leading, spacing: 18) {
-                            syncRow("CDPH wastewater", date: service.lastSyncedDate)
-                            syncRow("CDC measles", date: service.measlesSyncedDate)
-                            syncRow("Valley fever cases", date: service.valleyFeverSyncedDate)
+                            syncRow("CDPH wastewater", date: service.lastSyncedDate,
+                                    latest: samples.first { !$0.isExample && $0.county == "Kern" }?.sampleDate)
+                            syncRow("CDC measles", date: service.measlesSyncedDate,
+                                    latest: tests.first?.date)
+                            syncRow("Valley fever cases", date: service.valleyFeverSyncedDate,
+                                    latest: cases.first?.cutoff, monthly: true)
                             ForEach(CDCRegionalFeed.allCases) { feed in
-                                syncRow(feed.name, date: service.regionalSyncedDates[feed])
+                                syncRow(feed.name, date: service.regionalSyncedDates[feed],
+                                    latest: weeks.first { $0.dataset == feed.rawValue }?.date)
                             }
                         }
                         .reportCard()
-                        Text("Bundled history and saved reports are available offline.")
+                        Text("Clocks show the age of the latest report. Amber means over 14 days, or 45 days for monthly Valley fever counts. Saved reports are available offline.")
                             .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                         Button {
                             Task { try? await service.refresh(into: context) }
@@ -95,14 +105,21 @@ struct DataInfoSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func syncRow(_ source: String, date: Date?) -> some View {
+    private func syncRow(_ source: String, date: Date?, latest: Date?, monthly: Bool = false) -> some View {
         let timestamp = date?.formatted(date: .abbreviated, time: .shortened) ?? "Never"
-        return VStack(alignment: .leading, spacing: 3) {
-            Text(source).font(.footnote.weight(.semibold))
-            Text(timestamp).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+        let age = ReportAge(latest, monthly: monthly)
+        let layout = textSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        return layout {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(source).font(.footnote.weight(.semibold))
+                Text(timestamp).font(.footnote).foregroundStyle(BugChaserPalette.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            AgeIndicator(age: age)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(source), \(timestamp)")
+        .accessibilityLabel("\(source), \(timestamp), latest report, \(age.label)")
         .accessibilityIdentifier("sync.\(source)")
     }
 

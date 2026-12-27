@@ -228,11 +228,7 @@ private struct ConcentrationChart: View {
                     }
                 }
             }
-            .chartXSelection(value: $selectedDate)
-            .chartGesture { proxy in
-                DragGesture(minimumDistance: 0)
-                    .onChanged { proxy.selectXValue(at: $0.location.x) }
-            }
+            .historySelection($selectedDate)
             .environment(\.timeZone, .gmt)
             .frame(height: 234)
             .accessibilityElement(children: .ignore)
@@ -258,6 +254,11 @@ private struct ConcentrationChart: View {
             }
             Text("Drag across the chart to inspect values.")
                 .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+            if !series.isExample, let comparison = YearComparison(series.points, measure: .concentration) {
+                HistoryReport(title: pathogen.name, region: "Kern County wastewater",
+                              source: "CDPH · Cal-SuWers wastewater surveillance", comparison: comparison,
+                              points: points.map { DailyPoint(date: $0.date, value: $0.perMillion) })
+            }
         }
     }
 
@@ -414,10 +415,7 @@ private struct MeaslesHistory: View {
                     }
                 }
             }
-            .chartXSelection(value: $inspectionDate)
-            .chartGesture { proxy in
-                DragGesture(minimumDistance: 0).onChanged { proxy.selectXValue(at: $0.location.x) }
-            }
+            .historySelection($inspectionDate)
             .environment(\.timeZone, .gmt)
             .frame(height: 220)
             .accessibilityElement(children: .ignore)
@@ -447,6 +445,12 @@ private struct MeaslesHistory: View {
             }
             Text("Each dot is a tested day. Dots at 100% show detections. Drag to inspect a date.")
                 .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+        }
+        let observations = days.map { DailyPoint(date: $0.date, value: $0.detected ? 1 : 0) }
+        if let comparison = YearComparison(observations, measure: .detections) {
+            HistoryReport(title: "Measles", region: "Kern County wastewater",
+                          source: "CDC · National Wastewater Surveillance System", comparison: comparison,
+                          points: observations.filter { $0.date >= start })
         }
         Divider()
         VStack(alignment: .leading, spacing: 9) {

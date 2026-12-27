@@ -136,6 +136,12 @@ struct ReportMixCard: View {
                 }
             }
             Spacer(minLength: 0)
+            if let mix, mix.total > 0, let start = mix.start, let end = mix.end {
+                ReportShareButton(title: mix.detectionsOnly ? "Detection days by disease" : "Reports by disease") {
+                    MixArtwork(mix: mix, start: start, end: end)
+                }
+                .labelStyle(.iconOnly).frame(width: 44)
+            }
             Button { showingGuide = true } label: {
                 Image(systemName: "questionmark.circle").font(.title3).frame(width: 44, height: 44)
             }

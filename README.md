@@ -21,6 +21,14 @@
 
 The screenshots and video tour use synthetic data to illustrate the controls. Check the sample and sync dates in the app for the latest reports.
 
+## Compare and share reports
+
+Open a disease detail and scroll to **This time last year**. Wastewater concentrations use sample-weighted seven-day averages ending on the latest observation and the corresponding calendar date a year earlier. Measles compares detection days with tested days in those windows. A missing observation never counts as a negative test. Regional reports compare test positivity exactly 52 weeks apart, in percentage points. Valley fever compares preliminary totals through matching year-to-date cutoffs. A missing comparison means the saved data lacks that period.
+
+In **Data & sync**, each clock shows the age of the newest observation in that feed, measured in UTC calendar days. The timestamp below the source is the last successful sync in local time. Amber highlights ages over 14 days for wastewater and lab data or 45 days for monthly Valley fever data. These are display thresholds chosen for the app. They do not establish a publication deadline.
+
+Use the share icon on **Reports by disease** for the current filters or **Share report** in a detail for the selected history range. The dated image includes attribution and observed data only. Review it before using **Share image** to open the system share sheet. Rendering happens locally. Examples and forecasts stay out of exports.
+
 ## What the dashboard measures
 
 **Reports by disease** shows how often each disease has data. Tap a slice or a disease name for its count, share and latest report date. Tap the selection again to clear it, or open the full chart from the details. VoiceOver users can adjust the chart or select a name.
@@ -80,9 +88,11 @@ Use a booted iPhone Simulator and the [browser test environment](Tests/check_web
 Tests/verify.sh --push "$SIM_UDID" && python Tests/check_web.py --push
 ```
 
-The push check runs the unit tests and [10,225 randomized cases](Tests/Host/FunctionalFuzz.swift) once on the host, then builds the app with the usual unit checks. The Simulator runs app-hosted tests and core [functional and accessibility tests](Tests/BugChaserUITests.swift) covering offline first-launch sync, report filtering, detail chart navigation, enlarged text and contrast. The browser exercises the product page in mobile light and desktop dark layouts and reports timings. Performance limits apply at release.
+The push check runs the unit tests and [100,225 randomized cases](Tests/Host/FunctionalFuzz.swift) once on the host, then builds the app with the usual unit checks. The Simulator runs app-hosted tests and core [functional and accessibility tests](Tests/BugChaserUITests.swift) covering offline first-launch sync, report filtering, detail chart navigation, enlarged text and contrast. The browser exercises the product page in mobile light and desktop dark layouts and reports timings. Performance limits apply at release.
 
-To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Supplying a seed compiles the additional fuzz harness. Each pass covers 2,500 UTC dates, 5,500 chart filters, sparkline positions and selections, 1,900 weighted summaries, 100 grouped series, 100 report and detection breakdowns by site and date, 100 first-launch and retry sequences, and 25 SwiftData updates including stale and empty snapshots.
+To replay the host checks alone, run `Tests/prebuild.sh 20261224` or supply another unsigned decimal seed. Supplying a seed compiles the additional fuzz harness. Each pass covers 2,500 UTC dates, 5,500 chart filters, sparkline positions and selections, 1,900 weighted summaries, 100 grouped series, 100 report and detection breakdowns by site and date, 100 first-launch and retry sequences, 90,000 report age and comparison checks, and 25 SwiftData updates including stale and empty snapshots.
+
+The report preview UI test uses navigation seed 20261227. Each dashboard or detail preview must become available in under five seconds including XCTest overhead. Run it with `-only-testing:BugChaserUITests/BugChaserUITests/testReportPreviews` on the Bug Chaser scheme.
 
 ### Before release
 
