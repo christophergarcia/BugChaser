@@ -21,6 +21,12 @@
 
 The screenshots and video tour use synthetic data to illustrate the controls. Check the sample and sync dates in the app for the latest reports.
 
+## Compare wastewater activity by area
+
+Open COVID-19, influenza A or RSV and scroll to **Wastewater activity by area**. The solid line shows Kern County, the dashed line shows California and the dotted line shows the United States. Tap or drag to read all three values for a week. The history picker changes the period ending on the latest Kern reporting week.
+
+Each line uses the weekly median of [CDC NWSS site activity levels](https://data.cdc.gov/d/atcp-73re) for reporting sites in that area. These are unweighted site summaries calculated for Bug Chaser. They use a different scale from the CDPH concentrations and forecasts above. Missing weeks break the line. Opening a supported detail loads saved or bundled readings and checks for updates once a day or after a new county sync.
+
 ## Compare and share reports
 
 Open a disease detail and scroll to **This time last year**. Wastewater concentrations use sample-weighted seven-day averages ending on the latest observation and the corresponding calendar date a year earlier. Measles compares detection days with tested days in those windows. A missing observation never counts as a negative test. Regional reports compare test positivity exactly 52 weeks apart, in percentage points. Valley fever compares preliminary totals through matching year-to-date cutoffs. A missing comparison means the saved data lacks that period.

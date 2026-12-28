@@ -5,3 +5,4 @@ $(SRCROOT)/Resources/cdc_yewv-3x24.json
 $(SRCROOT)/Resources/kern_measles_cdc.json
 $(SRCROOT)/Resources/kern_valley_fever.json
 $(SRCROOT)/Resources/kern_wastewater_seed.json
+$(SRCROOT)/Resources/cdc_activity.json

@@ -1,0 +1,2528 @@
+{
+  "kern": [
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "17.05"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "RSV",
+      "activity": "6.08"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.33"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "17.3"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "RSV",
+      "activity": "5.98"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.96"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "11.06"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "RSV",
+      "activity": "7.75"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.7"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "16.43"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "RSV",
+      "activity": "3.46"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.11"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "10.75"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "RSV",
+      "activity": "6.53"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.09"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.9"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "RSV",
+      "activity": "1.68"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.04"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.18"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "RSV",
+      "activity": "1.96"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.02"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.94"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "RSV",
+      "activity": "2.93"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.94"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.59"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "RSV",
+      "activity": "1.85"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "12.5"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.82"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "RSV",
+      "activity": "1.21"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "12.65"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.61"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.62"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.19"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "RSV",
+      "activity": "2.91"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "14.12"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.46"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "30.97"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.26"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "12.62"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.5"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.18"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.5"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7.81"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.87"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "6.89"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "6.72"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.55"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.23"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.11"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.13"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.71"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.76"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.27"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.62"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.87"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "RSV",
+      "activity": "2.23"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.78"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.68"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.61"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "RSV",
+      "activity": "3.85"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.51"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.27"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "RSV",
+      "activity": "1.88"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.62"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "RSV",
+      "activity": "3.2"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.46"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.27"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "RSV",
+      "activity": "2.48"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.87"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.54"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "RSV",
+      "activity": "2.27"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.29"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.95"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "RSV",
+      "activity": "4.69"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.41"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.76"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "RSV",
+      "activity": "7.62"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.59"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "7.2"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "RSV",
+      "activity": "8.42"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "0.92"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.11"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "RSV",
+      "activity": "6.61"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.62"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.37"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "RSV",
+      "activity": "11.28"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.27"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "7.96"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "RSV",
+      "activity": "10.36"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.67"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "11.73"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "RSV",
+      "activity": "12.25"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.68"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "11.59"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "RSV",
+      "activity": "11.92"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.77"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "15.07"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "RSV",
+      "activity": "10.25"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.85"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.64"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "RSV",
+      "activity": "5.79"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.38"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "17.45"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "RSV",
+      "activity": "20.88"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.1"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "16.96"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "RSV",
+      "activity": "7.95"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.52"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "13.67"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "RSV",
+      "activity": "4.91"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.84"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.5"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.29"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.86"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "RSV",
+      "activity": "2.19"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.95"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.31"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "RSV",
+      "activity": "1.41"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.22"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.24"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.84"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.85"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.25"
+    },
+    {
+      "week_end": "2025-11-15",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-15",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-15",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.12"
+    },
+    {
+      "week_end": "2025-11-08",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-08",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-08",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.67"
+    },
+    {
+      "week_end": "2025-11-01",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-01",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-01",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.72"
+    },
+    {
+      "week_end": "2025-10-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-10-25",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-10-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.16"
+    }
+  ],
+  "california": [
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.395"
+    },
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "RSV",
+      "activity": "5.38"
+    },
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.415"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.72"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "RSV",
+      "activity": "4.2"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.3"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.46"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "RSV",
+      "activity": "2.75"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.75"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.2"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "RSV",
+      "activity": "1.97"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7.95"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "7.745"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "RSV",
+      "activity": "1.635"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.115"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.77"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.015"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.55"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.065"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.74"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.96"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "5.79"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "8.73"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.195"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.525"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.065"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.775"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.7"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.935"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.055"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "12.57"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.46"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "12.19"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "11.73"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "9.99"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7.915"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7.975"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "6.5"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.87"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.97"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.09"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.065"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.49"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.035"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.91"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.355"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.76"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.51"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.24"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "RSV",
+      "activity": "1.83"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.57"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "RSV",
+      "activity": "2.445"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.295"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "RSV",
+      "activity": "2.475"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.27"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "RSV",
+      "activity": "3.055"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.48"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.395"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "RSV",
+      "activity": "3.63"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.555"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.51"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "RSV",
+      "activity": "4.635"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.61"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.09"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "RSV",
+      "activity": "5.675"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.66"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.92"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "RSV",
+      "activity": "6.34"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.575"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.985"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "RSV",
+      "activity": "6.695"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.41"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.905"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "RSV",
+      "activity": "7.995"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.515"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.29"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "RSV",
+      "activity": "7.65"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.44"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.24"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "RSV",
+      "activity": "8.23"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.82"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "7.875"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "RSV",
+      "activity": "9.7"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.695"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "10.585"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "RSV",
+      "activity": "10.2"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.795"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "11.09"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "RSV",
+      "activity": "9.11"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.83"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "10.16"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "RSV",
+      "activity": "9.19"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.3"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "9.39"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "RSV",
+      "activity": "8.02"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.22"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.31"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "RSV",
+      "activity": "8"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.36"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.68"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "RSV",
+      "activity": "7.29"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.65"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.17"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "RSV",
+      "activity": "5.56"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.31"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "Influenza A virus",
+      "activity": "7.135"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "RSV",
+      "activity": "4.465"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.125"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "5.58"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "RSV",
+      "activity": "3.79"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.44"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.19"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "RSV",
+      "activity": "3.89"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.18"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.295"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "RSV",
+      "activity": "2.73"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.165"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.7"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "RSV",
+      "activity": "2.03"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.65"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "RSV",
+      "activity": "1.56"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.68"
+    }
+  ],
+  "national": [
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "Influenza A virus",
+      "activity": "5.54"
+    },
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-12-12",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.44"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "5.555"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-12-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "10.84"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.07"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-11-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7.865"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.42"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-11-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "7"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.33"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-11-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.895"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.98"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-11-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.41"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.69"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.39"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.04"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.045"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-10-03",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.325"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-26",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.84"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-19",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.085"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-12",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.24"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-09-05",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.71"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.34"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.79"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-15",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.3"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-08",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.79"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-08-01",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.53"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.29"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-07-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-27",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-06-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-30",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-23",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-16",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-09",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-05-02",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.05"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-25",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.04"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-18",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.41"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "RSV",
+      "activity": "1.15"
+    },
+    {
+      "week_end": "2026-04-11",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.6"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "RSV",
+      "activity": "1.855"
+    },
+    {
+      "week_end": "2026-04-04",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "1.955"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "RSV",
+      "activity": "2.43"
+    },
+    {
+      "week_end": "2026-03-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.115"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "RSV",
+      "activity": "3.245"
+    },
+    {
+      "week_end": "2026-03-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.32"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "RSV",
+      "activity": "3.435"
+    },
+    {
+      "week_end": "2026-03-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.29"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "RSV",
+      "activity": "5.03"
+    },
+    {
+      "week_end": "2026-03-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.67"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.3"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "RSV",
+      "activity": "5.67"
+    },
+    {
+      "week_end": "2026-02-28",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.04"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.29"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "RSV",
+      "activity": "5.025"
+    },
+    {
+      "week_end": "2026-02-21",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.59"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "Influenza A virus",
+      "activity": "3.25"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "RSV",
+      "activity": "5.46"
+    },
+    {
+      "week_end": "2026-02-14",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.54"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.31"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "RSV",
+      "activity": "4.91"
+    },
+    {
+      "week_end": "2026-02-07",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.68"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "Influenza A virus",
+      "activity": "5.18"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "RSV",
+      "activity": "3.785"
+    },
+    {
+      "week_end": "2026-01-31",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.53"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.85"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "RSV",
+      "activity": "3.61"
+    },
+    {
+      "week_end": "2026-01-24",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.72"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "Influenza A virus",
+      "activity": "4.35"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "RSV",
+      "activity": "2.36"
+    },
+    {
+      "week_end": "2026-01-17",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "4.815"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "Influenza A virus",
+      "activity": "8.22"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "RSV",
+      "activity": "3.515"
+    },
+    {
+      "week_end": "2026-01-10",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "6.76"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "Influenza A virus",
+      "activity": "10.725"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "RSV",
+      "activity": "2.05"
+    },
+    {
+      "week_end": "2026-01-03",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "6.585"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "Influenza A virus",
+      "activity": "10.34"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-12-27",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.23"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "Influenza A virus",
+      "activity": "6.22"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-12-20",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "5.05"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "Influenza A virus",
+      "activity": "2.875"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-12-13",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.835"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1.08"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-12-06",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "3.74"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-29",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.545"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "Influenza A virus",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "RSV",
+      "activity": "1"
+    },
+    {
+      "week_end": "2025-11-22",
+      "pathogen_target": "SARS-CoV-2",
+      "activity": "2.645"
+    }
+  ]
+}

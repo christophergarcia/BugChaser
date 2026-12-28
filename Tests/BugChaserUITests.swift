@@ -4,6 +4,35 @@ import XCTest
 final class BugChaserUITests: XCTestCase {
 
     @MainActor
+    func testAreaActivityChart() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = reviewApp()
+        app.launch()
+        let covid = app.buttons["mix.legend.covid19"]
+        XCTAssertTrue(covid.waitForExistence(timeout: 8))
+        covid.tap()
+        app.buttons["mix.detail"].tap()
+        let chart = app.descendants(matching: .any)["activity.chart"]
+        XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        if chart.frame.maxY > app.frame.maxY {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        XCTAssertTrue(app.frame.contains(chart.frame))
+        let latest = chart.value as? String
+        for name in ["Kern County", "California", "United States"] {
+            XCTAssertTrue(latest?.contains(name) == true)
+        }
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Wastewater activity by area"
+        shot.lifetime = .keepAlways
+        add(shot)
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap()
+        XCTAssertNotEqual(chart.value as? String, latest)
+    }
+
+    @MainActor
     private func reviewApp(largeText: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()

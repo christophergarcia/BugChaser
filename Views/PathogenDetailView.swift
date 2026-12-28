@@ -254,6 +254,9 @@ private struct ConcentrationChart: View {
             }
             Text("Drag across the chart to inspect values.")
                 .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+            if !series.isExample, WastewaterActivity.targets[pathogen] != nil {
+                ActivityComparisonChart(pathogen: pathogen, timeframe: timeframe)
+            }
             if !series.isExample, let comparison = YearComparison(series.points, measure: .concentration) {
                 HistoryReport(title: pathogen.name, region: "Kern County wastewater",
                               source: "CDPH · Cal-SuWers wastewater surveillance", comparison: comparison,
@@ -471,5 +474,141 @@ private struct MeaslesHistory: View {
             Divider()
             ForecastDisclaimer(methodology: forecast.methodology)
         }
+    }
+}
+
+private struct ActivityComparisonChart: View {
+    typealias Area = WastewaterActivity.Area
+    let pathogen: Pathogen
+    let timeframe: Timeframe
+    @Environment(SurveillanceDataService.self) private var service
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var selection: Date?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let data = service.activity {
+                let dates = data.weeks(for: pathogen, timeframe: timeframe)
+                if let end = dates.last {
+                    let date = selection.flatMap { dates.nearest(to: $0, by: \.self) } ?? end
+                    Divider()
+                    Text("Wastewater activity by area").font(.headline).accessibilityAddTraits(.isHeader)
+                    ReadingDate(label: "Week ending", date: date)
+                    ForEach(Area.allCases.reversed()) { area in
+                        HStack {
+                            Path { path in
+                                path.move(to: CGPoint(x: 1, y: 4))
+                                path.addLine(to: CGPoint(x: 29, y: 4))
+                            }
+                            .stroke(color(area), style: stroke(area)).frame(width: 30, height: 8)
+                            Text(name(area))
+                            Spacer()
+                            Text(value(data, area, date)).monospacedDigit()
+                        }
+                        .font(.subheadline.weight(area == .kern ? .semibold : .regular))
+                        .accessibilityElement(children: .combine)
+                    }
+                    plot(data, dates, date)
+                        .chartXScale(domain: timeframe.start(ending: end)...end)
+                    Text("Weekly median viral activity level across reporting sites. This index uses a different scale from the sample concentrations above.")
+                        .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+                    Link("CDC wastewater data", destination: URL(string: "https://data.cdc.gov/d/atcp-73re")!)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(BugChaserPalette.greenAccent)
+                }
+            }
+        }
+        .task(id: service.lastSyncedDate) { await service.loadActivity() }
+        .onChange(of: timeframe) { _, _ in selection = nil }
+    }
+
+    private func plot(_ data: WastewaterActivity, _ dates: [Date], _ selected: Date) -> some View {
+        Chart {
+            RuleMark(x: .value("Week", selected)).foregroundStyle(BugChaserPalette.border)
+            ForEach(Area.allCases) { area in
+                ForEach(segments(data, area, dates), id: \.start) { segment in
+                    ForEach(segment.points) { point in
+                        marks(point, in: segment, area: area, selected: selected)
+                    }
+                }
+            }
+        }
+        .chartYAxis { AxisMarks(position: .leading) }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                AxisValueLabel {
+                    if let day = value.as(Date.self) { Text(SampleDay.label(day, year: false)) }
+                }
+            }
+        }
+        .environment(\.timeZone, .gmt)
+        .historySelection($selection)
+        .frame(height: 190)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("activity.chart")
+        .accessibilityLabel("\(pathogen.name) weekly wastewater activity")
+        .accessibilityValue(([SampleDay.label(selected)] + Area.allCases.reversed().map {
+            "\(name($0)) \(value(data, $0, selected))"
+        }).joined(separator: ", "))
+        .accessibilityAdjustableAction { direction in
+            guard let index = dates.firstIndex(of: selected) else { return }
+            switch direction {
+            case .increment: selection = dates[min(index + 1, dates.count - 1)]
+            case .decrement: selection = dates[max(index - 1, 0)]
+            @unknown default: break
+            }
+        }
+    }
+
+    @ChartContentBuilder
+    private func marks(_ point: DailyPoint, in segment: Segment, area: Area, selected: Date) -> some ChartContent {
+        let x = PlottableValue<Date>.value("Week", point.date)
+        let y = PlottableValue<Double>.value("Activity", point.value)
+        LineMark(x: x, y: y, series: .value("Area", area.rawValue + SampleDay.iso(segment.start)))
+            .foregroundStyle(color(area)).lineStyle(stroke(area))
+        if point.date == selected || segment.points.count == 1 {
+            PointMark(x: x, y: y).foregroundStyle(color(area)).symbolSize(CGFloat(area == .kern ? 44 : 22))
+        }
+    }
+
+    private struct Segment {
+        let start: Date
+        var points: [DailyPoint]
+    }
+
+    private func segments(_ data: WastewaterActivity, _ area: Area, _ dates: [Date]) -> [Segment] {
+        var result: [Segment] = []
+        for date in dates {
+            guard let value = data.reading(pathogen, area, date) else { continue }
+            if result.last?.points.last?.date != SampleDay.offset(-7, from: date) {
+                result.append(Segment(start: date, points: []))
+            }
+            result[result.count - 1].points.append(DailyPoint(date: date, value: value))
+        }
+        return result
+    }
+
+    private func value(_ data: WastewaterActivity, _ area: Area, _ date: Date) -> String {
+        data.reading(pathogen, area, date)?.formatted(.number.precision(.fractionLength(2))) ?? "No report"
+    }
+
+    private func name(_ area: Area) -> String {
+        switch area {
+        case .kern: "Kern County"
+        case .california: "California"
+        case .national: "United States"
+        }
+    }
+
+    private func color(_ area: Area) -> Color {
+        switch area {
+        case .kern: pathogen.accent
+        case .california: BugChaserPalette.adaptive(0x856D96, 0xC3A7D4).opacity(contrast == .increased ? 1 : 0.82)
+        case .national: BugChaserPalette.muted.opacity(contrast == .increased ? 1 : 0.74)
+        }
+    }
+
+    private func stroke(_ area: Area) -> StrokeStyle {
+        StrokeStyle(lineWidth: area == .kern ? 3 : 1.6, lineCap: .round, lineJoin: .round,
+                    dash: area == .kern ? [] : area == .california ? [6, 4] : [1, 4])
     }
 }

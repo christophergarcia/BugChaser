@@ -10,6 +10,24 @@ import XCTest
 final class BugChaserTests: XCTestCase {
     private let anchor = SampleDay.parse("2024-03-01")!
 
+    func testWastewaterActivity() throws {
+        let data = try XCTUnwrap(WastewaterActivity.bundled)
+        for pathogen in [Pathogen.covid19, .influenzaA, .rsv] {
+            let weeks = data.weeks(for: pathogen, timeframe: .month)
+            XCTAssertEqual(weeks.count, 5)
+            let end = try XCTUnwrap(weeks.last)
+            XCTAssertEqual(SampleDay.iso(end), "2026-12-05")
+            for area in WastewaterActivity.Area.allCases {
+                XCTAssertNotNil(data.reading(pathogen, area, end))
+            }
+        }
+        let date = try XCTUnwrap(SampleDay.parse("2026-12-05"))
+        XCTAssertEqual(data.reading(.influenzaA, .kern, date), 17.05)
+        XCTAssertEqual(data.reading(.influenzaA, .national, date), 5.555)
+        XCTAssertTrue(data.weeks(for: .influenzaB, timeframe: .year).isEmpty)
+        XCTAssertThrowsError(try WastewaterActivity(data: Data("{}".utf8)))
+    }
+
     private func store() throws -> ModelContainer {
         try ModelContainer(for: SurveillanceRecord.self, MeaslesDay.self, ValleyFeverReport.self, RegionalWeek.self,
                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))

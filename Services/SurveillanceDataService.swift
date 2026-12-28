@@ -192,6 +192,25 @@ final class SurveillanceDataService {
         }
     }
 
+    private(set) var activity: WastewaterActivity?
+    private static let activityKey = "cdcSiteMedians"
+
+    func loadActivity() async {
+        if activity == nil {
+            activity = defaults.data(forKey: Self.activityKey).flatMap { try? WastewaterActivity(data: $0) }
+                ?? WastewaterActivity.bundled
+        }
+        let syncKey = "cdcActivitySync"
+        if let last = defaults.object(forKey: syncKey) as? Date, last >= (lastSyncedDate ?? .distantPast),
+           SampleDay.calendar.isDate(last, inSameDayAs: .now), activity != nil { return }
+        guard let data = try? await WastewaterActivity.fetch(session: client.session),
+              let updated = try? WastewaterActivity(data: data),
+              activity.map({ updated.canReplace($0) }) ?? true, !Task.isCancelled else { return }
+        defaults.set(data, forKey: Self.activityKey)
+        defaults.set(Date.now, forKey: syncKey)
+        activity = updated
+    }
+
     static func decodeSeed(bundle: Bundle = .main) throws -> [Sample] {
         struct Seed: Decodable { let records: [Sample] }
         guard let url = bundle.url(forResource: "kern_wastewater_seed", withExtension: "json") else {
