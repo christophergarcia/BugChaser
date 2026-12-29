@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 private extension CDCRegionalFeed {
-    var accent: Color { self == .norovirus ? BugChaserPalette.blueAccent : BugChaserPalette.greenAccent }
+    var accent: Color { isEnteric ? BugChaserPalette.blueAccent : BugChaserPalette.greenAccent }
 }
 
 struct RegionalTrendRow: View {
@@ -76,10 +76,16 @@ struct RegionalTrendDetail: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
                     Text("About these results").font(.headline)
-                    if feed == .norovirus {
-                        Text("CDC reports a three-week moving average of the share of norovirus tests that were positive at participating labs in the Western U.S.")
+                    if feed.isEnteric {
+                        Text("CDC reports a three-week moving average of the share of \(feed.name.lowercased()) tests that were positive at participating labs in the Western U.S.")
                     } else {
-                        Text("CDC combines rhinovirus and enterovirus in one weekly result. The data can’t show how many tests were positive for rhinovirus alone.")
+                        if feed == .rhinovirusEnterovirus {
+                            Text("CDC combines rhinovirus and enterovirus in one weekly result. The data can’t show how many tests were positive for rhinovirus alone.")
+                        } else if feed == .hmpv {
+                            Text("This chart shows the percentage of human metapneumovirus (HMPV) tests that were positive each week.")
+                        } else {
+                            Text("This chart shows weekly respiratory adenovirus test positivity. Enteric adenovirus is reported separately.")
+                        }
                         Text("HHS Region 9 includes California, Arizona, Hawaii, Nevada and Pacific jurisdictions.")
                     }
                     Text("These percentages describe tests across the region. They can’t tell us how many people in Kern County are sick. Recent reports may change.")

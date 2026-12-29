@@ -19,7 +19,7 @@ enum FeedError: LocalizedError {
 struct CDPHClient {
     static let resourceID = "2742b824-3736-4292-90a9-7fad98e94c06"
     static let endpoint = URL(string: "https://data.chhs.ca.gov/api/3/action/datastore_search")!
-    static let source = URL(string: "https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california")!
+    static let source = URL(string: "https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california")!
 
     let resourceID: String
     let session: URLSession
@@ -175,6 +175,8 @@ final class SurveillanceDataService {
     private(set) var message: String?
     private(set) var lastRefreshFailed = false
     @ObservationIgnored private var attemptedLaunchSync = false
+    let dashboard: DashboardSettings
+    let watchlist: Watchlist
     private let defaults: UserDefaults
     private let client: CDPHClient
     static let syncKey = "lastSyncedDate"
@@ -182,6 +184,8 @@ final class SurveillanceDataService {
     static let measlesSyncKey = "cdcMeaslesLastSyncedDate"
 
     init(defaults: UserDefaults = .standard, client: CDPHClient = CDPHClient()) {
+        dashboard = DashboardSettings(defaults: defaults)
+        watchlist = Watchlist(defaults: defaults)
         self.defaults = defaults
         self.client = client
         lastSyncedDate = defaults.object(forKey: Self.syncKey) as? Date
@@ -293,16 +297,28 @@ final class SurveillanceDataService {
         try? await refresh(into: context, plan: pending)
     }
 
+    #if os(iOS)
+    func updateWidgets(from context: ModelContext) {
+        // Isolated preview and test stores must never replace a user's live widget.
+        guard defaults === UserDefaults.standard else { return }
+        WidgetSnapshot.publish(from: context, watched: watchlist.watched)
+    }
+    #endif
+
     func refresh(into context: ModelContext, plan: RefreshPlan = RefreshPlan()) async throws {
         guard !plan.isEmpty, !isRefreshing else { return }
         isRefreshing = true
         message = nil
         defer { isRefreshing = false }
+        #if os(iOS)
+        // Include successful feeds even if another feed failed or was cancelled.
+        defer { updateWidgets(from: context) }
+        let baseline = watchlist.baseline(in: context)
+        #endif
         async let cdphSamples = plan.wastewater ? client.fetch() : nil
         async let cdcDays = plan.measles ? CDCMeaslesClient.fetch(session: client.session) : nil
         async let valleyFever = plan.valleyFever ? ValleyFeverClient.fetch(session: client.session) : nil
-        async let norovirus = refreshRegional(.norovirus, into: context, plan: plan)
-        async let rhinovirus = refreshRegional(.rhinovirusEnterovirus, into: context, plan: plan)
+        async let regional = refreshRegional(plan.regional, into: context)
         var failures: [(source: String, error: Error)] = []
         do {
             if let samples = try await cdphSamples {
@@ -334,10 +350,12 @@ final class SurveillanceDataService {
             }
         } catch { failures.append(("CDPH Valley fever", error)) }
 
-        do { try await norovirus } catch { failures.append(("CDC norovirus", error)) }
-        do { try await rhinovirus } catch { failures.append(("CDC rhinovirus/enterovirus", error)) }
+        failures += await regional
 
         try Task.checkCancellation()
+        #if os(iOS)
+        if let baseline { await watchlist.notify(since: baseline, in: context) }
+        #endif
         lastRefreshFailed = !failures.isEmpty
         if let first = failures.first {
             let sources = failures.map(\.source).joined(separator: ", ")
@@ -347,13 +365,30 @@ final class SurveillanceDataService {
         message = "Refresh complete. The latest available reports are saved."
     }
 
-    private func refreshRegional(_ feed: CDCRegionalFeed, into context: ModelContext, plan: RefreshPlan) async throws {
-        guard plan.regional.contains(feed) else { return }
-        let weeks = try await feed.fetch(session: client.session)
-        try Task.checkCancellation()
-        try feed.save(weeks, into: context)
-        let now = Date()
-        defaults.set(now, forKey: feed.syncKey)
-        regionalSyncedDates[feed] = now
+    private func refreshRegional(_ feeds: Set<CDCRegionalFeed>, into context: ModelContext) async
+        -> [(source: String, error: Error)] {
+        let session = client.session
+        // Fetch independently, but save on the owning actor as each response arrives.
+        return await withTaskGroup(of: (CDCRegionalFeed, Result<[Date: Double], Error>).self) { group in
+            for feed in feeds {
+                group.addTask {
+                    do { return (feed, .success(try await feed.fetch(session: session))) }
+                    catch { return (feed, .failure(error)) }
+                }
+            }
+            var errors = [CDCRegionalFeed: Error]()
+            for await (feed, result) in group {
+                do {
+                    try Task.checkCancellation()
+                    try feed.save(result.get(), into: context)
+                    let now = Date()
+                    defaults.set(now, forKey: feed.syncKey)
+                    regionalSyncedDates[feed] = now
+                } catch { errors[feed] = error }
+            }
+            return CDCRegionalFeed.allCases.compactMap { feed in
+                errors[feed].map { ("CDC \(feed.name)", $0) }
+            }
+        }
     }
 }

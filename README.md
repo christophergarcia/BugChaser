@@ -21,11 +21,55 @@
 
 The screenshots and video tour use synthetic data to illustrate the controls. Check the sample and sync dates in the app for the latest reports.
 
+## Explore sampling areas
+
+Choose **Site map** on the dashboard. Pan or zoom with Apple Maps, tap either pin, or use the East Bakersfield and West Bakersfield buttons. The viewfinder restores both pins. Each area shows its latest observed concentrations, sample dates and 90 days of readings ending on each virus’s last sample. The clock marks samples older than 14 days. A historical trend describes conditions at that time.
+
+The pins use [CDPH’s published sewershed centers](https://github.com/calsuwers/public_dashboard_v2/blob/main/shape_file/CA_all_sewersheds_centroids.csv) for East Bakersfield (BKERSFLD_P2) and West Bakersfield (BKERSFLD_P3). They indicate approximate service areas. You can’t infer a collection address, service boundary or ZIP code from them. Countywide totals, examples and regional lab results stay off the map. The app never requests your location.
+
+The first offline launch includes East Bakersfield samples. Refresh to load available West Bakersfield history. You can use the site buttons and saved readings offline even if map tiles are unavailable. **Filter dashboard chart to this site** applies the site to **Reports by disease**. Choose **Source → All sources** to clear it. Disease details remain countywide or regional.
+
+## Customize the dashboard
+
+Choose **Customize** to hide or show individual wastewater, local and regional reports. The app remembers these choices on this device. Report counts, dates, shares and chart exports reflect visible diseases. **Show all reports** restores the default. This preference leaves the map, comparison tool, saved records, sync, watchlist, alerts and widgets unchanged.
+
 ## Compare wastewater activity by area
 
 Open COVID-19, influenza A or RSV and scroll to **Wastewater activity by area**. The solid line shows Kern County, the dashed line shows California and the dotted line shows the United States. Tap or drag to read all three values for a week. The history picker changes the period ending on the latest Kern reporting week.
 
 Each line uses the weekly median of [CDC NWSS site activity levels](https://data.cdc.gov/d/atcp-73re) for reporting sites in that area. These are unweighted site summaries calculated for Bug Chaser. They use a different scale from the CDPH concentrations and forecasts above. Missing weeks break the line. Opening a supported detail loads saved or bundled readings and checks for updates once a day or after a new county sync.
+
+## Compare trends
+
+Tap **Compare trends** in **Reports by disease**. Pick two diseases with saved observations and choose 30 days, 90 days or one year. The period ends on the later of the two latest reports. Each chart has its own vertical scale and units. Compare timing across charts, since the same height can mean different values. Narrow displays and larger text sizes stack the charts.
+
+Use **Seasonal overlay** to show the same period one, two or three years earlier. Solid green lines or circles show the selected period. Dashed blue lines or diamonds show the earlier one. Tap or drag either chart to inspect both at a shared position. Each reading shows its original UTC date. **Reset** returns to the latest reading in each period.
+
+- Wastewater shows daily averages across observed Kern samples in copies per million PMMoV. Measles shows detection by tested day. Dates match by month and day, skipping February 29 when it has no counterpart.
+- Valley fever shows preliminary year-to-date cases at published cutoffs. Month ends stay aligned across leap years.
+- Regional positivity shifts by 52 weeks per year to preserve weekdays. A missing week breaks the line. Wastewater lines break after gaps longer than 14 days.
+
+Only saved observations appear. Examples, forecasts and withheld counts are excluded. An empty period means the device has no matching readings. Some feeds have limited history.
+
+## Add a trends widget
+
+Open Bug Chaser once, then choose **Recent trends** in the Home Screen or Lock Screen widget gallery. The small, rectangular and inline layouts show one report. The medium Home Screen widget shows up to three. Tap a widget to open the watchlist.
+
+Choose diseases with the dashboard star to limit the widget to your watchlist. An empty watchlist includes all observed series. Current rises and detections appear first, followed by other readings in date order. Older reports move to the end and lose their trend indicator after 14 days, or 45 days for Valley fever. The date is the observation date in UTC. Examples and forecasts stay out of widgets.
+
+The app updates a local summary after refreshes and watchlist changes. WidgetKit controls when updates appear. The extension makes no network requests. By default the app and **BugChaserWidgets** share the App Group `group.org.kernwatch.WastewaterWatch`. For local iPhone builds with profiles that only support Keychain sharing, pass `CODE_SIGN_ENTITLEMENTS=App/LocalWidget.entitlements 'OTHER_SWIFT_FLAGS=$(inherited) -DLOCAL_WIDGET_KEYCHAIN'` to xcodebuild. The shared summary then stays in a device-only Keychain item that can persist after uninstall.
+
+## Watch diseases and get alerts
+
+Tap the star in the dashboard toolbar to choose diseases. The watchlist shows the latest observed date and trend for each series. Choices stay on this device. Turn on **Activity alerts** to request notification permission. With **Repeat while rising** off, a continuing rise stays quiet until the signal resets. Turn it on for each newer qualifying report.
+
+- Kern wastewater uses the dashboard’s two sample-weighted 14-day windows. A rise means more than 15% growth or an increase from zero.
+- Measles uses a positive wastewater testing day. Valley fever compares preliminary year-to-date cases with the same cutoff last year.
+- Regional lab alerts compare positivity with exactly one week earlier, using three-week averages for Western U.S. enteric viruses and weekly positivity for HHS Region 9 respiratory viruses.
+
+A refresh compares the newest saved readings before and after the update. Initial history, unchanged dates, examples, forecasts and future dates do not trigger alerts. Reports older than 14 days (45 for Valley fever) are excluded. Alerts describe published reports and do not estimate personal risk.
+
+Bug Chaser requests another background check after six hours. iOS controls when checks run and can defer or skip them. Pull down to check immediately. Both manual and background refreshes use the same alert rules.
 
 ## Compare and share reports
 
@@ -47,13 +91,13 @@ In **Wastewater**, use the **90 days** menu to change how much wastewater histor
 
 | Reports | What to look for | Public source |
 | --- | --- | --- |
-| COVID-19, influenza A, influenza B, RSV | Viral copies per million copies of PMMoV, a wastewater marker used to compare samples | [California wastewater surveillance](https://data.chhs.ca.gov/dataset/cdph-wastewater-surveillance-data-california) |
+| COVID-19, influenza A, influenza B, RSV | Viral copies per million copies of PMMoV, a wastewater marker used to compare samples | [California wastewater surveillance](https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california) |
 | Measles | Days when participating sites tested wastewater and whether they detected measles | [CDC wastewater data for measles](https://data.cdc.gov/d/akvg-8vrb) |
 | Valley fever | Preliminary year-to-date case counts compared with the same reporting cutoff last year | [California Valley fever dashboard](https://www.cdph.ca.gov/Programs/CID/DCDC/Pages/ValleyFeverProvisionalDashboard.aspx) |
-| Norovirus | Three-week moving average of positive lab test percentages in the Western U.S. | [CDC NREVSS enteric viruses](https://data.cdc.gov/d/yewv-3x24) |
-| Rhinovirus / enterovirus | Weekly percentage of tests positive for either virus in HHS Region 9, which includes California | [CDC NREVSS respiratory viruses](https://data.cdc.gov/d/rgnm-fkqb) |
+| Norovirus, rotavirus, enteric adenovirus | Three-week moving average of each virus’s test positivity in the Western U.S. | [CDC NREVSS enteric viruses](https://data.cdc.gov/d/yewv-3x24) |
+| Rhinovirus / enterovirus, human metapneumovirus (HMPV), respiratory adenovirus | Weekly test positivity for each series in HHS Region 9, which includes California | [CDC NREVSS respiratory viruses](https://data.cdc.gov/d/rgnm-fkqb) |
 
-**Regional lab trends** show the share of tests that were positive at participating labs. CDC combines rhinovirus and enterovirus, so the series cannot isolate rhinovirus. Each feed includes 53 weeks of bundled reports and refreshes independently. The app keeps these percentages separate from Kern County activity levels and forecasts. If CDPH publishes usable local wastewater readings for norovirus GII or rhinovirus, they appear under **Wastewater**.
+**Regional lab trends** show the share of tests that were positive at participating labs. CDC combines rhinovirus and enterovirus, so the series cannot isolate rhinovirus. Respiratory and enteric adenovirus use separate tests and regions. The bundled CDC data ends December 12, 2026, with 209 weeks per series except rotavirus, which has 176. Each refresh requests the most recent 209 weeks per series to support seasonal comparisons. Each series saves independently. The app keeps these percentages separate from Kern County activity levels and forecasts. If CDPH publishes usable local wastewater readings for norovirus GII or rhinovirus, they appear under **Wastewater**.
 
 **High and falling can both be true.** For wastewater concentrations, activity ranks the latest seven-day average against earlier weeks in Kern County. Direction compares the latest 14 days with the previous 14. A decrease greater than 15% earns a **Falling** label even when the current level is historically high. The app skips days without samples.
 
@@ -61,9 +105,9 @@ In **Wastewater**, use the **90 days** menu to change how much wastewater histor
 
 ## Check how current the data is
 
-On first launch the dashboard displays [bundled history](Resources/) while Bug Chaser automatically checks all five public feeds. It saves each successful update in SwiftData. If a source is unavailable, its saved reports remain visible and the app retries that source on the next launch. Once each source has synced, opening the app uses the saved data.
+On first launch the dashboard displays [bundled history](Resources/) while Bug Chaser automatically checks all nine feeds. It saves each successful update in SwiftData. If a source is unavailable, its saved reports remain visible and the app retries that source on the next launch. Once each source has synced, opening the app uses the saved data.
 
-Open **Data & sync** to see when each feed last refreshed. Pull down on the dashboard or tap **Refresh Data** to check all five sources again. Check the sample date as well as the sync date. A successful refresh can still return older observations.
+Open **Data & sync** to see when each feed last refreshed. Pull down on the dashboard or tap **Refresh Data** to check all nine feeds again. Check the sample date as well as the sync date. A successful refresh can still return older observations.
 
 An **Example** label means a chart uses illustrative data because the local feed has no usable observations for that virus. [TrendAnalyzer](Services/TrendAnalyzer.swift) switches to measured data when it becomes available.
 

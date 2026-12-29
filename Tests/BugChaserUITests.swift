@@ -33,6 +33,142 @@ final class BugChaserUITests: XCTestCase {
     }
 
     @MainActor
+    func testDashboardCustomizationPersists() {
+        let app = reviewApp()
+        app.launchEnvironment["DashboardTestSession"] = UUID().uuidString
+        app.launch()
+        let customize = app.buttons["dashboard.customize"]
+        XCTAssertTrue(customize.waitForExistence(timeout: 8))
+        customize.tap()
+        let toggle = app.switches["show.covid19"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 4))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        app.buttons["Done"].tap()
+        let chart = app.descendants(matching: .any)["mix.chart"]
+        expectReports(272, on: chart)
+        XCTAssertFalse(app.buttons["mix.legend.covid19"].exists)
+        app.terminate()
+        app.launch()
+        expectReports(272, on: chart)
+        customize.tap()
+        app.buttons["dashboard.restore"].tap()
+        app.buttons["Done"].tap()
+        expectReports(362, on: chart)
+        XCTAssertTrue(app.buttons["mix.legend.covid19"].exists)
+    }
+
+    @MainActor
+    func testSamplingAreasFilter() {
+        let app = reviewApp()
+        app.launchArguments.append("-SamplingAreas")
+        app.launch()
+        let map = app.buttons["dashboard.map"]
+        XCTAssertTrue(map.waitForExistence(timeout: 8))
+        map.tap()
+        let west = app.buttons["area.west"]
+        XCTAssertTrue(west.waitForExistence(timeout: 10))
+        let reset = app.buttons["Reset map"]
+        XCTAssertTrue(reset.exists)
+        XCTAssertFalse(reset.isEnabled)
+        let surface = app.maps.firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 4))
+        surface.swipeLeft()
+        XCTAssertTrue(reset.wait(for: \.isEnabled, toEqual: true, timeout: 4))
+        reset.tap()
+        XCTAssertTrue(reset.wait(for: \.isEnabled, toEqual: false, timeout: 4))
+        west.tap()
+        XCTAssertTrue(west.isSelected)
+        XCTAssertTrue(app.staticTexts["RSV"].firstMatch.waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Older sample")).firstMatch.exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "West Bakersfield"
+        shot.lifetime = .keepAlways
+        add(shot)
+        let filter = app.buttons["area.filter"]
+        revealBelow(filter, in: app)
+        filter.tap()
+        expectReports(90, on: app.descendants(matching: .any)["mix.chart"])
+        XCTAssertEqual(app.buttons["mix.source"].value as? String, "Kern (West Bakersfield)")
+        XCTAssertTrue(app.buttons["mix.legend.rsv"].exists)
+        XCTAssertFalse(app.buttons["mix.legend.covid19"].exists)
+    }
+
+    @MainActor
+    func testTrendComparison() throws {
+        let app = reviewApp()
+        app.launchArguments.append("-ComparisonSeasons")
+        app.launch()
+        let open = app.buttons["compare.open"]
+        XCTAssertTrue(open.waitForExistence(timeout: 8))
+        revealBelow(open, in: app)
+        open.tap()
+        let overlay = app.buttons["compare.overlay"]
+        XCTAssertTrue(overlay.waitForExistence(timeout: 5))
+        let first = app.buttons["compare.disease.0"]
+        let second = app.buttons["compare.disease.1"]
+        if app.frame.width >= 380 {
+            XCTAssertLessThanOrEqual(first.frame.maxX, second.frame.minX)
+        } else {
+            XCTAssertLessThanOrEqual(first.frame.maxY, second.frame.minY)
+        }
+        second.tap()
+        XCTAssertFalse(app.buttons["Influenza B"].exists)
+        app.buttons["Valley fever"].tap()
+        app.segmentedControls.buttons["1Y"].tap()
+        overlay.tap()
+        app.buttons["1 year ago"].tap()
+        let chart = app.descendants(matching: .any)["compare.plot.0"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 4))
+        let previous = app.descendants(matching: .any)["compare.covid19.earlier"].firstMatch
+        XCTAssertTrue(previous.waitForExistence(timeout: 3))
+        XCTAssertTrue(previous.label.contains("Mar 1, 2023"), previous.label)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Trend comparison"
+        shot.lifetime = .keepAlways
+        add(shot)
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)).tap()
+        let reset = app.buttons["Reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 3))
+        revealBelow(reset, in: app)
+        reset.tap()
+        XCTAssertFalse(reset.exists)
+    }
+
+    @MainActor
+    func testComparisonAtLargeText() throws {
+        let app = reviewApp(largeText: true)
+        app.launch()
+        XCTAssertTrue(app.buttons["mix.source"].waitForExistence(timeout: 8))
+        let open = app.buttons["compare.open"]
+        revealBelow(open, in: app)
+        open.tap()
+        let first = app.buttons["compare.disease.0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let second = app.buttons["compare.disease.1"]
+        XCTAssertGreaterThan(second.frame.minY, first.frame.maxY)
+        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
+    }
+
+    @MainActor
+    func testWatchlistSelection() {
+        let app = reviewApp()
+        // Opening a widget URL cold-launches the isolated test store.
+        app.open(URL(string: "bugchaser://watchlist")!)
+        let covid = app.switches["watch.covid19"].firstMatch
+        XCTAssertTrue(covid.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.switches["Activity alerts"].firstMatch.isEnabled)
+        covid.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.switches["Activity alerts"].firstMatch.isEnabled)
+        app.buttons["Done"].tap()
+        app.buttons["Watchlist"].tap()
+        XCTAssertTrue(covid.waitForExistence(timeout: 5))
+        XCTAssertEqual(covid.value as? String, "1")
+        app.buttons["Watching (1)"].tap()
+        XCTAssertTrue(covid.exists)
+        XCTAssertFalse(app.switches["watch.influenzaA"].firstMatch.exists)
+    }
+
+    @MainActor
     private func reviewApp(largeText: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -83,7 +219,7 @@ final class BugChaserUITests: XCTestCase {
 
         let chart = app.descendants(matching: .any)["mix.chart"]
         XCTAssertEqual(chart.label, "Reports by disease")
-        expectReports(310, on: chart)
+        expectReports(362, on: chart)
         let heading = app.staticTexts["Wastewater"].frame
         if heading.minY > chart.frame.maxY && app.frame.contains(heading) {
             // Compare the actual stroke and glyph, since their layout frames omit optical spacing.
@@ -158,11 +294,12 @@ final class BugChaserUITests: XCTestCase {
             predicate: NSPredicate(format: "value == %@", "271 detection days"), object: chart)
         XCTAssertEqual(XCTWaiter.wait(for: [detected], timeout: 4), .completed)
 
-        // Verify Data & sync sheet reports all five offline sources.
+        // Verify Data & sync sheet reports all nine offline feeds.
         app.buttons["Data and sync information"].tap()
         let error = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Couldn’t refresh")).firstMatch
         XCTAssertTrue(error.waitForExistence(timeout: 4))
-        for name in ["CDPH wastewater", "CDC measles", "CDPH Valley fever", "CDC norovirus", "CDC rhinovirus"] {
+        for name in ["CDPH wastewater", "CDC measles", "CDPH Valley fever", "CDC Norovirus", "CDC Rhinovirus",
+                     "CDC HMPV", "CDC Respiratory adenovirus", "CDC Rotavirus", "CDC Enteric adenovirus"] {
             XCTAssertTrue(error.label.contains(name), "Missing first-launch request for \(name)")
         }
         app.buttons["Done"].tap()
@@ -198,10 +335,12 @@ final class BugChaserUITests: XCTestCase {
         try previewReport(in: app, expectedTitle: "Reports by disease")
         var rng = SeededRandom(20261227)
         let series = [("covid19", "COVID-19"), ("norovirus", "Norovirus"),
+                      ("hmpv", "HMPV"), ("entericAdenovirus", "Enteric adenovirus"),
                       ("measles", "Measles"), ("valleyFever", "Valley fever")]
         for (key, title) in series.shuffled(using: &rng) {
             let item = app.buttons["mix.legend.\(key)"]
             item.tap()
+            revealBelow(app.buttons["mix.detail"], in: app)
             app.buttons["mix.detail"].tap()
             let heading = app.staticTexts["This time last year"]
             revealBelow(heading, in: app)
@@ -226,7 +365,8 @@ final class BugChaserUITests: XCTestCase {
             let first = app.otherElements["sync.CDPH wastewater"]
             XCTAssertTrue(first.waitForExistence(timeout: 5))
             var previous: CGRect?
-            for name in ["CDPH wastewater", "CDC measles", "Valley fever cases", "Norovirus", "Rhinovirus / enterovirus"] {
+            for name in ["CDPH wastewater", "CDC measles", "Valley fever cases", "Norovirus", "Rhinovirus / enterovirus",
+                         "HMPV", "Respiratory adenovirus", "Rotavirus", "Enteric adenovirus"] {
                 let row = app.otherElements["sync.\(name)"]
                 let prefix = "\(name), "
                 XCTAssertTrue(row.label.hasPrefix(prefix))
@@ -304,7 +444,16 @@ final class BugChaserUITests: XCTestCase {
         XCTAssertTrue(sync.isHittable)
         XCTAssertGreaterThanOrEqual(text.frame.minY, sync.frame.maxY)
         XCTAssertTrue(text.label.hasPrefix("Latest wastewater sample"))
-        try app.performAccessibilityAudit(for: [.textClipped, .contrast])
+        // XCTest scrolls obscured rows into view while reporting contrast issues.
+        // Audit again at the new position if it moved the footer during the scan.
+        let initialY = text.frame.minY
+        var moved = false
+        try app.performAccessibilityAudit(for: [.textClipped, .contrast]) { issue in
+            guard issue.auditType == .contrast, text.exists, abs(text.frame.minY - initialY) > 1 else { return false }
+            moved = true
+            return true
+        }
+        if moved { try app.performAccessibilityAudit(for: [.textClipped, .contrast]) }
     }
 
     @MainActor

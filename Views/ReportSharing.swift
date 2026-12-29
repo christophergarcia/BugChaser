@@ -193,6 +193,7 @@ struct MixArtwork: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(mix.scope.title).font(.headline)
+            if !mix.hidden.isEmpty { Text("Selected dashboard reports").font(.subheadline) }
             Text("\(SampleDay.label(start)) – \(SampleDay.label(end))")
             Text(mix.detectionsOnly ? "\(mix.total) detection days" : "\(mix.total) reports")
                 .font(.title.bold())

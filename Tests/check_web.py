@@ -95,13 +95,15 @@ def check_copy(page):
     expect(page.locator("#sync-tab .tour-detail")).to_contain_text("first launch")
     expect(page.locator("#signals").get_by_role("heading")).to_contain_text(
         ["Kern County", "Regional lab results"])
+    for disease in ("rotavirus", "enteric adenovirus", "human metapneumovirus", "respiratory adenovirus"):
+        expect(page.locator("#signals")).to_contain_text(disease)
     guide = page.locator("#methodology")
     for label in ("more days with reports", "Negative tests count", "Source", "Period",
-                  "Detection days only", "14 days", "80%", "Example"):
+                  "Detection days only", "14 days", "80%", "Example", "Customize", "Site map"):
         expect(guide).to_contain_text(label)
     expect(page.locator("#privacy")).to_contain_text("offline")
     sources = page.locator("#sources")
-    expect(sources.get_by_role("link")).to_have_count(4)
+    expect(sources.get_by_role("link")).to_have_count(5)
     expect(sources).to_contain_text("CC BY")
     expect(page.get_by_role("contentinfo")).to_contain_text("personal risk")
 

@@ -786,12 +786,12 @@
               <div class="demo-layer active" data-mode="light">
                 <img src="/bugchaser/assets/dashboard_light.png" alt="Light mode dashboard showing 90 days of example reports by disease" fetchpriority="high" />
                 <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
-                  aria-label="Opening Data and sync to compare the ages of five example feeds with their last sync dates"></video>
+                  aria-label="Opening Data and sync to compare the ages of nine example feeds with their last sync dates"></video>
               </div>
               <div class="demo-layer" data-mode="dark" aria-hidden="true">
                 <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Dark mode dashboard showing 90 days of example reports by disease" />
                 <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
-                  aria-label="Opening Data and sync to compare the ages of five example feeds with their last sync dates"></video>
+                  aria-label="Opening Data and sync to compare the ages of nine example feeds with their last sync dates"></video>
               </div>
             </div>
           </div>
@@ -876,10 +876,10 @@
             </button>
             <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
-              data-alt="Last sync dates and ages of the latest reports from five public sources">
+              data-alt="Last sync dates and ages of the latest reports from public data feeds">
               <span class="tour-step-num" aria-hidden="true">06</span>
               <strong>Data &amp; sync</strong>
-              <span class="tour-detail">Compare each feed’s last sync with the age of its newest report. A recent sync can still bring back older data.</span>
+              <span class="tour-detail">Bug Chaser checks all nine feeds on first launch. Compare each sync date with the age of the newest report.</span>
             </button>
           </div>
         </div>
@@ -905,7 +905,7 @@
         <div>
           <h2>Regional lab results</h2>
           <p>These charts show the percentage of positive tests at labs across a region. They can’t tell you how many people in Kern County are sick.</p>
-          <p>Use the year-over-year comparison to see how test positivity changed in percentage points. Norovirus results cover the Western U.S. Rhinovirus and enterovirus results cover HHS Region 9, which includes California.</p>
+          <p>Use the year-over-year comparison to see how test positivity changed in percentage points. Western U.S. charts show three-week averages for norovirus, rotavirus and enteric adenovirus. HHS Region 9, which includes California, reports weekly results for human metapneumovirus (HMPV), respiratory adenovirus and a combined rhinovirus / enterovirus series.</p>
         </div>
       </div>
     </section>
@@ -923,7 +923,9 @@
             <h3>Which reports can I see?</h3>
             <p>Use <strong>Source</strong> to choose Kern County, regional labs, wastewater or a sampling site. Set <strong>Period</strong> to 30 days, 90 days, a year or all saved history. The range ends on that source’s latest report.</p>
             <p>For wastewater, turn on <strong>Detection days only</strong> to count days with a reading above zero or a positive measles test.</p>
-            <p>Opening a disease shows the countywide chart. It has its own date range, separate from the filters on the dashboard.</p>
+            <p>Choose <strong>Customize</strong> to show or hide individual reports. The chart and its shared image reflect your choices. Your watchlist and alerts stay the same.</p>
+            <p>Tap the star to watch diseases and get optional alerts when activity rises. Add Recent trends to your Home Screen or Lock Screen to see the latest readings. Open Compare trends to view two diseases side by side or overlay an earlier season.</p>
+            <p>Open <strong>Site map</strong> to explore East and West Bakersfield. Pins mark approximate wastewater service area centers. Check the sample dates before comparing sites. Disease details show countywide or regional results.</p>
           </div>
           <div>
             <h3>How can flu be high and falling?</h3>
@@ -945,7 +947,7 @@
       <div class="container columns">
         <div id="privacy">
           <h2>Privacy</h2>
-          <p>You don’t need an account. Bug Chaser has no ads or tracking.</p>
+          <p>You don’t need an account. Bug Chaser has no ads or tracking. The map works without your location.</p>
           <p>Saved reports stay on your device for offline reading. If a source is unavailable on first launch, Bug Chaser tries it again the next time you open the app. Pull down on the dashboard to refresh all sources.</p>
         </div>
         <div id="sources">

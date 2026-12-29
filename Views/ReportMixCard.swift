@@ -25,7 +25,7 @@ struct ReportMixCard: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var snapshot: ReportSnapshot?
     @State private var mix: ReportMix?
-    @State private var scope = ReportMix.Scope.all
+    @Binding var scope: ReportMix.Scope
     @State private var period = ReportMix.Period.quarter
     @State private var selected: ReportMix.Series?
     @State private var detectionsOnly = false
@@ -34,6 +34,7 @@ struct ReportMixCard: View {
 
     private struct Request: Equatable, Sendable {
         let syncDates: [Date?]
+        let hidden: Set<ReportMix.Series>
         let scope: ReportMix.Scope
         let period: ReportMix.Period
         let detectionsOnly: Bool
@@ -44,7 +45,7 @@ struct ReportMixCard: View {
         let dates = (service.isRefreshing ? snapshot?.syncDates : nil)
             ?? ([service.lastSyncedDate, service.measlesSyncedDate, service.valleyFeverSyncedDate]
                 + CDCRegionalFeed.allCases.map { service.regionalSyncedDates[$0] })
-        return Request(syncDates: dates, scope: scope, period: period,
+        return Request(syncDates: dates, hidden: service.dashboard.hidden, scope: scope, period: period,
                        detectionsOnly: scope.showsDetections && detectionsOnly)
     }
 
@@ -55,7 +56,7 @@ struct ReportMixCard: View {
             if failed {
                 Text("Couldn’t load saved reports.").foregroundStyle(BugChaserPalette.muted)
                 Button("Try again") { failed = false }.frame(minHeight: 44)
-            } else if let mix {
+            } else if let mix, mix.hidden == query.hidden {
                 let slice = mix.slices.first { $0.series == selected }
                 let layout = textSize >= .xxLarge
                     ? AnyLayout(VStackLayout(spacing: 12))
@@ -69,6 +70,15 @@ struct ReportMixCard: View {
                             .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                     }
                     filters(sites: mix.sites)
+                }
+                if !mix.hidden.isEmpty {
+                    if mix.total == 0 {
+                        Button("Show all dashboard reports") { service.dashboard.hidden = [] }
+                            .frame(minHeight: 44)
+                    } else {
+                        Label("Showing your dashboard selection", systemImage: "line.3.horizontal.decrease")
+                            .font(.footnote).foregroundStyle(BugChaserPalette.muted)
+                    }
                 }
                 if mix.scope.showsDetections {
                     Toggle("Detection days only", isOn: $detectionsOnly)
@@ -92,6 +102,19 @@ struct ReportMixCard: View {
                 ProgressView("Loading reports")
                     .frame(maxWidth: .infinity, minHeight: 320)
             }
+            NavigationLink {
+                TrendComparisonView(preferred: selected)
+            } label: {
+                HStack {
+                    Label("Compare trends", systemImage: "chart.xyaxis.line")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.bold())
+                }
+                .font(.subheadline.bold()).foregroundStyle(BugChaserPalette.greenAccent)
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .background(BugChaserPalette.greenAccent.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+            }
+            .accessibilityIdentifier("compare.open")
         }
         .reportCard()
         .onChange(of: scope) { _, newScope in
@@ -106,14 +129,14 @@ struct ReportMixCard: View {
 
     private func update(_ query: Request) async {
         let cached = snapshot?.syncDates == query.syncDates ? snapshot : nil
-        if cached != nil, mix?.scope == query.scope, mix?.period == query.period,
+        if cached != nil, mix?.hidden == query.hidden, mix?.scope == query.scope, mix?.period == query.period,
            mix?.detectionsOnly == query.detectionsOnly { return }
         let container = context.container
         do {
             let result = try await Task.detached(priority: .userInitiated) {
                 let saved = try cached ?? ReportSnapshot(container: container, syncDates: query.syncDates)
                 return (saved, ReportMix(input: saved.input, scope: query.scope, period: query.period,
-                                         detectionsOnly: query.detectionsOnly))
+                                         detectionsOnly: query.detectionsOnly, hidden: query.hidden))
             }.value
             guard !Task.isCancelled else { return }
             snapshot = result.0
@@ -136,7 +159,7 @@ struct ReportMixCard: View {
                 }
             }
             Spacer(minLength: 0)
-            if let mix, mix.total > 0, let start = mix.start, let end = mix.end {
+            if let mix, mix.hidden == service.dashboard.hidden, mix.total > 0, let start = mix.start, let end = mix.end {
                 ReportShareButton(title: mix.detectionsOnly ? "Detection days by disease" : "Reports by disease") {
                     MixArtwork(mix: mix, start: start, end: end)
                 }
@@ -398,6 +421,8 @@ private extension ReportMix.Series {
         case .influenzaA: "Flu A"
         case .influenzaB: "Flu B"
         case .rhinovirusEnterovirus: "Rhino / EV"
+        case .respiratoryAdenovirus: "Resp. adeno"
+        case .entericAdenovirus: "Enteric adeno"
         default: name
         }
     }
@@ -412,6 +437,10 @@ private extension ReportMix.Series {
         case .valleyFever: BugChaserPalette.adaptive(0x936E08, 0xF5CB50)
         case .norovirus: BugChaserPalette.adaptive(0x714CB6, 0xBBA3FF)
         case .rhinovirusEnterovirus: BugChaserPalette.adaptive(0x177A94, 0x5DCBDF)
+        case .hmpv: BugChaserPalette.adaptive(0x9A3C1E, 0xFFAE82)
+        case .respiratoryAdenovirus: BugChaserPalette.adaptive(0x4957AE, 0xACB4FF)
+        case .rotavirus: BugChaserPalette.adaptive(0x246D38, 0x88DD87)
+        case .entericAdenovirus: BugChaserPalette.adaptive(0x983F83, 0xF8A4E0)
         case .norovirusGII: BugChaserPalette.adaptive(0x9E418F, 0xEB94DA)
         case .rhinovirus: BugChaserPalette.adaptive(0x52588E, 0xAFBCFA)
         }
@@ -420,6 +449,10 @@ private extension ReportMix.Series {
     @ViewBuilder var destination: some View {
         switch self {
         case .valleyFever: ValleyFeverDetailView()
+        case .hmpv: RegionalTrendDetail(feed: .hmpv)
+        case .respiratoryAdenovirus: RegionalTrendDetail(feed: .respiratoryAdenovirus)
+        case .rotavirus: RegionalTrendDetail(feed: .rotavirus)
+        case .entericAdenovirus: RegionalTrendDetail(feed: .entericAdenovirus)
         case .norovirus: RegionalTrendDetail(feed: .norovirus)
         case .rhinovirusEnterovirus: RegionalTrendDetail(feed: .rhinovirusEnterovirus)
         case .covid19: PathogenDetailView(pathogen: .covid19)
@@ -444,7 +477,7 @@ private struct ReportGuide: View {
                     Text("Each slice counts the days a disease had a report. A larger slice means more frequent reporting. You can’t use its size to compare how many people are sick.")
                     Text("We count each disease once a day, even when several sites report. A negative test counts. Examples, forecasts and withheld numbers don’t.")
                     SectionHeading("Comparing sources")
-                    Text("Kern County includes wastewater tests and Valley fever reports. Regional labs report weekly results for norovirus in the Western U.S. and rhinovirus and enterovirus together in HHS Region 9.")
+                    Text("Kern County includes wastewater tests and Valley fever reports. Regional labs cover enteric viruses in the Western U.S. and respiratory viruses in HHS Region 9. Enteric and respiratory adenovirus are separate reports.")
                     Text("The period ends on the latest report for your source. Select a slice or a name to see its latest date and open the full chart.")
                     SectionHeading("Local wastewater")
                     Text("Pick a site to see its own samples. The reports don’t identify ZIP codes. Countywide measles results stay in the wastewater view.")

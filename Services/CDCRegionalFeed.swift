@@ -22,27 +22,61 @@ final class RegionalWeek {
 }
 
 enum CDCRegionalFeed: String, CaseIterable, Identifiable, Sendable {
+    // Keep original storage keys stable. Several pathogens share each CDC table.
     case norovirus = "yewv-3x24"
     case rhinovirusEnterovirus = "rgnm-fkqb"
+    case hmpv = "rgnm-fkqb_hmpv"
+    case respiratoryAdenovirus = "rgnm-fkqb_adenovirus"
+    case rotavirus = "yewv-3x24_rotavirus"
+    case entericAdenovirus = "yewv-3x24_adenovirus"
 
     var id: Self { self }
-    var name: String { self == .norovirus ? "Norovirus" : "Rhinovirus / enterovirus" }
-    var region: String { self == .norovirus ? "Western U.S." : "HHS Region 9" }
-    var measure: String { self == .norovirus ? "3-week average" : "Weekly positivity" }
+    var series: ReportMix.Series {
+        switch self {
+        case .norovirus: .norovirus
+        case .rhinovirusEnterovirus: .rhinovirusEnterovirus
+        case .hmpv: .hmpv
+        case .respiratoryAdenovirus: .respiratoryAdenovirus
+        case .rotavirus: .rotavirus
+        case .entericAdenovirus: .entericAdenovirus
+        }
+    }
+
+    var name: String { series.name }
+    var isEnteric: Bool {
+        switch self {
+        case .norovirus, .rotavirus, .entericAdenovirus: true
+        case .rhinovirusEnterovirus, .hmpv, .respiratoryAdenovirus: false
+        }
+    }
+
+    var pathogen: String {
+        switch self {
+        case .norovirus: "Norovirus"
+        case .rhinovirusEnterovirus: "RV/EV"
+        case .hmpv: "HMPV"
+        case .respiratoryAdenovirus: "Adenovirus"
+        case .rotavirus: "Rotavirus"
+        case .entericAdenovirus: "Enteric_Adenovirus"
+        }
+    }
+
+    var region: String { isEnteric ? "Western U.S." : "HHS Region 9" }
+    var measure: String { isEnteric ? "3-week average" : "Weekly positivity" }
     var syncKey: String { "cdcRegionalSync_\(rawValue)" }
-    var source: URL { URL(string: "https://data.cdc.gov/d/\(rawValue)")! }
-    private var pathogen: String { self == .norovirus ? "Norovirus" : "RV/EV" }
-    private var level: String { self == .norovirus ? "WEST" : "Region 9" }
-    private var field: String { self == .norovirus ? "percent_positive_3wma" : "percent_pos" }
+    private var table: String { isEnteric ? "yewv-3x24" : "rgnm-fkqb" }
+    var source: URL { URL(string: "https://data.cdc.gov/d/\(table)")! }
+    private var level: String { isEnteric ? "WEST" : "Region 9" }
+    private var field: String { isEnteric ? "percent_positive_3wma" : "percent_pos" }
 
     var query: URL {
-        var url = URLComponents(string: "https://data.cdc.gov/resource/\(rawValue).json")!
+        var url = URLComponents(string: "https://data.cdc.gov/resource/\(table).json")!
         url.queryItems = [
             URLQueryItem(name: "pathogen", value: pathogen),
             URLQueryItem(name: "level", value: level),
             URLQueryItem(name: "$select", value: "mmwrweek_end,level,pathogen,\(field)"),
             URLQueryItem(name: "$order", value: "mmwrweek_end desc"),
-            URLQueryItem(name: "$limit", value: "53")
+            URLQueryItem(name: "$limit", value: "209")
         ]
         return url.url!
     }
@@ -77,7 +111,7 @@ enum CDCRegionalFeed: String, CaseIterable, Identifiable, Sendable {
         for row in rows {
             guard row.pathogen == pathogen, row.level == level,
                   let date = SampleDay.parse(String(row.mmwrweek_end.prefix(10))) else { throw FeedError.invalidData }
-            let percent = self == .norovirus ? row.percent_positive_3wma : row.percent_pos
+            let percent = isEnteric ? row.percent_positive_3wma : row.percent_pos
             guard let text = percent, !["", "*", "."].contains(text) else { continue }
             guard let value = Double(text), (0...100).contains(value), weeks[date] == nil else {
                 throw FeedError.invalidData

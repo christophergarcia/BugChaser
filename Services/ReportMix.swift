@@ -39,7 +39,8 @@ struct ReportMix: Equatable, Sendable {
 
     enum Series: String, CaseIterable, Identifiable, Sendable {
         case covid19, influenzaA, influenzaB, rsv, measles, valleyFever
-        case norovirus, rhinovirusEnterovirus, norovirusGII, rhinovirus
+        case norovirus, rhinovirusEnterovirus, hmpv, respiratoryAdenovirus, rotavirus, entericAdenovirus
+        case norovirusGII, rhinovirus
 
         var id: Self { self }
         var name: String {
@@ -50,14 +51,19 @@ struct ReportMix: Equatable, Sendable {
             case .rsv: Pathogen.rsv.name
             case .measles: Pathogen.measles.name
             case .valleyFever: "Valley fever"
-            case .norovirus: CDCRegionalFeed.norovirus.name
-            case .rhinovirusEnterovirus: CDCRegionalFeed.rhinovirusEnterovirus.name
+            case .norovirus: "Norovirus"
+            case .rhinovirusEnterovirus: "Rhinovirus / enterovirus"
+            case .hmpv: "HMPV"
+            case .respiratoryAdenovirus: "Respiratory adenovirus"
+            case .rotavirus: "Rotavirus"
+            case .entericAdenovirus: "Enteric adenovirus"
             case .norovirusGII: Pathogen.norovirus.name
             case .rhinovirus: Pathogen.rhinovirus.name
             }
         }
 
-        fileprivate var isRegional: Bool { self == .norovirus || self == .rhinovirusEnterovirus }
+        var regionalFeed: CDCRegionalFeed? { CDCRegionalFeed.allCases.first { $0.series == self } }
+        var isRegional: Bool { regionalFeed != nil }
 
         fileprivate func included(in scope: Scope) -> Bool {
             switch scope {
@@ -101,9 +107,8 @@ struct ReportMix: Equatable, Sendable {
                 let value = row.normalizedConcentration
                 guard let pathogen = row.pathogen, value.isFinite, value >= 0, !site.isEmpty else { continue }
                 // Regional norovirus and local norovirus GII are separate dashboard series.
-                let key = pathogen == .norovirus ? Series.norovirusGII.rawValue : pathogen.rawValue
-                guard let series = Series(rawValue: key) else { continue }
-                rows.append(Report(series: series, date: row.sampleDate, site: site,
+                let canonicalSite = SamplingArea(label: site)?.rawValue ?? site
+                rows.append(Report(series: pathogen.reportSeries, date: row.sampleDate, site: canonicalSite,
                                    example: row.isExample, detected: value > 0))
             }
             for day in measlesDays {
@@ -115,13 +120,13 @@ struct ReportMix: Equatable, Sendable {
             }
             for week in regionalWeeks {
                 guard let feed = CDCRegionalFeed(rawValue: week.dataset), (0...100).contains(week.percent) else { continue }
-                let series: Series = feed == .norovirus ? .norovirus : .rhinovirusEnterovirus
-                rows.append(Report(series: series, date: week.date))
+                rows.append(Report(series: feed.series, date: week.date))
             }
             reports = rows
         }
     }
 
+    let hidden: Set<Series>
     let scope: Scope
     let period: Period
     let detectionsOnly: Bool
@@ -131,7 +136,9 @@ struct ReportMix: Equatable, Sendable {
     let total: Int
     let slices: [Slice]
 
-    init(input: Input, scope: Scope = .all, period: Period = .quarter, detectionsOnly: Bool = false) {
+    init(input: Input, scope: Scope = .all, period: Period = .quarter, detectionsOnly: Bool = false,
+         hidden: Set<Series> = []) {
+        self.hidden = hidden
         self.scope = scope
         self.period = period
         let positiveOnly = detectionsOnly && scope.showsDetections
@@ -141,7 +148,7 @@ struct ReportMix: Equatable, Sendable {
         var days: [Series: [Date: Bool]] = [:]
         for row in input.reports where row.date.timeIntervalSinceReferenceDate.isFinite {
             if let site = row.site, !row.example { availableSites.insert(site) }
-            guard row.series.included(in: scope) else { continue }
+            guard !hidden.contains(row.series), row.series.included(in: scope) else { continue }
             if case .site(let name) = scope, row.site != name { continue }
             if row.example {
                 examples.insert(row.series)
@@ -172,7 +179,7 @@ struct ReportMix: Equatable, Sendable {
         let count = visible.values.reduce(0) { $0 + $1.count }
         total = count
         slices = Series.allCases.compactMap { series in
-            guard series.included(in: scope) else { return nil }
+            guard !hidden.contains(series), series.included(in: scope) else { return nil }
             // The two optional local series only appear when measured. A site never
             // inherits test days or an illustrative series from the county aggregate.
             if case .site = scope, days[series] == nil { return nil }

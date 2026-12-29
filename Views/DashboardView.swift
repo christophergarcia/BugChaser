@@ -10,6 +10,9 @@ struct DashboardView: View {
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.displayScale) private var displayScale
+    @State private var showingWatchlist = false
+    @State private var scope = ReportMix.Scope.all
+    @State private var editingDashboard = false
     @State private var showingInfo = false
     @State private var preview: TrendPreview = .quarter
 
@@ -17,20 +20,25 @@ struct DashboardView: View {
         NavigationStack {
             GeometryReader { geometry in
                 let regular = widthClass == .regular
-                let split = regular && !typeSize.isAccessibilitySize
+                let pathogens = service.dashboard.wastewater(in: records)
+                let feeds = CDCRegionalFeed.allCases.filter { service.dashboard.shows($0.series) }
+                let split = regular && !typeSize.isAccessibilitySize && !pathogens.isEmpty
                 let columnWidth = min(460, geometry.size.width * 0.48)
                 // Keep the card and its selection alive when enlarged text stacks the columns.
                 let overview = ScrollView {
                     LazyVStack(alignment: .leading, spacing: 26) {
-                        ReportMixCard()
+                        dashboardActions
+                        ReportMixCard(scope: $scope)
                             // Let the rounded edge extend five pixels past the visible W.
                             .padding(.leading, split ? 0 : 2.0 / 3.0)
                             .offset(x: split ? 0 : -5 / displayScale)
-                        if !split {
-                            trendsSection(stacked: useStackedRows(width: geometry.size.width))
+                        if !split && !pathogens.isEmpty {
+                            trendsSection(pathogens, stacked: useStackedRows(width: geometry.size.width))
                         }
-                        localReports
-                        regionalReports
+                        if service.dashboard.shows(.measles) || service.dashboard.shows(.valleyFever) {
+                            localReports
+                        }
+                        if !feeds.isEmpty { regionalReports(feeds) }
                         syncFooter
                     }
                     .padding(.horizontal, regular ? 22 : 21)
@@ -39,7 +47,7 @@ struct DashboardView: View {
                     .frame(maxWidth: .infinity)
                 }
                 let trends = ScrollView {
-                    trendsSection(stacked: useStackedRows(width: geometry.size.width - columnWidth))
+                    trendsSection(pathogens, stacked: useStackedRows(width: geometry.size.width - columnWidth))
                         .padding(22)
                 }
                 if #available(iOS 27.1, *), split, !geometry.reservedRegions(kind: .division).isEmpty {
@@ -61,6 +69,12 @@ struct DashboardView: View {
             .navigationTitle("Bug Chaser")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showingWatchlist = true } label: {
+                        Image(systemName: service.watchlist.watched.isEmpty ? "star" : "star.fill")
+                    }
+                    .accessibilityLabel("Watchlist")
+                }
                 ToolbarItem(placement: .principal) {
                     dashboardTitle
                 }
@@ -73,6 +87,19 @@ struct DashboardView: View {
             .navigationDestination(for: Pathogen.self) { PathogenDetailView(pathogen: $0) }
             .navigationDestination(for: CDCRegionalFeed.self) { RegionalTrendDetail(feed: $0) }
             .refreshable { try? await service.refresh(into: context) }
+            .onChange(of: service.watchlist.watched, initial: true) {
+                service.updateWidgets(from: context)
+            }
+            .onOpenURL { url in
+                guard url == WidgetSnapshot.link else { return }
+                editingDashboard = false
+                showingInfo = false
+                showingWatchlist = true
+            }
+            .sheet(isPresented: $editingDashboard) {
+                DashboardOptions(settings: service.dashboard)
+            }
+            .sheet(isPresented: $showingWatchlist) { WatchlistView(list: service.watchlist) }
             .sheet(isPresented: $showingInfo) { DataInfoSheet() }
         }
         .tint(BugChaserPalette.greenAccent)
@@ -126,11 +153,27 @@ struct DashboardView: View {
         typeSize >= .xxLarge || width < (typeSize == .xLarge ? 392 : 375)
     }
 
-    private func trendsSection(stacked: Bool) -> some View {
-        let pathogens: [Pathogen] = [Pathogen.covid19, .influenzaA, .influenzaB, .rsv] +
-            [Pathogen.norovirus, .rhinovirus].filter { pathogen in
-                records.contains(where: { $0.pathogen == pathogen && !$0.isExample })
+    private var dashboardActions: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading))
+                                                  : AnyLayout(HStackLayout())
+        return layout {
+            NavigationLink {
+                SamplingMap(scope: $scope)
+            } label: {
+                Label("Site map", systemImage: "map").frame(minHeight: 44)
             }
+            .accessibilityIdentifier("dashboard.map")
+            if !typeSize.isAccessibilitySize { Spacer() }
+            Button { editingDashboard = true } label: {
+                Label("Customize", systemImage: "slider.horizontal.3").frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("dashboard.customize")
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(BugChaserPalette.greenAccent)
+    }
+
+    private func trendsSection(_ pathogens: [Pathogen], stacked: Bool) -> some View {
         return VStack(alignment: .leading, spacing: 0) {
             SectionHeading("Wastewater")
             if preview == .forecast {
@@ -186,35 +229,39 @@ struct DashboardView: View {
     private var localReports: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeading("Local reports").padding(.bottom, 5)
-            NavigationLink(value: Pathogen.measles) {
-                ReportRow {
-                    if let latest = measlesDays.last {
-                        ReportSummary(title: "Measles", result: latest.resultLabel,
-                                      color: latest.detected ? Pathogen.measles.accent : BugChaserPalette.ink)
-                        Text("Wastewater test · \(SampleDay.label(latest.date))")
-                            .font(.body)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text("Measles").reportName()
-                        Text(records.contains(where: { $0.pathogen == .measles })
-                             ? "View local wastewater samples" : "No local wastewater data")
+            if service.dashboard.shows(.measles) {
+                NavigationLink(value: Pathogen.measles) {
+                    ReportRow {
+                        if let latest = measlesDays.last {
+                            ReportSummary(title: "Measles", result: latest.resultLabel,
+                                          color: latest.detected ? Pathogen.measles.accent : BugChaserPalette.ink)
+                            Text("Wastewater test · \(SampleDay.label(latest.date))")
+                                .font(.body)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            Text("Measles").reportName()
+                            Text(records.contains(where: { $0.pathogen == .measles })
+                                 ? "View local wastewater samples" : "No local wastewater data")
+                        }
                     }
                 }
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("dashboard.measles")
-            Divider()
-            NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverRow() }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("dashboard.valleyFever")
-            Divider()
+                .accessibilityIdentifier("dashboard.measles")
+                Divider()
+            }
+            if service.dashboard.shows(.valleyFever) {
+                NavigationLink { ValleyFeverDetailView() } label: { ValleyFeverRow() }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("dashboard.valleyFever")
+                Divider()
+            }
         }
     }
 
-    private var regionalReports: some View {
+    private func regionalReports(_ feeds: [CDCRegionalFeed]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeading("Regional lab trends").padding(.bottom, 5)
-            ForEach(CDCRegionalFeed.allCases) { feed in
+            ForEach(feeds) { feed in
                 NavigationLink(value: feed) { RegionalTrendRow(feed: feed) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("dashboard.\(feed.rawValue)")

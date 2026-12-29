@@ -1,10 +1,28 @@
+import BackgroundTasks
 import SwiftData
 import SwiftUI
+import UserNotifications
+
+private final class AlertPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AlertPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+}
 
 @main
 struct BugChaserApp: App {
+    @Environment(\.scenePhase) private var phase
+    private static let refreshID = "org.kernwatch.WastewaterWatch.refresh"
+
     @State private var store = LocalStore.open()
     @State private var service = LocalStore.service()
+
+    init() {
+        UNUserNotificationCenter.current().delegate = AlertPresenter.shared
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -13,7 +31,9 @@ struct BugChaserApp: App {
                 DashboardView()
                     .modelContainer(container)
                     .environment(service)
-                    .task { await service.syncOnFirstLaunch(into: container.mainContext) }
+                    .task(id: phase) {
+                        if phase == .active { await service.syncOnFirstLaunch(into: container.mainContext) }
+                    }
             case .failure(let error):
                 ContentUnavailableView {
                     Label("Saved history unavailable", systemImage: "externaldrive.badge.exclamationmark")
@@ -24,12 +44,36 @@ struct BugChaserApp: App {
                 }
             }
         }
+        .onChange(of: phase, initial: true) { _, newPhase in
+            guard newPhase == .active, !LocalStore.testing else { return }
+            Task {
+                let pending = await BGTaskScheduler.shared.pendingTaskRequests()
+                if !pending.contains(where: { $0.identifier == Self.refreshID }) { scheduleRefresh() }
+            }
+        }
+        .backgroundTask(.appRefresh(Self.refreshID)) {
+            await refreshInBackground()
+        }
+    }
+
+    @MainActor
+    private func refreshInBackground() async {
+        scheduleRefresh()
+        guard case .success(let container) = store else { return }
+        try? await service.refresh(into: container.mainContext)
+    }
+
+    private func scheduleRefresh() {
+        guard !LocalStore.testing else { return }
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshID)
+        request.earliestBeginDate = Date.now.addingTimeInterval(6 * 3600)
+        try? BGTaskScheduler.shared.submit(request)
     }
 }
 
 @MainActor
 enum LocalStore {
-    private static var testing: Bool {
+    static var testing: Bool {
         #if DEBUG || targetEnvironment(simulator)
         let process = ProcessInfo.processInfo
         return process.arguments.contains("-BugChaserUITests") || process.environment["XCTestConfigurationFilePath"] != nil
@@ -43,7 +87,8 @@ enum LocalStore {
         if testing {
             let config = URLSessionConfiguration.ephemeral
             config.protocolClasses = [OfflineProtocol.self]
-            let defaults = UserDefaults(suiteName: "BugChaserTests-\(UUID())")!
+            let session = ProcessInfo.processInfo.environment["DashboardTestSession"] ?? UUID().uuidString
+            let defaults = UserDefaults(suiteName: "BugChaserTests-\(session)")!
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-BugChaserUITests") && !args.contains("-BugChaserFirstLaunch") {
                 // The regular dashboard fixture represents a previously synced installation.
@@ -95,13 +140,23 @@ private extension LocalStore {
             let cutoff = SampleDay.parse("\(year)-12-31")!
             context.insert(ValleyFeverReport(.init(cutoff: cutoff, cases: 300 + 30 * (year - 2021))))
         }
+        let mapFixture = ProcessInfo.processInfo.arguments.contains("-SamplingAreas")
         for (index, series) in [Pathogen.covid19, .influenzaA, .influenzaB, .rsv].enumerated() {
             for day in 0..<120 {
                 let value = Double(20 + 3 * index + day % 7) + 12 * sin(Double(day) / 13 + Double(index * 2))
                 let row = Sample(pathogen: series, sampleDate: SampleDay.offset(-day, from: end),
-                                 normalizedConcentration: value / 100_000, sewershed: "Test site",
+                                 normalizedConcentration: value / 100_000,
+                                 sewershed: mapFixture ? (index == 3 ? SamplingArea.west.rawValue : SamplingArea.east.rawValue) : "Test site",
                                  isExample: series == .influenzaB)
                 context.insert(SurveillanceRecord(row))
+            }
+        }
+        if ProcessInfo.processInfo.arguments.contains("-ComparisonSeasons") {
+            for day in 120..<732 {
+                let value = 19 + 9 * cos(Double(day) / 28) + 3 * sin(Double(day) / 6)
+                let sample = Sample(pathogen: .covid19, sampleDate: SampleDay.offset(-day, from: end),
+                                    normalizedConcentration: value / 100_000, sewershed: "Test site")
+                context.insert(SurveillanceRecord(sample))
             }
         }
         for feed in CDCRegionalFeed.allCases {

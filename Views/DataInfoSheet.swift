@@ -67,7 +67,7 @@ struct DataInfoSheet: View {
                         Text("Activity compares the latest 7-day average with earlier 7-day averages for that virus. The 40th, 75th and 90th percentiles mark moderate, high and very high activity. These local bands can change as history grows.")
                     }
                     infoSection("Regional lab trends") {
-                        Text("CDC’s NREVSS network reports the share of positive lab tests. The norovirus chart shows a three-week average for the Western U.S. The weekly HHS Region 9 chart combines rhinovirus and enterovirus. These figures are separate from Kern County wastewater levels.")
+                        Text("CDC’s NREVSS network reports the share of positive lab tests. Western U.S. enteric results use a three-week average. HHS Region 9 respiratory results are weekly. HMPV means human metapneumovirus. Rhinovirus and enterovirus share one result. These figures are separate from Kern County wastewater levels.")
                         ForEach(CDCRegionalFeed.allCases) { feed in
                             Link(destination: feed.source) {
                                 Label("CDC · \(feed.name)", systemImage: "arrow.up.right.square")

@@ -2,6 +2,8 @@ import Foundation
 
 /// Age of the observations, independent of when the device last contacted the feed.
 struct ReportAge {
+    static func limit(monthly: Bool) -> Int { monthly ? 45 : 14 }
+
     let days: Int?
     let isOlder: Bool
 
@@ -11,7 +13,7 @@ struct ReportAge {
             calendar.dateComponents([.day], from: calendar.startOfDay(for: $0),
                                     to: calendar.startOfDay(for: now)).day
         }
-        isOlder = (days ?? 0) > (monthly ? 45 : 14)
+        isOlder = (days ?? 0) > Self.limit(monthly: monthly)
     }
 
     var label: String {
