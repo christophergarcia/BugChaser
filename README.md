@@ -21,6 +21,20 @@
 
 The screenshots and video tour use synthetic data to illustrate the controls. Check the sample and sync dates in the app for the latest reports.
 
+## Explore Outbreak Radar
+
+Tap **Outbreak Radar** on the dashboard. Filter by Kern wastewater or regional labs, then choose a disease and tap a bar to inspect a week. Diamonds mark seasonal medians. A seasonal flag describes observations and cannot confirm an outbreak or estimate individual risk. Regional lab percentages describe their published region.
+
+Each series ends on its latest observed date. The chart compares each of 12 weeks with up to 27 historical weeks, within four weeks of the corresponding week 52, 104 and 156 weeks earlier. At least 12 historical weeks are required. Kern wastewater uses the mean of daily site averages with at least two sampled days per week. Lab results use published positivity. Missing weeks stay empty. Reports older than 14 days have no current flag. Examples, forecasts, future values, measles detections and cumulative Valley fever totals are excluded.
+
+- **Unusually high** exceeds at least 90% of historical values. Ties do not count toward that percentage. **Sustained high** means two or more consecutive high weeks.
+- **Accelerating** means two increases with a larger second increase and a value exceeding at least 75% of historical values, below the high threshold.
+- **Easing** means a decline below the threshold after a high week.
+
+In **Watchlist**, enable **Activity alerts** and **Only unusually high readings** to replace ordinary rise alerts with these high flags. This excludes unsupported diseases. The default alert rules are unchanged.
+
+For an isolated Simulator demo, launch the installed app with `-BugChaserUITests -RadarPreview`. This uses synthetic curves and an in-memory store. Relaunch normally to view saved observations.
+
 ## Explore sampling areas
 
 Choose **Site map** on the dashboard. Pan or zoom with Apple Maps, tap either pin, or use the East Bakersfield and West Bakersfield buttons. The viewfinder restores both pins. Each area shows its latest observed concentrations, sample dates and 90 days of readings ending on each virus’s last sample. The clock marks samples older than 14 days. A historical trend describes conditions at that time.
@@ -109,7 +123,7 @@ On first launch the dashboard displays [bundled history](Resources/) while Bug C
 
 Open **Data & sync** to see when each feed last refreshed. Pull down on the dashboard or tap **Refresh Data** to check all nine feeds again. Check the sample date as well as the sync date. A successful refresh can still return older observations.
 
-An **Example** label means a chart uses illustrative data because the local feed has no usable observations for that virus. [TrendAnalyzer](Services/TrendAnalyzer.swift) switches to measured data when it becomes available.
+The app shows influenza B when measured observations are available. Upgrading removes earlier illustrative readings and keeps measured records.
 
 ## Run in Xcode
 
@@ -164,4 +178,4 @@ On a Mac with Google Chrome and a Python 3.12 virtual environment, follow the [b
 
 The [MIT License](LICENSE) permits free use, modification, and distribution, including in commercial products. Keep Christopher Garcia’s copyright notice and the MIT permission notice in all copies or substantial portions of the software.
 
-Third-party data retains its original terms. The California Department of Public Health publishes [Cal-SuWers wastewater data](https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california) under Creative Commons Attribution (CC BY). The [bundled dataset](Resources/kern_wastewater_seed.json) uses PMMoV ratios by site and sample day and includes an illustrative influenza B series.
+Third-party data retains its original terms. The California Department of Public Health publishes [Cal-SuWers wastewater data](https://data.ca.gov/%40california-department-of-public-health/cdph-wastewater-surveillance-data-california) under Creative Commons Attribution (CC BY). The [bundled dataset](Resources/kern_wastewater_seed.json) uses PMMoV ratios by site and sample day.

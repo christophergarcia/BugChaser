@@ -99,7 +99,7 @@ def check_copy(page):
         expect(page.locator("#signals")).to_contain_text(disease)
     guide = page.locator("#methodology")
     for label in ("more days with reports", "Negative tests count", "Source", "Period",
-                  "Detection days only", "14 days", "80%", "Example", "Customize", "Site map"):
+                  "Detection days only", "14 days", "80%", "Outbreak Radar", "90%", "Customize", "Site map"):
         expect(guide).to_contain_text(label)
     expect(page.locator("#privacy")).to_contain_text("offline")
     sources = page.locator("#sources")
@@ -219,7 +219,7 @@ def exercise(page, rng, theme, phone):
     playing(page, movie, f"demo-{other}.mp4")
 
     tabs = page.get_by_role("tab")
-    count = 6
+    count = 7
     expect(tabs).to_have_count(count)
     for index in (1, rng.randrange(2, count)):
         tab = tabs.nth(index)

@@ -13,6 +13,7 @@ struct DashboardView: View {
     @State private var showingWatchlist = false
     @State private var scope = ReportMix.Scope.all
     @State private var editingDashboard = false
+    @State private var showingRadar = OutbreakRadarView.previewing
     @State private var showingInfo = false
     @State private var preview: TrendPreview = .quarter
 
@@ -27,7 +28,19 @@ struct DashboardView: View {
                 // Keep the card and its selection alive when enlarged text stacks the columns.
                 let overview = ScrollView {
                     LazyVStack(alignment: .leading, spacing: 26) {
-                        dashboardActions
+                        VStack(spacing: 10) {
+                            dashboardActions
+                            Button { showingRadar = true } label: {
+                                HStack {
+                                    Label("Outbreak Radar", systemImage: "dot.radiowaves.left.and.right")
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.caption.bold())
+                                }
+                                .font(.headline).padding(.horizontal, 16).frame(minHeight: 48)
+                                .background(BugChaserPalette.greenAccent.opacity(0.1), in: .rect(cornerRadius: 16))
+                            }
+                            .accessibilityIdentifier("dashboard.radar")
+                        }
                         ReportMixCard(scope: $scope)
                             // Let the rounded edge extend five pixels past the visible W.
                             .padding(.leading, split ? 0 : 2.0 / 3.0)
@@ -84,6 +97,7 @@ struct DashboardView: View {
                 }
             }
             .toolbarBackground(BugChaserPalette.canvas, for: .navigationBar)
+            .navigationDestination(isPresented: $showingRadar) { OutbreakRadarView() }
             .navigationDestination(for: Pathogen.self) { PathogenDetailView(pathogen: $0) }
             .navigationDestination(for: CDCRegionalFeed.self) { RegionalTrendDetail(feed: $0) }
             .refreshable { try? await service.refresh(into: context) }

@@ -32,11 +32,14 @@ struct WatchlistView: View {
                         Text("Notifications unavailable. Check your settings and try again.")
                     }
                     if list.enabled {
-                        Toggle("Repeat while rising", isOn: $list.repeatRises)
+                        Toggle("Only unusually high readings", isOn: $list.radarOnly)
+                        Toggle(list.radarOnly ? "Repeat while high" : "Repeat while rising", isOn: $list.repeatRises)
                     }
                 } footer: {
                     if list.watched.isEmpty {
                         Text("Choose a disease below to enable alerts.")
+                    } else if list.radarOnly {
+                        Text("Outbreak Radar replaces rise alerts for watched diseases. Measles, Valley fever and reports without enough seasonal history won’t trigger alerts.")
                     } else {
                         Text("Alerts start with a new rise or detection. Turn on repeat for each new report that still meets the rule. Background checks depend on iOS.")
                     }
@@ -50,10 +53,16 @@ struct WatchlistView: View {
                 }
                 diseaseSection("Kern County", regional: false)
                 diseaseSection("Regional labs", regional: true)
-                Section("What triggers an alert?") {
-                    Text("Wastewater averages rise more than 15% across consecutive 14-day periods, or increase from zero.")
-                    Text("Measles is detected in wastewater, or preliminary Valley fever cases exceed last year’s total through the same date.")
-                    Text("Lab positivity increases from the previous week. Western U.S. enteric results use a three-week average. HHS Region 9 respiratory results use weekly percentages.")
+                if list.radarOnly && list.enabled {
+                    Section("What triggers an alert?") {
+                        Text("A new reading must exceed at least 90% of comparable weeks in prior seasons. Repeat sends each new qualifying report. iOS controls background checks.")
+                    }
+                } else {
+                    Section("What triggers an alert?") {
+                        Text("Wastewater averages rise more than 15% across consecutive 14-day periods, or increase from zero.")
+                        Text("Measles is detected in wastewater, or preliminary Valley fever cases exceed last year’s total through the same date.")
+                        Text("Lab positivity increases from the previous week. Western U.S. enteric results use a three-week average. HHS Region 9 respiratory results use weekly percentages.")
+                    }
                 }
             }
             .navigationTitle("Watchlist")

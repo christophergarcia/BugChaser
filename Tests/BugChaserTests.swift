@@ -10,6 +10,61 @@ import XCTest
 final class BugChaserTests: XCTestCase {
     private let anchor = SampleDay.parse("2024-03-01")!
 
+    func testRadarUsesSeasonalRanksAndConsecutiveWeeks() throws {
+        func scan(_ recent: [Double], gap: Bool = false) throws -> OutbreakRadar {
+            let points = (0..<172).compactMap { i -> DailyPoint? in
+                if gap && i == 1 { return nil }
+                let value = i < recent.count ? recent[i] : Double(10 + (i * 7) % 19)
+                return DailyPoint(date: SampleDay.offset(-7 * i, from: anchor), value: value)
+            }
+            return try XCTUnwrap(OutbreakRadar(.norovirus, points: points, now: anchor))
+        }
+        let high = try scan([40, 36])
+        XCTAssertEqual(high.latest.baseline.count, 27)
+        XCTAssertEqual(high.latest.rank, 1)
+        XCTAssertEqual(high.state, .sustained)
+        XCTAssertEqual(try scan([40, 36], gap: true).state, .elevated)
+        XCTAssertEqual(try scan([26, 18, 16]).state, .accelerating)
+        XCTAssertEqual(try scan([21, 40]).state, .easing)
+        XCTAssertEqual(try scan([10, 10]).latest.rank, 0)
+    }
+
+    func testRadarRejectsStaleSparseAndIncompatibleData() throws {
+        let points = (0..<172).map { i in
+            DailyPoint(date: SampleDay.offset(-7 * i, from: anchor), value: i == 0 ? 40 : 5)
+        }
+        XCTAssertNil(OutbreakRadar(.measles, points: points, now: anchor))
+        XCTAssertNil(OutbreakRadar(.valleyFever, points: points, now: anchor))
+        XCTAssertEqual(OutbreakRadar(.covid19, points: points, now: anchor)?.state, .sparse)
+        XCTAssertEqual(OutbreakRadar(.hmpv, points: Array(points.prefix(60)), now: anchor)?.state, .sparse)
+        let paired = points + points.map { DailyPoint(date: SampleDay.offset(-3, from: $0.date), value: $0.value) }
+        XCTAssertEqual(OutbreakRadar(.rsv, points: paired, now: SampleDay.offset(14, from: anchor))?.state, .elevated)
+        XCTAssertEqual(OutbreakRadar(.rsv, points: paired, now: SampleDay.offset(15, from: anchor))?.state, .stale)
+        XCTAssertNil(OutbreakRadar(.rsv, points: [points[0]], now: SampleDay.offset(-1, from: anchor)))
+    }
+
+    func testRadarOnlyAlertsForNewHighReports() throws {
+        let suite = "RadarTest-" + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let container = try store()
+        let context = container.mainContext
+        let list = Watchlist(defaults: defaults)
+        list.watched = [.hmpv]
+        list.enabled = true
+        list.radarOnly = true
+        XCTAssertTrue(Watchlist(defaults: defaults).radarOnly)
+        for i in 1...171 {
+            context.insert(RegionalWeek(feed: .hmpv, date: SampleDay.offset(-7 * i, from: anchor), percent: 5))
+        }
+        let before = try XCTUnwrap(list.baseline(in: context, now: anchor))
+        context.insert(RegionalWeek(feed: .hmpv, date: anchor, percent: 12))
+        XCTAssertEqual(try list.changes(since: before, in: context, now: anchor).map(\.0), [.hmpv])
+        let after = try XCTUnwrap(list.baseline(in: context, now: anchor))
+        XCTAssertTrue(try list.changes(since: after, in: context, now: anchor).isEmpty)
+        XCTAssertTrue(try list.changes(since: before, in: context, now: SampleDay.offset(15, from: anchor)).isEmpty)
+    }
+
     func testWastewaterActivity() throws {
         let data = try XCTUnwrap(WastewaterActivity.bundled)
         for pathogen in [Pathogen.covid19, .influenzaA, .rsv] {
@@ -395,7 +450,7 @@ final class BugChaserTests: XCTestCase {
 
     func testSeedCovers120CalendarDaysForBundledPathogens() throws {
         let samples = try SurveillanceDataService.decodeSeed()
-        let bundled: Set<Pathogen> = [.covid19, .influenzaA, .influenzaB, .rsv]
+        let bundled: Set<Pathogen> = [.covid19, .influenzaA, .rsv]
         XCTAssertEqual(Set(samples.map(\.pathogen)), bundled)
         XCTAssertEqual(Set(samples.map(\.id)).count, samples.count)
         XCTAssertTrue(samples.allSatisfy { $0.county == "Kern" && $0.normalizedConcentration.isFinite && $0.normalizedConcentration >= 0 })
@@ -405,7 +460,7 @@ final class BugChaserTests: XCTestCase {
             let last = try XCTUnwrap(rows.map(\.sampleDate).max())
             XCTAssertEqual(last, SampleDay.offset(119, from: first))
             XCTAssertTrue(rows.allSatisfy { SampleDay.parse(SampleDay.iso($0.sampleDate)) == $0.sampleDate })
-            XCTAssertTrue(rows.allSatisfy { $0.isExample == (pathogen == .influenzaB) })
+            XCTAssertTrue(rows.allSatisfy { !$0.isExample })
         }
         XCTAssertNil(SampleDay.parse("2026-02-30"))
         XCTAssertNil(SampleDay.parse("2026-1-01"))
@@ -688,12 +743,18 @@ final class BugChaserTests: XCTestCase {
         XCTAssertEqual(PathogenSeries(.rsv, records: records).points.first?.value, 6)
     }
 
-    func testObservedFluBReplacesExampleInChartsAndCalculations() throws {
+    func testUpgradeRemovesOnlyIllustrationsAndPreservesMeasuredFluB() throws {
         let container = try store()
         try SurveillanceDataService.seedIfEmpty(container.mainContext)
         let measured = Sample(pathogen: .influenzaB, sampleDate: anchor, normalizedConcentration: 0.004, sewershed: "East")
         try SurveillanceDataService.upsert([measured], into: container.mainContext)
-        let series = PathogenSeries(.influenzaB, records: try container.mainContext.fetch(FetchDescriptor<SurveillanceRecord>()))
+        container.mainContext.insert(mixRecord(.influenzaB, -1, example: true))
+        try container.mainContext.save()
+        try SurveillanceDataService.seedIfEmpty(container.mainContext)
+        let records = try ModelContext(container).fetch(FetchDescriptor<SurveillanceRecord>())
+        XCTAssertEqual(records.count, try SurveillanceDataService.decodeSeed().count + 1)
+        XCTAssertFalse(records.contains(where: \.isExample))
+        let series = PathogenSeries(.influenzaB, records: records)
         XCTAssertFalse(series.isExample)
         XCTAssertEqual(series.points, [DailyPoint(date: anchor, value: 0.004)])
         XCTAssertNil(series.summary.direction)
@@ -855,7 +916,7 @@ final class BugChaserTests: XCTestCase {
 
     func testWastewaterForecastProducesSixMonthDampedTrajectoryAndValidBounds() throws {
         let records = try SurveillanceDataService.decodeSeed().map(SurveillanceRecord.init)
-        for pathogen in [Pathogen.covid19, .influenzaA, .influenzaB, .rsv] {
+        for pathogen in [Pathogen.covid19, .influenzaA, .rsv] {
             let series = PathogenSeries(pathogen, records: records)
             let forecast = try XCTUnwrap(DiseaseForecaster.forecastWastewater(series.points), "Missing forecast for \(pathogen)")
             XCTAssertEqual(forecast.points.count, DiseaseForecaster.wastewaterHorizonWeeks)

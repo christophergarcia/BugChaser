@@ -786,12 +786,12 @@
               <div class="demo-layer active" data-mode="light">
                 <img src="/bugchaser/assets/dashboard_light.png" alt="Light mode dashboard showing 90 days of example reports by disease" fetchpriority="high" />
                 <video id="hero-demo" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-light.mp4"
-                  aria-label="Opening Data and sync to compare the ages of nine example feeds with their last sync dates"></video>
+                  aria-label="Opening Outbreak Radar to compare example readings with prior seasons"></video>
               </div>
               <div class="demo-layer" data-mode="dark" aria-hidden="true">
                 <img data-src="/bugchaser/assets/dashboard_dark.png" alt="Dark mode dashboard showing 90 days of example reports by disease" />
                 <video id="hero-demo-dark" muted loop playsinline preload="none" data-src="/bugchaser/assets/demo-dark.mp4"
-                  aria-label="Opening Data and sync to compare the ages of nine example feeds with their last sync dates"></video>
+                  aria-label="Opening Outbreak Radar to compare example readings with prior seasons"></video>
               </div>
             </div>
           </div>
@@ -846,38 +846,45 @@
               <strong>Reports by disease</strong>
               <span class="tour-detail">Tap a slice or a name to see the report count, share and latest date. Tap the details to open the full chart.</span>
             </button>
+            <button type="button" class="tour-step" id="radar-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
+              data-light="/bugchaser/assets/radar_light.png" data-dark="/bugchaser/assets/radar_dark.png"
+              data-alt="Outbreak Radar showing example seasonal signals for Kern wastewater and regional labs">
+              <span class="tour-step-num" aria-hidden="true">02</span>
+              <strong>Outbreak Radar</strong>
+              <span class="tour-detail">See which readings stand out this season. Tap a disease to explore 12 weeks of results and seasonal medians.</span>
+            </button>
             <button type="button" class="tour-step" id="trends-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/influenza_detail.png" data-dark="/bugchaser/assets/influenza_detail_dark.png"
               data-alt="Influenza A wastewater activity with a bold Kern County line and lighter California and U.S. lines">
-              <span class="tour-step-num" aria-hidden="true">02</span>
+              <span class="tour-step-num" aria-hidden="true">03</span>
               <strong>Influenza A</strong>
               <span class="tour-detail">Drag across the chart to compare Kern County, California and the United States for the same week.</span>
             </button>
             <button type="button" class="tour-step" id="measles-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/measles_detail.png" data-dark="/bugchaser/assets/measles_detail_dark.png"
               data-alt="Measles tests and the chance of detecting measles in future wastewater samples">
-              <span class="tour-step-num" aria-hidden="true">03</span>
+              <span class="tour-step-num" aria-hidden="true">04</span>
               <strong>Measles</strong>
               <span class="tour-detail">Each dot shows whether a wastewater test found measles that day.</span>
             </button>
             <button type="button" class="tour-step" id="norovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/norovirus.png" data-dark="/bugchaser/assets/norovirus_dark.png"
               data-alt="A year of norovirus test results from labs in the Western U.S.">
-              <span class="tour-step-num" aria-hidden="true">04</span>
+              <span class="tour-step-num" aria-hidden="true">05</span>
               <strong>Norovirus</strong>
               <span class="tour-detail">See the share of positive tests in the Western U.S., averaged over three weeks.</span>
             </button>
             <button type="button" class="tour-step" id="rhinovirus-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/rhinovirus.png" data-dark="/bugchaser/assets/rhinovirus_dark.png"
               data-alt="A month of weekly results for rhinovirus and enterovirus in HHS Region 9">
-              <span class="tour-step-num" aria-hidden="true">05</span>
+              <span class="tour-step-num" aria-hidden="true">06</span>
               <strong>Rhinovirus / enterovirus</strong>
               <span class="tour-detail">The CDC reports one percentage for both viruses combined.</span>
             </button>
             <button type="button" class="tour-step" id="sync-tab" role="tab" aria-selected="false" aria-controls="tour-panel" tabindex="-1"
               data-light="/bugchaser/assets/data_info.png" data-dark="/bugchaser/assets/data_info_dark.png"
               data-alt="Last sync dates and ages of the latest reports from public data feeds">
-              <span class="tour-step-num" aria-hidden="true">06</span>
+              <span class="tour-step-num" aria-hidden="true">07</span>
               <strong>Data &amp; sync</strong>
               <span class="tour-detail">Bug Chaser checks all nine feeds on first launch. Compare each sync date with the age of the newest report.</span>
             </button>
@@ -939,7 +946,11 @@
             <p>Regional lab charts show reported results only.</p>
           </div>
         </div>
-        <p class="example">Charts marked <strong>Example</strong> use simulated data. The flu B chart switches to local readings when they become available.</p>
+        <div class="example">
+          <h3>What does Outbreak Radar flag?</h3>
+          <p>Bug Chaser marks a reading as unusually high when it exceeds at least 90% of comparable weeks from the past three seasons. It needs at least 12 comparison weeks and a report no more than 14 days old. Choose <strong>Only unusually high readings</strong> in your watchlist to limit alerts to these signals.</p>
+          <p>Kern wastewater and regional lab results stay separate. A flag alone can’t confirm an outbreak. Measles and Valley fever use different measures and stay off the radar.</p>
+        </div>
       </div>
     </section>
 

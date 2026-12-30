@@ -4,6 +4,37 @@ import XCTest
 final class BugChaserUITests: XCTestCase {
 
     @MainActor
+    func testRadarPreview() {
+        let app = reviewApp()
+        app.launchArguments.append("-RadarPreview")
+        app.launch()
+        let flu = app.buttons["radar.influenzaA"]
+        XCTAssertTrue(flu.waitForExistence(timeout: 10))
+        app.buttons["Regional"].firstMatch.tap()
+        XCTAssertFalse(flu.exists)
+        app.buttons["radar.norovirus"].tap()
+        XCTAssertTrue(app.staticTexts["Last 12 weeks"].waitForExistence(timeout: 5))
+        app.buttons["How radar works"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testRadarDashboard() {
+        let app = reviewApp()
+        app.launch()
+        let button = app.buttons["dashboard.radar"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+        XCTAssertTrue(app.staticTexts["Insufficient data"].waitForExistence(timeout: 5))
+        app.buttons["radar.covid19"].tap()
+        XCTAssertTrue(app.staticTexts["Older report"].waitForExistence(timeout: 5))
+        let watch = app.buttons["Add to watchlist"]
+        revealBelow(watch, in: app)
+        watch.tap()
+        XCTAssertTrue(app.buttons["Remove from watchlist"].exists)
+    }
+
+    @MainActor
     func testAreaActivityChart() {
         XCUIDevice.shared.orientation = .portrait
         let app = reviewApp()

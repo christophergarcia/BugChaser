@@ -227,9 +227,9 @@ final class SurveillanceDataService {
             return date
         }
         let records = try decoder.decode(Seed.self, from: Data(contentsOf: url)).records
-        let requiredSeedPathogens: Set<Pathogen> = [.covid19, .influenzaA, .influenzaB, .rsv]
+        let requiredSeedPathogens: Set<Pathogen> = [.covid19, .influenzaA, .rsv]
         guard requiredSeedPathogens.isSubset(of: Set(records.map(\.pathogen))),
-              records.allSatisfy({ $0.county == "Kern" && !$0.sewershed.isEmpty &&
+              records.allSatisfy({ !$0.isExample && $0.county == "Kern" && !$0.sewershed.isEmpty &&
                   $0.normalizedConcentration.isFinite && $0.normalizedConcentration >= 0 }) else {
             throw FeedError.invalidData
         }
@@ -237,6 +237,14 @@ final class SurveillanceDataService {
     }
 
     static func seedIfEmpty(_ context: ModelContext) throws {
+        // Earlier bundles included illustrative flu B. Keep every measured row, including revisions.
+        let examples = try context.fetch(FetchDescriptor<SurveillanceRecord>(
+            predicate: #Predicate { $0.isExample == true }
+        ))
+        if !examples.isEmpty {
+            for record in examples { context.delete(record) }
+            try context.save()
+        }
         if try context.fetchCount(FetchDescriptor<SurveillanceRecord>()) == 0 {
             try upsert(decodeSeed(), into: context)
         }

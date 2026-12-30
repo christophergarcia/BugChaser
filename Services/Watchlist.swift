@@ -91,23 +91,39 @@ final class Watchlist {
     var repeatRises: Bool {
         didSet { defaults.set(repeatRises, forKey: "repeatRises") }
     }
+    var radarOnly: Bool {
+        didSet { defaults.set(radarOnly, forKey: "radarOnly") }
+    }
     var deliveryError = false
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
         watched = Set((defaults.stringArray(forKey: "watchedSeries") ?? []).compactMap(Series.init))
+        radarOnly = defaults.bool(forKey: "radarOnly")
         enabled = defaults.bool(forKey: "activityAlerts")
         repeatRises = defaults.bool(forKey: "repeatRises")
     }
 
-    func baseline(in context: ModelContext) -> [Series: WatchReading]? {
+    private func alertReadings(in context: ModelContext, now: Date) throws -> [Series: WatchReading] {
+        guard radarOnly else { return try WatchReading.readings(in: context) }
+        let history = try ComparisonHistory(context: context, now: now)
+        let scans = OutbreakRadar.scan(history.values.filter { watched.contains($0.key) }, now: now)
+        return Dictionary(uniqueKeysWithValues: scans.compactMap { scan in
+            guard scan.latest.rank != nil else { return nil }
+            let reading = WatchReading(date: scan.latest.date, rising: scan.latest.high,
+                detail: "\(scan.source) exceeded at least 90% of comparable weeks in prior seasons.")
+            return (scan.id, reading)
+        })
+    }
+
+    func baseline(in context: ModelContext, now: Date = .now) -> [Series: WatchReading]? {
         guard enabled, !watched.isEmpty else { return nil }
-        return try? WatchReading.readings(in: context).filter { watched.contains($0.key) }
+        return try? alertReadings(in: context, now: now).filter { watched.contains($0.key) }
     }
 
     func changes(since before: [Series: WatchReading], in context: ModelContext, now: Date) throws -> [(Series, WatchReading)] {
         guard enabled else { return [] }
-        let latest = try WatchReading.readings(in: context)
+        let latest = try alertReadings(in: context, now: now)
         return Series.allCases.compactMap { key in
             guard watched.contains(key), let reading = latest[key],
                   reading.qualifies(for: key, after: before[key], repeatRises: repeatRises, now: now)
