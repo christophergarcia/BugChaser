@@ -286,17 +286,17 @@ struct DashboardView: View {
 
     private var syncFooter: some View {
         VStack(spacing: 8) {
-            if let message = service.message {
-                Text(message).font(.footnote)
-            }
             Button { showingInfo = true } label: {
-                Label("CDPH & CDC data and sync", systemImage: "info.circle")
-                    .font(.subheadline.weight(.medium)).foregroundStyle(BugChaserPalette.greenAccent)
-                    .frame(minHeight: 44)
+                HStack {
+                    Image(systemName: "info.circle")
+                    Text("CDPH & CDC data and sync").fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.subheadline.weight(.medium)).foregroundStyle(BugChaserPalette.greenAccent)
+                .frame(minHeight: 44)
             }
-            sampleStatus
+            sampleStatus.fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(BugChaserPalette.adaptive(0x637470, 0x879895))
+        .foregroundStyle(BugChaserPalette.muted)
         .frame(maxWidth: .infinity)
     }
 }

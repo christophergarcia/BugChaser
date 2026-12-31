@@ -25,6 +25,7 @@ struct RegionalTrendRow: View {
                         Text("\(feed.region) · \(feed.measure)")
                         Text("Week ending \(SampleDay.label(last.date))")
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     if typeSize <= .large {
                         Spacer(minLength: 0)
                         Chart(weeks.suffix(13)) { week in

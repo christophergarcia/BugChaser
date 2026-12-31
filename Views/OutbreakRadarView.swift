@@ -20,9 +20,14 @@ private extension OutbreakRadar {
         case .sustained: "At least two weeks in a row exceeded the seasonal threshold."
         case .accelerating: "Two consecutive increases, with a larger second step. This week exceeded at least 75% of comparable weeks."
         case .easing: "The reading fell below the threshold after a high week."
-        case .typical: "The latest reading didn’t meet a radar rule."
+        case .typical: "This week’s reading is below the seasonal threshold for unusually high activity."
         case .stale: "The newest report is more than 14 days old."
-        case .sparse: latest.value == nil ? "Fewer than two days sampled this week." : "Only \(latest.baseline.count) comparable weeks available. At least 12 are needed."
+        case .sparse:
+            if latest.value == nil {
+                "Fewer than two days sampled this week."
+            } else {
+                "Comparable weeks available: \(latest.baseline.count). At least 12 are needed."
+            }
         }
     }
     func formatted(_ value: Double?) -> String {
@@ -79,7 +84,7 @@ struct OutbreakRadarView: View {
         .background(Palette.canvas).foregroundStyle(Palette.ink)
         .navigationTitle("Outbreak Radar").navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button("How radar works", systemImage: "info.circle") { info = true }
+            Button("How Outbreak Radar works", systemImage: "info.circle") { info = true }
         }
         .sheet(isPresented: $info) { RadarGuide() }
         .task(id: service.isRefreshing) { if !service.isRefreshing { load() } }
@@ -278,10 +283,12 @@ private struct RadarDetail: View {
                         Label(watched ? "Remove from watchlist" : "Add to watchlist", systemImage: watched ? "star.fill" : "star")
                     }.buttonStyle(.bordered)
                 }
-                Button("How radar works") { info = true }
             }.padding(18).frame(maxWidth: 640).frame(maxWidth: .infinity)
         }
         .navigationTitle(row.id.name).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("How to read the chart", systemImage: "info.circle") { info = true }
+        }
         .background(Palette.canvas).foregroundStyle(Palette.ink)
         .sheet(isPresented: $info) { RadarGuide() }
     }
@@ -306,7 +313,7 @@ private struct RadarGuide: View {
                     Text("Measles detections and cumulative Valley fever counts use different measures and are excluded. Use the watchlist to enable alerts for unusually high readings.")
                 }
             }
-            .navigationTitle("How radar works").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("How Outbreak Radar works").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
     }

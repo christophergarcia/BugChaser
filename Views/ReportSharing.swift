@@ -21,7 +21,7 @@ struct HistoryReport: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("This time last year").font(.headline).accessibilityAddTraits(.isHeader)
+            Text("Year-over-year comparison").font(.headline).accessibilityAddTraits(.isHeader)
             comparisonRows
             AgeIndicator(age: ReportAge(comparison.recent.date, monthly: comparison.measure == .cases))
             Divider()
@@ -41,7 +41,7 @@ struct HistoryReport: View {
                     Text(difference).font(.subheadline.weight(.semibold))
                 }
             } else {
-                Text("No matching reports from last year.")
+                Text("No matching report for the previous year.")
                     .font(.subheadline).foregroundStyle(BugChaserPalette.muted)
                     .accessibilityIdentifier("comparison.missing")
             }
@@ -97,7 +97,7 @@ struct HistoryReport: View {
                 Text(chartLabel).font(.footnote).foregroundStyle(BugChaserPalette.muted)
             }
             Divider()
-            Text("This time last year").font(.headline)
+            Text("Year-over-year comparison").font(.headline)
             comparisonRows
             Text(source).font(.footnote).foregroundStyle(BugChaserPalette.muted)
         }

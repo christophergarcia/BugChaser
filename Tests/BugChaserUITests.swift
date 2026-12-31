@@ -10,11 +10,21 @@ final class BugChaserUITests: XCTestCase {
         app.launch()
         let flu = app.buttons["radar.influenzaA"]
         XCTAssertTrue(flu.waitForExistence(timeout: 10))
+        flu.tap()
+        let detail = app.navigationBars["Influenza A"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertFalse(app.buttons["How radar works"].exists)
+        XCTAssertTrue(detail.buttons["How to read the chart"].isHittable)
+        detail.buttons.firstMatch.tap()
         app.buttons["Regional"].firstMatch.tap()
         XCTAssertFalse(flu.exists)
         app.buttons["radar.norovirus"].tap()
         XCTAssertTrue(app.staticTexts["Last 12 weeks"].waitForExistence(timeout: 5))
-        app.buttons["How radar works"].firstMatch.tap()
+        let guide = app.navigationBars.buttons["How to read the chart"]
+        XCTAssertTrue(guide.isHittable)
+        guide.tap()
+        XCTAssertTrue(app.navigationBars["How Outbreak Radar works"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
     }
 
@@ -373,7 +383,7 @@ final class BugChaserUITests: XCTestCase {
             item.tap()
             revealBelow(app.buttons["mix.detail"], in: app)
             app.buttons["mix.detail"].tap()
-            let heading = app.staticTexts["This time last year"]
+            let heading = app.staticTexts["Year-over-year comparison"]
             revealBelow(heading, in: app)
             if key == "covid19" || key == "measles" {
                 XCTAssertTrue(app.staticTexts["comparison.missing"].exists)
